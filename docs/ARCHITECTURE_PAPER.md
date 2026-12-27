@@ -2,57 +2,57 @@
 
 **Story Logic Studio: A Formal Framework for Full-Lifecycle Narrative Logic Construction and Auditing via Non-Monotonic Argumentation, Dynamic Epistemic Tracking, and Probabilistic Abduction**
 
-> **文档定位**：本文档系统阐述 **Story Logic Studio**（v2.0）的理论动机、两阶段五数据结构计算架构、形式化归约规则、增量图谱压缩、实体不变性模版抽象、实证审计指标、工程边界与经核实的跨学科参考文献清单。快速上手、安装与 MCP/WebUI 接入请参见 [简体中文 README](../README.md) 或 [English README](../README.en.md)。
+> **文档定位**：本文档系统阐述 **Story Logic Studio**（v2.0）的理论动机、两阶段五数据结构计算架构、**全流程各模块的数学形式化定义、核心定理与精确算法公式**、实证审计指标、工程边界及 31 篇经核实的跨学科参考文献清单。所有公式、权重常量与逻辑判据均与零依赖引擎 [`engine/story_audit.py`](../engine/story_audit.py) 一一对齐。快速上手与接入指南请参见 [简体中文 README](../README.md) 或 [English README](../README.en.md)。
 
 ---
 
 ## 摘要 / Abstract
 
-**摘要**：面向长篇小说、影视剧本、爆款竖屏微短剧与硬核推理/剧本杀创作，传统大语言模型（LLM）对话辅助普遍面临四大结构性失效：**静默脑补（Silent Confabulation）**、**人物认知越界与设定吃书（Epistemic Leak & Retcon）**、**长上下文 Token 线性膨胀**以及**审稿建议平权刷屏导致的认知过载**。针对上述问题，本文提出并工程实现了 **Story Logic Studio** —— 一套以统一逻辑账本（`story_ledger.json` v2.0）为唯一事实源、以纯 Python 标准库零依赖引擎（`engine/story_audit.py`）为确定性内核的全生命周期叙事逻辑框架。框架将人类读者理解叙事的认知过程形式化为**两阶段计算流水线**：前半段通过**节点出身分层**、**Swanson ABC 共性锚点桥接**、**Johnson-Laird 五槽位场景与动态认知边界追踪**以及**直观语义边到 Dung (1995) 纯攻击图的自动等价归约**，经由第 1 筛（Grounded/Preferred 不动点冲突检验）与第 2 筛（并集溯源可达性与契诃夫之枪伏笔分流）收束出逻辑自洽分支；后半段引入**第 3 筛（Poole 概率溯因巧合代价 + 精确因子图留一法 $\Delta\text{logOdds}$ 灵敏度审计）**与**资源理性元推理最大堆（VOC Max-Heap）**调度 Top-K 焦点反问。在此基础上，框架进一步提出**以图代文紧凑上下文压缩（实测较 5 万字原稿节省 96.8%–98.7% Token）**与**实体不变性蓝图抽象（Entity-Invariant Blueprints）**，并通过 **Agent Skill + 标准 MCP Server + ComfyUI 风格可视化画布**三轨互通落地。
+**摘要**：面向长篇小说、影视剧本、爆款竖屏微短剧与硬核推理/剧本杀创作，传统大语言模型（LLM）对话辅助普遍面临四大结构性失效：**静默脑补（Silent Confabulation）**、**人物认知越界与设定吃书（Epistemic Leak & Retcon）**、**长上下文 Token 线性膨胀**以及**审稿建议平权刷屏导致的认知过载**。针对上述问题，本文提出并工程实现了 **Story Logic Studio** —— 一套以统一逻辑账本（`story_ledger.json` v2.0）为唯一事实源、以纯 Python 标准库零依赖引擎（`engine/story_audit.py`）为确定性内核的全生命周期叙事逻辑框架。框架将人类读者理解叙事的认知过程形式化为**两阶段计算流水线**：前半段通过**节点出身分层**、**Swanson ABC 倒排锚点桥接打分**、**Johnson-Laird 五槽位心理模型与动态认知逻辑（DEL）状态转移**以及**直觉 8 类语义边到 Dung (1995) 纯攻击图的自动归约函子 $\Phi$**，经由第 1 筛（Grounded 最小不动点与 Preferred 极大自洽扩展）与第 2 筛（多规则集合并集溯源可达性、四路孤岛分流与承重墙杠杆）收束出逻辑自洽剧本；后半段引入**第 3 筛（Poole 概率溯因代价 + 6 类精确因子图势函数与留一法 $\Delta\text{logOdds}$ 灵敏度定理）**及**资源理性元推理最大堆（VOC Max-Heap）**调度 14 类告警。在此基础上，框架进一步形式化了**以图代文 1-hop 紧凑投影算子（实测较 5 万字原稿节省 96.8%–98.7% Token）**与**保持逻辑同构的实体不变性蓝图同态**，并通过 **Agent Skill + 标准 MCP Server + ComfyUI 风格可视化画布**三轨互通落地。
 
-**Abstract**: Large Language Models (LLMs) used as conversational co-writers for long-form novels, screenplays, vertical short dramas, and mystery fiction routinely suffer from four structural failure modes: silent confabulation of unstated causality, character epistemic leaks and worldbuilding retcons, linear token explosion over long manuscripts, and cognitive overload from flat, unprioritized critiques. We present **Story Logic Studio (v2.0)**, a zero-dependency formal framework and deterministic audit engine (`engine/story_audit.py`) anchored on a single source of truth (`story_ledger.json`). Grounded in cognitive science, non-monotonic logic, and classical narratology, the framework models narrative reasoning as a **two-stage five-structure pipeline**: Stage I enforces strict node provenance (`Fact`, `Claim` with `P_honest`, `Rule`, `Foreshadow`, `Question`, `Candidate`, `Hyp`, `Gap`), performs Swanson ABC cross-scene anchor bridging, tracks chronological character knowledge over Johnson-Laird 5-slot scenes via Dynamic Epistemic Logic, and auto-reduces author-friendly semantic edges into a pure Dung (1995) argumentation framework to solve Grounded and Preferred fixed points across Sieve 1 (conflicts, cascades, tiebreaks) and Sieve 2 (set-union provenance reachability separating unpaid foreshadowing from intentional red herrings and cold backups). Stage II applies Sieve 3 (Poole's probabilistic abduction cost and exact Factor Graph leave-one-out $\Delta\text{logOdds}$ clue sensitivity) and a Value-of-Computation (VOC) Max-Heap focus queue prioritizing 14 defect classes (`0.98` to `0.45`). To support sustainable long-form authoring, we further introduce compact graph-context serialization (saving 96.8%–98.7% context tokens against a 50k-character manuscript) and entity-invariant structural blueprint abstraction, delivered across three interoperable tracks: an AI Agent Skill, a standard zero-dependency MCP Server, and a ComfyUI-style visual node-graph WebUI.
+**Abstract**: Large Language Models (LLMs) used as conversational co-writers for long-form novels, screenplays, vertical short dramas, and mystery fiction routinely suffer from four structural failure modes: silent confabulation of unstated causality, character epistemic leaks and worldbuilding retcons, linear token explosion over long manuscripts, and cognitive overload from flat, unprioritized critiques. We present **Story Logic Studio (v2.0)**, a zero-dependency formal framework and deterministic audit engine (`engine/story_audit.py`) anchored on a single source of truth (`story_ledger.json`). Grounded in cognitive science, non-monotonic logic, and classical narratology, the framework models narrative reasoning as a **two-stage five-structure pipeline**: Stage I enforces strict 8-class node provenance, computes Swanson ABC cross-scene anchor bridge scores over inverted indices, tracks chronological character knowledge over Johnson-Laird 5-slot scenes via Dynamic Epistemic Logic, and auto-reduces intuitive semantic edges into a pure Dung (1995) argumentation framework to solve Grounded and Preferred fixed points across Sieve 1 (conflicts, cascades, tiebreaks) and Sieve 2 (set-union multi-rule provenance reachability, four-way island classification, and keystone leverage). Stage II applies Sieve 3 (Poole's probabilistic abduction penalty and an exact binary Factor Graph over 6 potential templates with leave-one-out $\Delta\text{logOdds}$ clue sensitivity) and a Value-of-Computation (VOC) Max-Heap focus queue prioritizing 14 defect classes (`0.98` to `0.45`). We further formalize a 1-hop compact graph-context projection operator (saving 96.8%–98.7% tokens against a 50k-character manuscript) and a topology-preserving entity-invariance blueprint homomorphism, delivered across an AI Agent Skill, a standard zero-dependency MCP Server, and a ComfyUI-style visual canvas WebUI.
 
 ---
 
 ## 1. 问题动机与长篇叙事痛点
 
-随着连载网文（数十万至数百万字）、工业化竖屏微短剧（60–100 集高密度反转）与多视角推理剧本杀的体量增长，纯文本上下文窗口内的 LLM 辅助创作暴露出五个难以仅靠“写更好提示词”根治的结构问题：
+随着连载网文（数十万至数百万字）、工业化竖屏微短剧（60–100 集高密度反转）与多视角推理剧本杀的体量增长，纯文本上下文窗口内的 LLM 辅助创作暴露出五个难以仅靠提示词工程根治的结构问题：
 
-1. **静默脑补（Silent Confabulation）**：原文存在因果跳步或动机黑箱时，大模型在续写或复述时倾向于自动“填圆”逻辑，使真正漏洞被隐蔽而非暴露；同时角色台词里的谎言常被误当作客观旁白事实污染后续推理。
+1. **静默脑补（Silent Confabulation）**：原文存在因果跳步或动机黑箱时，大模型倾向于在复述或续写时自动填圆逻辑，使真正漏洞被掩盖；同时角色台词中的谎言常被误当作客观旁白事实污染后续推理。
 2. **认知边界穿帮（Epistemic Leak）与时空分身**：多线叙事、倒叙或群像戏中，角色尚未通过任何合法途径获知某条秘密便提前在台词或行动中动用该信息，或在同一时间刻度同时现身两个地点。
-3. **设定吃书与伏笔烂尾（Retcon & Unpaid Chekhov's Gun）**：前期锁定的力量体系、副本铁律或郑重特写的道具，在中后期被无意违背或彻底遗忘；而机械式的全文查重又极易误伤推理小说有意布设的“红鲱鱼（Red Herring）”和长篇网文留待续卷盘活的“冷备份设定”。
+3. **设定吃书与伏笔烂尾（Retcon & Unpaid Chekhov's Gun）**：前期锁定的力量体系、副本铁律或郑重特写的道具在中后期被无意违背或遗忘；而粗暴查重又容易误伤推理小说有意布设的“红鲱鱼（Red Herring）”和长篇网文留待续卷盘活的“冷备份设定”。
 4. **“逻辑自洽”不等于“故事合理”**：即便故事在形式逻辑上没有硬矛盾，仍可能依赖多重未提前铺垫的偶然巧合（机械降神 / Deus Ex Machina）、反派强行降智（OOC），或在推理结构中混入被其他证据条件独立（d-分离）屏蔽的“伪关键线索”。
-5. **长篇上文 Token 膨胀与审稿过载**：每写一段就向模型重传数万字前文既昂贵又引发注意力稀释；审稿时一次性吐出数十条平权修改建议，亦违背创作者有限工作记忆下的迭代节律。
+5. **长篇上文 Token 膨胀与审稿过载**：每写一段就向模型重传数万字前文既昂贵又稀释注意力；审稿时一次性吐出数十条平权修改建议，亦违背创作者有限工作记忆下的迭代节律。
 
-Story Logic Studio 的核心立场是：**把“不脑补”和“全局逻辑校验”从口头提示词下沉为确定性数据结构与图算法**，让大模型专注语言表达、发散联想与自然语言交互，而把矛盾检验、认知演进、伏笔可达性、灵敏度计算与优先级排序交给零依赖确定性引擎完成。
+Story Logic Studio 的核心立场是：**将“不脑补”与“全局逻辑校验”下沉为确定性数学结构与图算法**，让大模型专注语言表达、发散联想与自然语言交互，而把矛盾检验、认知演进、伏笔可达性、灵敏度计算与优先级排序交由零依赖确定性引擎完成。
 
 ---
 
 ## 2. 整体两阶段计算架构
 
-系统将叙事理解与逻辑审计划分为**阶段一（前半段：结构建构与逻辑自洽不动点）**与**阶段二（后半段：合理性裁决、元推理调度与三轨闭环）**，底层由五大标准库数据结构协同支撑。
+系统将叙事理解与逻辑审计划分为**阶段一（前半段：结构建构与逻辑自洽不动点）**与**阶段二（后半段：合理性裁决、元推理调度与三轨闭环）**，底层由五大标准库数据结构协同支撑。下图中每一个核心计算模块均在第 3 节给出严格数学定义与精确公式：
 
 ```mermaid
 flowchart TD
-    subgraph INPUT["输入层：双源出身隔离（严防静默脑补）"]
+    subgraph INPUT["输入层：双源出身隔离（§3.1）"]
         SRC["原文 / 灵感 / 分段草稿 / 参考文章"]
         PROV["8 类出身分级节点：Fact / Claim(附 P_honest) / Rule / Foreshadow / Question / Candidate / Hyp / Gap"]
         KLTM["行业叙事语料与先验记忆 K_LTM（网文 · 影视短剧 · 推理诡计 · 经典叙事学）"]
         SRC --> PROV
     end
 
-    subgraph S1["阶段一：结构建构、5 槽位场景投射与逻辑自洽不动点"]
-        SW["1. HashMap 倒排锚点索引（Swanson ABC 跨场景共性桥接 B）"]
-        JL["2. Johnson-Laird 5 槽位场景（Who / When / Where / What / Epistemic）"]
-        EP["动态认知与时空审计：EPISTEMIC_LEAK (0.98) 与 SPATIOTEMPORAL_CONFLICT (0.94)"]
+    subgraph S1["阶段一：结构建构、5 槽位场景投射与逻辑自洽不动点（§3.2–§3.6）"]
+        SW["1. HashMap 倒排锚点索引：Swanson ABC 跨场景桥接（§3.2）"]
+        JL["2. Johnson-Laird 5 槽位场景：Who / When / Where / What / Epistemic（§3.3）"]
+        EP["动态认知逻辑 DEL 与时空审计：EPISTEMIC_LEAK / SPATIOTEMPORAL_CONFLICT（§3.3）"]
 
-        GATEA["门 A · 正向推论（Kintsch C 阶段）：宽松派生 pending 态 Candidate"]
-        QBOX["疑问层 Q：Q_goal 主线靶心 / Q_conflict 场景矛盾 / Q_tiebreak 多解破局"]
-        GATEB["门 B · 问题驱动假设：生成 pending 态修复与竞争假设 Hyp"]
+        GATEA["门 A · 正向推论（Kintsch C）：宽松派生 pending 态 Candidate（§3.4）"]
+        QBOX["疑问层 Q：Q_goal / Q_conflict / Q_tiebreak（§3.4）"]
+        GATEB["门 B · 问题驱动假设：生成 pending 态修复与竞争假设 Hyp（§3.4）"]
 
-        DUNG["3. DiGraph 自动归约（8 类直觉边 → Dung 1995 单边纯攻击图）"]
-        F1["第 1 筛 · 错的（Grounded & Preferred 不动点）：HARD_CONFLICT / CASCADE_FAILURE / 多解平局"]
-        F2["第 2 筛 · 无意义的（并集溯源可达性）：UNPAID_FORESHADOW / ISLAND / 红鲱鱼与冷备份分流"]
+        DUNG["3. 自动归约函子 Φ：8 类直觉边 → Dung 1995 纯攻击图（§3.5）"]
+        F1["第 1 筛 · 错的（Grounded & Preferred 不动点）：冲突 / 级联 / 多解平局（§3.5）"]
+        F2["第 2 筛 · 无意义的（并集溯源可达性与承重墙杠杆）：伏笔 / 孤岛分流（§3.6）"]
 
         PROV --> SW
         KLTM --> SW
@@ -69,12 +69,12 @@ flowchart TD
         F1 -->|"≥2 个 Preferred 分支平局"| QBOX
     end
 
-    subgraph S2["阶段二：合理性裁决、资源理性调度与三轨互通闭环"]
-        F3["4. 第 3 筛 · 牵强的（Poole 概率溯因代价 + Exact FactorGraph 留一法 ΔlogOdds）"]
-        VOC["5. VOC 最大堆焦点队列（Max-Heap：14 类告警按 0.98→0.45 排序，仅推 Top 1–3）"]
+    subgraph S2["阶段二：合理性裁决、资源理性调度与三轨闭环（§3.7–§3.9）"]
+        F3["4. 第 3 筛 · 牵强的（Poole 概率溯因 + Exact FactorGraph 留一法 ΔlogOdds）（§3.7）"]
+        VOC["5. VOC 最大堆焦点队列（Max-Heap：14 类告警按 0.98→0.45 排序，仅推 Top 1–3）（§3.8）"]
 
-        CTX["以图代文紧凑上下文（Compact Context / 1-hop 聚焦）与实体不变性蓝图（Blueprints）"]
-        TRACK1["轨道 1 · AI Agent Skill（Build / Extract / Audit / Mode 4 对抗压测）"]
+        CTX["以图代文 1-hop 紧凑投影（Compact Context）与实体不变性蓝图同态（Blueprints）（§3.9）"]
+        TRACK1["轨道 1 · AI Agent Skill（Build / Extract / Audit / Mode 4 侦探对抗 §3.8）"]
         TRACK2["轨道 2 · 标准零依赖 MCP Server（12 Tools · 15+ Resources · 5 Prompts）"]
         TRACK3["轨道 3 · ComfyUI 明暗双主题画布（边写边长图 · 常驻 AI · 模版库）"]
         LEDGER["唯一事实源：story_ledger.json v2.0 + assets/blueprints/"]
@@ -98,85 +98,318 @@ flowchart TD
     end
 ```
 
-### 五大零依赖核心数据结构（`engine/story_audit.py`）
+---
 
-| 序号 | 数据结构 / 算法模块 | 认知与数理源头 | 工程职责与时间复杂度 |
-| :-: | :--- | :--- | :--- |
-| **1** | **HashMap 倒排锚点索引** | Swanson (1986) ABC 发现模型 | 按 `who / when / where / what / theme` 索引跨场景节点，线性扫描发掘无连边高潜伏笔对，避免 $O(n^2)$ 盲目穷举 |
-| **2** | **5 槽位场景状态机（SceneFrame）** | Johnson-Laird (2010) + van Ditmarsch et al. (2007) DEL | 按真实因果序 `order` 顺时演进角色知识集合，一次扫描捕获 `EPISTEMIC_LEAK` 与 `SPATIOTEMPORAL_CONFLICT` |
-| **3** | **纯攻击有向图（AttackGraph）** | Dung (1995) + Kintsch (1988) I 阶段 | 自动归约 8 类直觉边，迭代求唯一 Grounded 最小不动点与全量 Preferred 极大可接受扩展集 |
-| **4** | **最大堆调度器（Max-Heap Focus Queue）** | Russell & Wefald (1991) VOC + Callaway et al. (2022) | 基于 `heapq` 将 14 类审计告警按危害度与修复价值排序，每次仅推送 Top-K 并附大白话解释与离线选项 |
-| **5** | **精确因子图（FactorGraph）** | Poole (1993) + Kschischang et al. (2001) | 支持 `Noisy-AND`、蕴涵势、互斥势、证词信道与 `XOR` 约束的精确边缘化及留一法 $\Delta\text{logOdds}$ 灵敏度诊断 |
+## 3. 形式化定义与核心数学原理（逐模块细化）
+
+本节严格对应第 2 节流程图中的每一个计算结构，给出完整数学定义、精确公式、核心命题及复杂度分析。
+
+### 3.1 形式化账本定义与节点出身分层（对应 `INPUT / PROV / K_LTM`）
+
+**定义 1（叙事逻辑账本 $\mathcal{L}$）**：一份合法的 `story_ledger.json`（v2.0）形式化为一个七元组：
+
+$$\mathcal{L} = (\mathcal{M},\; \mathcal{C},\; \mathcal{S},\; V,\; E,\; \mathcal{R},\; \mathcal{F})$$
+
+其中：
+- $\mathcal{M}$ 为作品元数据（体裁 `format`、题材、梗概、幕结构）；
+- $\mathcal{C}$ 为角色有限集，每个角色 $a \in \mathcal{C}$ 携带核心动机与开场合法初始知识集 $K_a^{(0)} \subseteq V$；
+- $\mathcal{S} = \{s_1, \dots, s_m\}$ 为按真实因果时间偏序 $\prec$ 排列的五槽位场景集合；
+- $V$ 为逻辑命题节点有限集，满足 $V \cap \mathcal{S} = \emptyset$（场景与逻辑节点 ID 全局无碰撞）；
+- $E \subseteq (V \cup \mathcal{S}) \times (V \cup \mathcal{A}_{\text{hon}}) \times \mathcal{K}_E$ 为带类型语义边集合，其中 $\mathcal{K}_E = \{\text{supports}, \text{attacks}, \text{contradicts}, \text{requires}, \text{undermines}, \text{learns}, \text{foreshadows}, \text{answers}\}$；
+- $\mathcal{R}$ 为门 A 正向派生规则集；$\mathcal{F}$ 为可选第 3 筛概率因子图模型。
+
+**节点出身映射与默认状态**：受 Kintsch (1988) 与 Genette (1972/1980) 叙事聚焦理论启发，每个节点 $v \in V$ 具有不可混淆的**出身类型** $\tau: V \to \mathcal{T}_8$ 与**生命周期状态** $\sigma: V \to \Sigma_6$：
+
+$$\mathcal{T}_8 = \{\text{Fact},\; \text{Claim},\; \text{Rule},\; \text{Foreshadow},\; \text{Question},\; \text{Candidate},\; \text{Hyp},\; \text{Gap}\}$$
+
+$$\Sigma_6 = \{\text{locked},\; \text{pending},\; \text{red\_herring},\; \text{cold\_backup},\; \text{resolved},\; \text{open}\}$$
+
+缺省初始化状态函数 $\sigma_0(\tau(v))$ 定义为：
+
+$$\sigma_0(\tau(v)) = \begin{cases} \text{pending} & \text{if } \tau(v) \in \{\text{Candidate}, \text{Hyp}\} \\ \text{open} & \text{if } \tau(v) \in \{\text{Question}, \text{Gap}\} \\ \text{locked} & \text{otherwise} \end{cases}$$
+
+**反脑补状态迁移不变式（Anti-Hallucination Invariant）**：设 $\mathcal{T}_{\text{auto}}$ 为所有自动化流程（门 A 派生、离线抽取、LLM 补丁合并）构成的状态转移集合，$\mathcal{A}_{\text{promote}}(v)$ 为显式人类作者拍板操作（口头确认或画布点击“✓ 拍板转正”）。系统在工程层强制满足：
+
+$$\forall v \in V,\; \tau(v) \in \{\text{Candidate}, \text{Hyp}\} \implies \Big( \sigma(v) = \text{locked} \iff \mathcal{A}_{\text{promote}}(v) \text{ has occurred} \Big)$$
+
+亦即，任何自动步骤 $\mathcal{T}_{\text{auto}}$ 均**不可静默**将 `Candidate`/`Hyp` 升格为 `locked` 态 `Fact`；原文存在缺失因果时必须显式实例化 $\tau(v)=\text{Gap}, \sigma(v)=\text{open}$。
 
 ---
 
-## 3. 形式化定义与核心机制
+### 3.2 Swanson ABC 倒排锚点桥接与打分模型（对应 `SW`）
 
-### 3.1 节点出身分层与反脑补硬约束
+直接检测长篇中所有无连线节点间的潜在伏笔关联需要遍历 $\binom{|V|}{2} = O(|V|^2)$ 对节点。依据 Swanson (1986) 非交互式 `A–B–C` 知识发现原理，引擎按五大语义轴提取节点锚点并建立倒排索引（`discover_bridges`）：
 
-受 Kintsch (1988) CI 模型建构/整合分离与 Genette (1972/1980) 叙事聚焦理论启发，账本中全部逻辑节点被强制划归 8 种出身类别，不同出身享有严格不同的默认信任权限：
+**1. 锚点提取与倒排索引**：定义锚点轴集合 $\mathcal{D} = \{\text{what}, \text{theme}, \text{where}, \text{who}, \text{when}\}$ 及其对应权重映射：
 
-| 节点类型 (`kind`) | 叙事与认识论定位 | 默认状态 (`status`) | 击倒 / 状态转换硬约束 |
-| :--- | :--- | :---: | :--- |
-| **`Fact`** | 外聚焦客观镜头、旁白确认的物证与既成动作 | `locked` | 默认成立；仅当硬证据直接反驳或必要前提坍塌时变 `OUT`，并立即报 `HARD_CONFLICT` |
-| **`Claim`** | 角色台词、证词、回忆、书信转述（必填 `speaker`） | `locked` | 外层“他说过”为真；内层主张受自动构造的隐含前提 `P_honest_<id>` 门控，可被 `undermines` 精准击穿而不污染镜头事实 |
-| **`Rule`** | 世界观公理、力量体系铁律、副本守则、物理限制 | `locked` | 全剧公理；后文剧情直接违背即触发“设定吃书”硬冲突 |
-| **`Foreshadow`** | 前期道具特写、未解释异常、契诃夫之枪 | `locked` / `open` | 无下游回收边时触发 `UNPAID_FORESHADOW`；显式标为 `red_herring` 或 `cold_backup` 可合法豁免 |
-| **`Question`** | 三类驱动疑问：`Q_goal`（主线靶心）、`Q_conflict`（矛盾）、`Q_tiebreak`（平局破局） | `open` | 构成第 2 筛全图可达性根集；无 `Grounded=IN` 有效答案连入时 `Q_goal` 报 `UNRESOLVED_GOAL` |
-| **`Candidate`** | 门 A（正向推论 / Swanson 灵感 / AI 建议）派生节点 | **`pending`** | **无免死金牌**：严禁 AI 静默升格为 `Fact`，必须由作者口头拍板或在画布点击“✓ 拍板转正” |
-| **`Hyp`** | 门 B（针对 `Q` 的修复解释或竞争作案手法假说） | **`pending`** | 允许并行竞争，交由 Dung `Preferred` 不动点与 Mode 4 盲推对抗筛选 |
-| **`Gap`** | 原文反抓暴露的因果跳步、未交代道具来源或动机空白 | **`open`** | **反脑补强制出口**：原文未写即标 `Gap`（触发 `LOGIC_GAP`），若下游 `requires` 依赖未关闭 `Gap` 则级联触发 `CASCADE_FAILURE` |
+$$w(\text{what}) = 0.35,\quad w(\text{theme}) = 0.28,\quad w(\text{where}) = 0.24,\quad w(\text{who}) = 0.18,\quad w(\text{when}) = 0.18$$
 
-### 3.2 直觉语义边到 Dung (1995) 纯攻击图的自动等价归约
+对每个非断层节点 $v \in V \setminus V_{\text{Gap}}$，其标准化锚点集合为 $\alpha(v) \subseteq \mathcal{D} \times \Sigma^*$。倒排哈希索引 $\mathcal{I}: \mathcal{B} \to 2^V$ 定义为：
 
-在工程实践中，强迫人类作者或 LLM 直接手工绘制“单边攻击图”会导致高标注错误率。Story Logic Studio 在外层暴露 8 种人类直觉语义边，由 `_build_dung_graph` 在底层**全自动构造辅助节点**并等价归约进抽象论证框架 $AF = (A, R)$（其中 $(u, v) \in R$ 表示 $u \to v$ 攻击关系）：
+$$\mathcal{I}(b) = \{ v \in V \setminus V_{\text{Gap}} \mid b \in \alpha(v) \}$$
 
-| 账本边 `kind`（`source → target`） | 创作者语义 | 底层 Dung 纯攻击图 $AF=(A,R)$ 归约规则 | 参与第 2 筛连通 |
-| :--- | :--- | :--- | :---: |
-| `attacks` | `source` 直接反驳 `target` | `source → target` | 是 |
-| `contradicts` | 两者逻辑互斥（如吃书或双凶器冲突） | `source ↔ target`（若无外部铁证破局，形成对称环并裂出多个 Preferred 分支） | 是 |
-| `supports` | `source` 佐证/支持 `target` | 构造对立节点 `not_<target>`：`source → not_<target>` 且 `target ↔ not_<target>`（攻击对立面即防御 `target`） | 是 |
-| `requires` | `source` 依赖必要前提 `target` | 若 `target` 为未关闭 `Gap`，则 `missing_gap_<target> → source`；否则构造 `not_prem_<target>`：`target → not_prem_<target>` 且 `not_prem_<target> → source` | 是 |
-| `undermines` | `source` 动摇证词诚实度或推论前提 | 若 `target` 为 `Claim`（已自带 `P_honest → not_P_honest → target`），则 `source → P_honest_<target>`；否则攻击 `P_valid_<target>` | 是 |
-| `foreshadows` | `source` 为 `target` 埋设前置伏笔 | 不产生逻辑攻击；计入伏笔回收链解除 `UNPAID_FORESHADOW` | 是 |
-| `answers` | `source` 回应或锁定目标疑问 `target` | 不产生逻辑攻击；将 `source` 锚定到 `Q_goal` 解答集 | 是 |
-| `learns` | `Scene` 向节点揭示线索/信息 | 辅助记录场景知识流与画布展示，不直接构成逻辑攻击 | 否 |
+**2. 跨场景未连通候选对**：设 $E_{\text{exist}}$ 为全部已有连边与规则前提-结论的无向对集合，$sc(v) \in \mathcal{S} \cup \{\bot\}$ 为节点所属场景。候选桥接对集合为：
 
-对于门 A 正向派生规则 $r_i \in \text{rules}$（前提集 $P_i$，结论 $c$，可选例外 $e_i$），引擎构造独立路径节点 `rule_path_<i>`：任意前提 $p \in P_i$ 经 `p → not_prem_p → rule_path_<i>` 门控，若存在例外则 `e_i → rule_path_<i>`，再由 `rule_path_<i> → not_c` 防御结论 $c$。从而实现**析取多路径支持**——多条等价推理路径中只要有一条全部前提存活，结论 $c$ 仍保持 `IN`。
+$$\mathcal{P}_{\text{bridge}} = \left\{ (u, v) \in \bigcup_{b:\, |\mathcal{I}(b)| \ge 2} \binom{\mathcal{I}(b)}{2} \;\middle|\; \{u,v\} \notin E_{\text{exist}} \;\land\; \text{CrossScene}(u, v) \right\}$$
 
-归约完成后，引擎基于特征函数 $F(S) = \{a \in A \mid S \text{ defends } a\}$ 迭代求解唯一最小不动点 **Grounded Labeling**（`IN` / `OUT` / `UNDECIDED`，代表当前证据下铁板钉钉的共识底座）以及所有极大可接受集 **Preferred Extensions**（投影到故事节点并去重，代表故事中全部彼此竞争但各自内部自圆其说的解释剧本）。
+其中 $\text{CrossScene}(u,v)$ 要求 $sc(u) \neq sc(v)$（若两者皆未挂接场景，则要求出处 `source_ref` 不同），并按场景时间序重排使 $\text{order}(sc(u)) \le \text{order}(sc(v))$。检索复杂度由全局 $O(|V|^2)$ 降至：
 
-### 3.3 五槽位场景与动态认知逻辑（DEL Epistemic Audit）
+$$O\!\left( \sum_{b \in \mathcal{B}} \binom{|\mathcal{I}(b)|}{2} \right)$$
 
-受 Johnson-Laird (2010) 心理模型与 van Ditmarsch 等 (2007) 动态认知逻辑（DEL）启发，每个 `Scene` 严格结构化为 `(who, when, where, what, epistemic)` 五槽位，其中 `order` 严格遵循**故事内部真实因果时间轴**（独立于倒叙/插叙的阅读章序 `act_or_chapter`）。
+**3. 精确桥接评分公式**：对任意 $(u, v) \in \mathcal{P}_{\text{bridge}}$，令 $B_{uv} = \alpha(u) \cap \alpha(v)$ 为共享锚点集，$d_{uv} = |\text{order}(sc(v)) - \text{order}(sc(u))|$ 为跨场次时间跨度，$U_{\text{unpaid}}$ 与 $C_{\text{cold}}$ 分别为第 2 筛检出的未回收伏笔与冷备份集合，则精确打分为：
 
-设角色 $a$ 的初始认知集合为 $K_a^{(0)} = \text{initial\_knowledge}(a)$。引擎沿场景序列 $s_1, s_2, \dots, s_m$（按 `order` 升序）依次推进认知状态转移：
+$$S_{\text{bridge}}(u, v) = \min\!\left(0.99,\; \sum_{b \in B_{uv}} w(\text{axis}(b)) + \Delta_{\text{unpaid}} + \Delta_{\text{cold}} + \Delta_{\text{fs}} + \Delta_{\text{qh}} + \Delta_{\text{dist}} \right)$$
 
-$$K_a^{(t)} = K_a^{(t-1)} \cup \{ i \mid (a, i) \in \text{learns}(s_t) \}$$
+其中各项叙事杠杆加分严格对应 `engine/story_audit.py`：
 
-1. **信息差穿帮检测（`EPISTEMIC_LEAK`，优先级 0.98）**：若场景 $s_t$ 存在前提依赖 $(a, i) \in \text{requires}(s_t)$ 且 $i \notin K_a^{(t)}$，引擎立即报警，并逆向定位该角色是否直到更晚场景 $s_{t'}$ ($t' > t$) 才获知 $i$，还是全剧终前从未通过合法途径获知。
-2. **时空分身检测（`SPATIOTEMPORAL_CONFLICT`，优先级 0.94）**：若同一角色 $a$ 在相同非空时间槽 `when` 下现身于至少两个不同非空地点 `where`，立即判定物理时空冲突。
-3. **信息隐瞒矩阵（`conceals`）**：记录每个场景中被角色刻意扣留的信息项，为逆向大纲信息差演化表及高阶悬疑/剧本杀博弈提供结构支撑。
+$$\begin{aligned}
+\Delta_{\text{unpaid}}(u,v) &= 0.28 \cdot \mathbb{I}\!\big[\{u,v\} \cap U_{\text{unpaid}} \neq \emptyset\big] \\
+\Delta_{\text{cold}}(u,v) &= 0.22 \cdot \mathbb{I}\!\big[\{u,v\} \cap C_{\text{cold}} \neq \emptyset \lor \sigma(u)=\text{cold\_backup} \lor \sigma(v)=\text{cold\_backup}\big] \\
+\Delta_{\text{fs}}(u,v) &= 0.15 \cdot \mathbb{I}\!\big[\tau(u)=\text{Foreshadow} \lor \tau(v)=\text{Foreshadow}\big] \\
+\Delta_{\text{qh}}(u,v) &= 0.12 \cdot \mathbb{I}\!\big[\{\tau(u),\tau(v)\} \cap \{\text{Question}, \text{Hyp}\} \neq \emptyset\big] \\
+\Delta_{\text{dist}}(u,v) &= \mathbb{I}\!\big[d_{uv} \ge 1\big] \cdot \min(0.15,\; 0.03 \cdot d_{uv})
+\end{aligned}$$
 
-### 3.4 三道淘汰筛与多规则并集溯源
+该打分机制自动将“能够同时拯救未回收伏笔或激活远期冷备份的远距离跨场次强锚点对”推至榜首，并自动推荐最自然的连边类型（目标为 `Question` 推 `answers`；源为 `Foreshadow` 或跨度 $d_{uv} \ge 2$ 推 `foreshadows`；否则推 `supports`）。
 
-| 淘汰筛 | 处理对象 | 形式化判据与核心修复 |
-| :--- | :--- | :--- |
-| **第 1 筛（错的）** | 硬冲突、吃书、级联坍塌、显式断层、多解平局 | 依据 Dung Grounded/Preferred 检出锁定节点互攻或被击倒（`HARD_CONFLICT` 0.95）、`requires` 前提失效或指向未解 `Gap`（`CASCADE_FAILURE` 0.90）、显式 `Gap`（`LOGIC_GAP` 0.85）以及 $\ge 2$ 个竞争 Preferred 分支（`MULTI_INTERPRETATION_TIEBREAK` 0.78） |
-| **第 2 筛（无意义的）** | 遗忘伏笔与死水孤岛 | 从全部 `Question` 根节点出发执行无向逻辑边 + 门 A 溯源反向可达性遍历。**多路径并集溯源修复**：当多条规则推导同一结论 $c$ 时，严格维护 $\text{provenance}[c] = \bigcup_k P_k$（集合并集而非后覆盖前），彻底根除早期原型误判有效前提为孤岛的缺陷。未触达节点按状态精细分流为 `UNPAID_FORESHADOW`（0.68）、`ISLAND`（0.55），并合法豁免 `red_herring` 与 `cold_backup`；同时为所有节点计算承重墙杠杆评分 $\text{leverage}(v) = d_{\text{in}}(v) + d_{\text{out}}(v) + 1.5 \cdot |\text{Reach}^+(v)|$ |
-| **第 3 筛（牵强的）** | 机械降神、人物 OOC、伪关键线索 | 定性层面基于 `assumptions_cost` 拦截 `unseeded_assumptions >= 2` 或 `coincidence_level == "high"`（`DEUS_EX_MACHINA_RISK` 0.80）及 `ooc_risk == true`（`OOC_RISK` 0.79）。定量层面在配置 `factor_model` 时执行精确因子图边缘推断，并对每条已观测证据 $e_j$ 计算留一法对数几率变化：<br>$$\Delta\text{logOdds}(h; e_j) = \ln\frac{P(h=1 \mid E)}{P(h=0 \mid E)} - \ln\frac{P(h=1 \mid E \setminus \{e_j\})}{P(h=0 \mid E \setminus \{e_j\})}$$<br>当某证据对全部目标均满足 $|\Delta\text{logOdds}| < 0.05$ 时触发 `REDUNDANT_CLUE`（0.58），精准揭示因条件独立（d-分离）或缺少中间隐变量导致的“伪关键线索” |
+---
 
-### 3.5 以图代文增量压缩与实体不变性蓝图抽象
+### 3.3 五槽位心理模型与动态认知逻辑 DEL（对应 `JL` & `EP`）
 
-为解决长篇写作中的上下文爆炸与结构复用问题，框架在账本层之上构建了两项结构变换机制：
+受 Johnson-Laird (2010) 心理模型与 van Ditmarsch 等 (2007) 动态认知逻辑（Dynamic Epistemic Logic, DEL）启发，每个场景 $s_t \in \mathcal{S}$ 形式化为一个五槽位元组：
 
-1. **紧凑图谱上下文压缩（`build_compact_graph_context`）**：将完整长篇叙事记忆序列化为仅包含 `[META] / [CHARACTERS] / [SCENES] / [NODES] / [EDGES] / [OPEN_QUESTIONS] / [UNPAID_FORESHADOWS] / [ACTIVE_ALERTS]` 的紧凑文本摘要；当传入 `focus_node_ids` 时进一步收窄至目标节点及其 1-hop 邻域与活跃悬念。配合无损布局增量合并器（`merge_incremental_patch`：保留既有坐标、冲突 ID 自动重映射并保持对存量节点的跨段连边）及零 Key 离线段落抽取器（`extract_paragraph_offline`：含中文职业前缀角色规范化去重与剧本/短剧格式识别），实现“每写一段只传紧凑节点 + 本段正文 → 实时长图并即时体检”。
-2. **实体不变性蓝图抽象（Entity-Invariant Blueprints）**：承接计算叙事研究中的**实体不变性（Entity Invariance）**归纳偏置。`abstract_ledger_to_blueprint` 自动将任意优秀作品拆解出的账本中的具体人物、地点、核心道具经单遍词界/单字安全替换抽象为 `{{ROLE_1}}`、`{{LOC_1}}`、`{{PROP_1}}` 参数化槽位，完整保留 5 槽位信息差拓扑、攻击/伏笔结构与画布相对坐标，持久化为 `Blueprint JSON v1.0`（`assets/blueprints/`）。下次创作只需通过 `instantiate_blueprint` 绑定新实体，即可单遍防反引注入地生成全新合法账本。
+$$s_t = \big(W_t,\; \theta_t,\; \ell_t,\; \Omega_t,\; \mathcal{E}_t\big), \qquad \mathcal{E}_t = \big(L_t,\; R_t,\; H_t\big)$$
 
-### 3.6 VOC 最大堆焦点调度与双智能体对抗审稿（Mode 4）
+其中 $W_t \subseteq \mathcal{C}$ 为登场人物集合，$\theta_t$ 为时间刻度（`when`），$\ell_t$ 为空间地点（`where`），$\Omega_t$ 为事件列表（`what`），认知操作三元组 $\mathcal{E}_t$ 分别包含：
+- $L_t \subseteq \mathcal{C} \times \mathcal{I}_{\text{info}}$：本场合法获知关系（`learns`，另含未显式声明时的场景级 `learns` 边回退）；
+- $R_t \subseteq \mathcal{C} \times \mathcal{I}_{\text{info}}$：本场角色言行或推理的前提认知依赖（`requires`）；
+- $H_t \subseteq \mathcal{C} \times \mathcal{I}_{\text{info}}$：本场刻意隐瞒的信息集合（`conceals`）。
 
-- **VOC 最大堆优先级队列**：依据计算价值（VOC）与资源理性原则，引擎将全部 14 类审计发现压入最大堆（`0.98 EPISTEMIC_LEAK` → `0.95 HARD_CONFLICT` → `0.94 SPATIOTEMPORAL_CONFLICT` → `0.90 CASCADE_FAILURE` → `0.85 LOGIC_GAP` → `0.80 DEUS_EX_MACHINA_RISK` → `0.79 OOC_RISK` → `0.78 MULTI_INTERPRETATION_TIEBREAK` → `0.75 UNRESOLVED_GOAL` → `0.68 UNPAID_FORESHADOW` → `0.62 PENDING_APPROVAL` → `0.58 REDUNDANT_CLUE` → `0.55 ISLAND` → `0.45 BRIDGE_OPPORTUNITY`）。每条告警同时携带 `plain_category`、`why_it_matters` 与多套离线可选修复方案 `suggested_options`，交互层每轮仅聚焦 Top 1–3 项。
-- **双智能体对抗审稿协议（`references/adversarial-review.md`）**：整合升级自推理诡计设计范式，在严格信息隔离下强制执行**模式 A（侦探找茬质疑：6 维度连环攻击漏洞）**与**模式 B（侦探盲推验证：严禁偷看底牌，仅凭公开 `Fact`/`Claim`/`Rule` 独立推导 2–3 套竞争方案）**，将新方案回写账本检验 Dung 多解平局与 FactorGraph 灵敏度，并以 5 维度 50 分量化卡（创新性/逻辑性/公平性/可行性/反转度）闭环定稿。
+**1. 因果序排序与 DEL 认知状态转移**：全体场景严格按 $(\text{order}(s_t), \text{id}(s_t))$ 升序排列（解耦叙事倒叙顺序与真实因果流）。在 DEL 语义中，以模态算子 $\Box_a i$ 表示“角色 $a$ 合法知晓信息 $i$”，状态更新算子在每场 $s_t$ 处单调累加：
+
+$$K_a^{(0)} = \text{initial\_knowledge}(a), \qquad K_a^{(t)} = K_a^{(t-1)} \cup \big\{ i \;\big|\; (a, i) \in L_t \big\}$$
+
+即在时刻 $t$ 的认知模型 $M_t$ 中满足 $M_t \models \Box_a i \iff i \in K_a^{(t)}$。
+
+**2. 信息差穿帮判据（`EPISTEMIC_LEAK`，优先级 $0.98$）**：在每场 $s_t$ 应用完本场 $L_t$ 后校验全部前置需求 $(a, i) \in R_t$：
+
+$$\text{Leak}(s_t, a, i) \iff (a, i) \in R_t \;\land\; i \notin K_a^{(t)}$$
+
+借助预扫描首次获知时刻 $t^*(a, i) = \min \{ \tau \mid i \in K_a^{(\tau)} \}$（若不存在记为 $+\infty$），穿帮被进一步精细区分为两类：
+- **未来剧透穿帮（Future Leak）**：$t < t^*(a, i) < +\infty$，说明角色提前说出了后续场次 $s_{t^*}$ 才获知的秘密；
+- **无源越界穿帮（Sourceless Leak）**：$t^*(a, i) = +\infty$，说明角色全剧终前从未通过任何合法途径获知该信息。
+
+**3. 物理时空分身判据（`SPATIOTEMPORAL_CONFLICT`，优先级 $0.94$）**：对任意角色 $a \in \mathcal{C}$ 与任意非空时间槽 $\theta \neq \varepsilon$，定义该时刻该角色出现的非空地点集合 $\Lambda(a, \theta) = \{ \ell_t \neq \varepsilon \mid a \in W_t \land \theta_t = \theta \}$，冲突当且仅当：
+
+$$\text{STConflict}(a, \theta) \iff \big|\Lambda(a, \theta)\big| \ge 2$$
+
+**4. 认知不对称度（信息差矩阵）**：任意两角色 $a, b$ 在第 $t$ 场的信息差由集合差 $\Delta K_{a \setminus b}^{(t)} = K_a^{(t)} \setminus K_b^{(t)}$ 与隐瞒集 $H_t$ 共同刻画，直接支撑逆向大纲信息差演化表与悬疑/剧本杀公平性核查。
+
+---
+
+### 3.4 双门生成机制与三源疑问层（对应 `GATEA / QBOX / GATEB`）
+
+受 Kintsch (1988) CI 模型建构阶段与 Graesser & McMahen (1993)、Coenen 等 (2019) 提问心理学启发，新节点的产生被严格分流为**双门机制**：
+
+**1. 门 A · 可废止正向派生（Gate A Forward Derivation）**：每条正向规则形式化为四元组 $r_k = \langle P_k,\; e_k,\; c_k,\; \rho_k \rangle$，分别表示前提节点集 $P_k \neq \emptyset$、可选例外节点 $e_k \in V \cup \{\bot\}$、结论节点 $c_k$ 与规则可靠度 $\rho_k \in (0, 1]$（默认 $0.85$）。引擎在 `_run_forward_rules` 中迭代执行最小不动点触发：
+
+$$\text{Fire}(r_k) \iff P_k \subseteq V^{(m)} \;\land\; r_k \notin \mathcal{R}_{\text{fired}}^{(m)}$$
+
+一旦触发且 $c_k \notin V^{(m)}$，自动派生新节点 $c_k$ 并默认赋予 $\tau(c_k) = \text{Candidate}, \sigma(c_k) = \text{pending}$，遵循“允许宽松灵光一闪，但不给免死金牌”的原则。
+
+**2. 三源疑问层（Question Partition $\mathcal{Q}$）**：全图所有疑问节点不相交划分为三类：
+
+$$\mathcal{Q} = \mathcal{Q}_{\text{goal}} \;\sqcup\; \mathcal{Q}_{\text{conflict}} \;\sqcup\; \mathcal{Q}_{\text{tiebreak}}$$
+
+- $\mathcal{Q}_{\text{goal}}$：**主线目标靶心**（如“谁是凶手”“主角能否破局”），即使零矛盾也始终作为全图主干根集存在；若某 $q \in \mathcal{Q}_{\text{goal}}$ 满足 $\sigma(q) \neq \text{resolved}$ 且 $\neg \exists u \in V$ 使得 $(u, q, \text{answers}/\text{supports}) \in E \land \text{Lab}_{\text{grd}}(u) = \text{IN}$，触发 `UNRESOLVED_GOAL`（$0.75$）；
+- $\mathcal{Q}_{\text{conflict}}$：**异常与矛盾触发**，由场景槽位撞车、节点互斥或认知越界自动凝练；
+- $\mathcal{Q}_{\text{tiebreak}}$：**僵局破局追问**，当 Dung 攻击图投影至故事节点的极大自洽分支满足 $|\text{Ext}_{\text{pref}}^{\text{proj}}(AF)| \ge 2$ 且存在非豁免未决节点时触发。
+
+**3. 门 B · 问题驱动假设（Gate B Hypothesis Generation）**：针对任意待解疑问 $q \in \mathcal{Q}$，门 B 生成一组竞争修复或解释假说 $q \mapsto \{h_1, \dots, h_m\}$（$\tau(h_i) = \text{Hyp}, \sigma(h_i) = \text{pending}$），两两以 `contradicts` 互攻并连向 `answers(h_i, q)` 或 `undermines(h_i, c)`，再统一送入攻击图裁决。
+
+---
+
+### 3.5 自动归约至 Dung (1995) 纯攻击图与不动点理论（对应 `DUNG` & 第 1 筛 `F1`）
+
+**1. 自动归约函子 $\Phi$**：令故事论证核心节点集为 $V_{\text{arg}} = \{v \in V \mid \tau(v) \notin \{\text{Question}, \text{Gap}\}\}$。`_build_dung_graph` 定义了一个确定性归约映射 $\Phi: (V, E, \mathcal{R}_{\text{fired}}) \mapsto AF = (A, R)$，其中总论证集 $A = V_{\text{arg}} \cup A_{\text{aux}}$，单边攻击关系 $R \subseteq A \times A$ 由下表完整构造：
+
+| 输入元素（账本层） | 引入辅助节点 $A_{\text{aux}}$ | 构造的纯攻击边集合 $\Delta R$ | 逻辑等价含义 |
+| :--- | :--- | :--- | :--- |
+| 任意 `Claim` 节点 $c$ | $p_c = \text{P\_honest\_}c,\; \bar{p}_c = \text{not\_P\_honest\_}c$ | $(p_c, \bar{p}_c),\; (\bar{p}_c, c)$ | 默认诚实门控：只要 $p_c$ 未被击倒则 $c$ 存活 |
+| `attacks` $(u, v)$ | $\emptyset$ | $(u, v)$ | 直接反驳 |
+| `contradicts` $(u, v)$ | $\emptyset$ | $(u, v),\; (v, u)$ | 对称互斥（无外力则分裂双分支） |
+| `supports` $(u, v)$ | $\bar{v} = \text{not\_}v$ | $(u, \bar{v}),\; (v, \bar{v}),\; (\bar{v}, v)$ | 攻击对立面 $\bar{v}$ 即等价于防御 $v$ |
+| `requires` $(u, v)$（$v \in V_{\text{arg}}$） | $\bar{v}_p = \text{not\_prem\_}v$ | $(v, \bar{v}_p),\; (\bar{v}_p, u)$ | 若前提 $v$ 变 `OUT`，$\bar{v}_p$ 胜出级联击倒 $u$ |
+| `requires` $(u, g)$（未解 `Gap` $g$） | $m_g = \text{missing\_gap\_}g$ | $(m_g, u)$ | 无攻击者的缺失前提直接击倒下游 $u$ |
+| `undermines` $(u, v)$（`Claim` $v$） | 复用 $p_v = \text{P\_honest\_}v$ | $(u, p_v)$ | 击穿诚实前提使口供失效，不否认“他说过” |
+| `undermines` $(u, v)$（非 `Claim` $v$） | $q_v = \text{P\_valid\_}v,\; \bar{q}_v = \text{not\_P\_valid\_}v$ | $(q_v, \bar{q}_v),\; (\bar{q}_v, v),\; (u, q_v)$ | 击穿推论/规则的有效性前提 |
+| 门 A 已触发规则 $r_k = \langle P_k, e_k, c, \rho_k \rangle$ | $\pi_k = \text{rule\_path\_}r_k,\; \bar{c} = \text{not\_}c,\; \{\bar{p}_p\}_{p \in P_k}$ | $\forall p \in P_k: (p, \bar{p}_p), (\bar{p}_p, \pi_k)$；可选 $(e_k, \pi_k)$；$(\pi_k, \bar{c}), (c, \bar{c}), (\bar{c}, c)$ | 析取多规则支持：任一规则链全活即可防御 $c$ |
+
+**2. Dung 语义与 Knaster–Tarski 不动点**：在 $AF = (A, R)$ 中，记 $a^- = \{b \in A \mid (b, a) \in R\}$ 为 $a$ 的攻击者集。集合 $S \subseteq A$ 称为：
+- **无冲突的（Conflict-free）**：$\nexists a, b \in S$ 使得 $(a, b) \in R$；
+- **防御 $a$（Defends $a$）**：$\forall b \in a^-,\; \exists c \in S$ 使得 $(c, b) \in R$；
+- **可接受的（Admissible）**：$S$ 无冲突且防御其内部每一个元素。
+
+定义 Dung **特征函数（Characteristic Function）** $F_{AF}: 2^A \to 2^A$：
+
+$$F_{AF}(S) = \{ a \in A \mid S \text{ defends } a \}$$
+
+由于 $F_{AF}$ 在完备格 $(2^A, \subseteq)$ 上满足单调性（$S_1 \subseteq S_2 \implies F_{AF}(S_1) \subseteq F_{AF}(S_2)$），且 $A$ 为有限集故 $F_{AF}$ 斯科特连续，由 **Knaster–Tarski 不动点定理**，其唯一最小不动点即 **Grounded 扩展**：
+
+$$GE(AF) = \operatorname{lfp}(F_{AF}) = \bigcup_{k=0}^{\infty} F_{AF}^k(\emptyset)$$
+
+等价地，`AttackGraph.grounded_labeling()` 通过三值标签 $\text{Lab}_{\text{grd}}: A \to \{\text{IN}, \text{OUT}, \text{UNDECIDED}\}$ 在有限步内迭代收敛（初始全为 `UNDECIDED`）：
+
+$$\text{Lab}(a) \leftarrow \begin{cases} \text{OUT} & \text{if } \exists b \in a^- : \text{Lab}(b) = \text{IN} \\ \text{IN} & \text{if } \forall b \in a^- : \text{Lab}(b) = \text{OUT} \end{cases}$$
+
+**Preferred 扩展与 Grounded 预归约剪枝**：极大可接受集 $\text{Ext}_{\text{pref}}(AF) = \max_\subseteq \{ S \subseteq A \mid S \text{ is admissible} \}$ 刻画了故事的全部自洽竞争剧本。由 Dung 定理可知每个 Preferred 扩展必然包含 $GE(AF)$ 且与 $\text{OUT}_{\text{grd}}$ 不相交；引擎由此仅在未决子集 $U = \{a \in A \mid \text{Lab}_{\text{grd}}(a) = \text{UNDECIDED}\}$ 上执行冲突剪枝回溯（工程上限 $|U| \le 24$、`max_steps = 80000`，最坏 $O(2^{|U|})$），再将每个扩展投影回故事核心节点 $S_{\text{proj}} = S \cap V_{\text{arg}}$ 并取极大去重，消除辅助节点引起的冗余变体。
+
+**命题 1（支持即防御等价性）**：设节点 $u$ 无有效攻击者（$\text{Lab}_{\text{grd}}(u) = \text{IN}$）且存在边 `supports(u, v)`，则在归约图 $AF = \Phi(\mathcal{L})$ 中，$\text{Lab}_{\text{grd}}(\text{not\_}v) = \text{OUT}$；从而若 $v$ 无其他未被击倒的攻击者，必有 $\text{Lab}_{\text{grd}}(v) = \text{IN}$。
+*证明概要*：由表可知 $(u, \text{not\_}v) \in R$，故 $\text{Lab}_{\text{grd}}(u)=\text{IN} \implies \text{Lab}_{\text{grd}}(\text{not\_}v)=\text{OUT}$；这移除了对立节点 $\text{not\_}v$ 对 $v$ 的攻击，使 $v$ 在下轮特征迭代中满足所有攻击者皆 `OUT` 而转为 `IN`。$\square$
+
+**命题 2（证词戳穿与事实平反 / Claim Reinstatement）**：设候选或事实节点 $v$ 与角色证词 `Claim` $c$ 互斥（`contradicts(v, c)`），当客观证据 $e$（$\text{Lab}_{\text{grd}}(e)=\text{IN}$）经 `undermines(e, c)` 攻击 $c$ 时，必有 $\text{Lab}_{\text{grd}}(c)=\text{OUT}$；若 $v$ 无其他未防御攻击，则 $v$ 从僵局 `UNDECIDED` 自动平反为 `IN`。
+*证明概要*：由归约链 $e \to \text{P\_honest\_}c \to \text{not\_P\_honest\_}c \to c$，三步迭代依次推出 $\text{Lab}(\text{P\_honest\_}c)=\text{OUT} \implies \text{Lab}(\text{not\_P\_honest\_}c)=\text{IN} \implies \text{Lab}(c)=\text{OUT}$。随后在 $v \leftrightarrow c$ 环中，$v$ 的唯一攻击者 $c$ 已为 `OUT`，故 $v$ 在下一步收敛为 `IN`。$\square$
+
+**第 1 筛精确缺陷判据**：
+- `HARD_CONFLICT`（$0.95$）：$\exists (u, v, k) \in E$（$k \in \{\text{attacks}, \text{contradicts}\}$）且 $u, v$ 均为锁定刚性节点（$\tau \in \{\text{Fact}, \text{Rule}, \text{Foreshadow}\} \land \sigma=\text{locked}$）；或存在锁定刚性节点满足 $\text{Lab}_{\text{grd}}(v) = \text{OUT}$；
+- `CASCADE_FAILURE`（$0.90$）：$\exists (u, v, \text{requires}) \in E$ 满足（$v$ 为未关闭 `Gap`）或（$\text{Lab}_{\text{grd}}(v) = \text{OUT} \land \text{Lab}_{\text{grd}}(u) = \text{OUT}$）；
+- `LOGIC_GAP`（$0.85$）：$\{v \in V \mid \tau(v)=\text{Gap} \land \sigma(v) \neq \text{resolved}\}$；
+- `MULTI_INTERPRETATION_TIEBREAK`（$0.78$）：$|\text{Ext}_{\text{pref}}^{\text{proj}}(AF)| \ge 2$ 且存在非 `red_herring`/非 `cold_backup` 的未决故事节点。
+
+---
+
+### 3.6 第 2 筛：多规则并集溯源、可达性分流与承重墙杠杆（对应 `F2`）
+
+**1. 多规则并集溯源修复（Set-Union Provenance）**：早期推理原型中，若同一结论节点 $c$ 可由多条门 A 等价规则 $r_1, r_2$ 先后派生（例如两套独立线索均能指向同一暗门），后触发规则覆写 `derived_from[c] = P_2` 会抹掉 $P_1$ 的归属，导致 $P_1$ 中的真实有效线索在第 2 筛中被误判为孤岛。现行 v2.0 引擎强制采用**集合并集溯源**：
+
+$$\text{Prov}(c) = \bigcup_{\substack{r_k \in \mathcal{R}_{\text{fired}} \\ c_k = c}} P_k$$
+
+从而保证溯源集合关于已触发规则集单调非减，任意有效推理分支上的前提均保持可达。
+
+**2. 增广连通图与孤岛四路分流**：记逻辑边类型为 $\mathcal{K}_{\text{logic}} = \mathcal{K}_E \setminus \{\text{learns}\}$。构造无向逻辑与溯源增广图 $G_{\text{conn}} = (V,\; E_{\text{logic}}^{\text{undir}} \cup E_{\text{prov}}^{\text{undir}})$，其中 $E_{\text{prov}}^{\text{undir}} = \{\{p, c\} \mid c \in V,\, p \in \text{Prov}(c)\}$。以疑问根节点集 $R_0 = \{v \in V \mid \tau(v)=\text{Question}\}$ 为起点（若账本尚无 `Question` 则回退至所有度 $\ge 1$ 的节点）求图可达闭包 $\text{Reach}(R_0)$。
+
+令孤岛集合 $I = \{v \in V \setminus \text{Reach}(R_0) \mid \tau(v) \notin \{\text{Question}, \text{Gap}\}\}$。引擎将 $I$ 精确四路分流（而非一刀切删除）：
+
+$$I = \underbrace{\{v \in I \mid \sigma(v)=\text{red\_herring}\}}_{\text{有意烟雾弹（免告警）}} \;\sqcup\; \underbrace{\{v \in I \mid \sigma(v)=\text{cold\_backup}\}}_{\text{远期冷备份（免告警）}} \;\sqcup\; \underbrace{\{v \in I \mid \tau(v)=\text{Foreshadow}, \sigma(v) \notin \{\text{red\_herring},\text{cold\_backup}\}\}}_{\text{UNPAID\_FORESHADOW}\;(0.68)} \;\sqcup\; \underbrace{I_{\text{orphan}}}_{\text{ISLAND}\;(0.55)}$$
+
+此外，即使某伏笔节点 $v \in \text{Reach}(R_0)$（未处于孤岛），若 $\sigma(v) \notin \{\text{resolved}, \text{red\_herring}, \text{cold\_backup}\}$ 且其下游兑现指向集合 $\text{Payoff}(v) = \{w \mid (v, w, k) \in E, k \in \{\text{foreshadows}, \text{supports}, \text{attacks}, \text{undermines}, \text{answers}\} \lor (w, v, \text{requires}) \in E \lor v \in \text{Prov}(w)\}$ 为空，依然会被检出为 `UNPAID_FORESHADOW`（确保“契诃夫之枪”真正击发）。
+
+**3. 承重墙杠杆评分（Keystone Leverage）**：为提醒作者“修改哪些节点会牵一发而动全身”，`_run_sieve2` 构造有向影响图 $G_{\text{inf}} = (V, E_{\text{inf}})$（其中 `requires(u, v)` 转为影响流 $v \to u$、`contradicts(u, v)` 双向建边、门 A 溯源转为 $p \to c$），对每个节点 $v \in V$ 计算下游有向可达集 $\text{Reach}^+(v)$（不含 $v$ 自身），定义承重墙杠杆评分：
+
+$$\text{Leverage}(v) = d_{\text{in}}(v) + d_{\text{out}}(v) + 1.5 \cdot \big|\text{Reach}^+(v)\big|$$
+
+---
+
+### 3.7 第 3 筛：Poole 概率溯因代价与 Exact FactorGraph 留一法灵敏度（对应 `F3`）
+
+在 Poole (1993) 概率溯因框架中，逻辑自洽剧本 $h$ 的合理性由其所依赖的未证实假设集合 $A_{\text{unseeded}}(h)$ 的负对数先验代价决定：
+
+$$\mathcal{C}_{\text{abd}}(h) = \sum_{a \in A_{\text{unseeded}}(h)} \left(-\ln p_a\right)$$
+
+**1. 定性合理性拦截**：面向非概率图故事，引擎将上述代价映射为节点元数据 `assumptions_cost`，当节点满足 `unseeded_assumptions >= 2` 或 `coincidence_level == "high"` 时触发 `DEUS_EX_MACHINA_RISK`（$0.80$）；当角色行为违背其 `core_motivation`（`ooc_risk == true`）时触发 `OOC_RISK`（$0.79$）。
+
+**2. 精确因子图模型与 6 类势函数**：当推理/悬疑账本配置了 `factor_model` 时，引擎构建二元随机变量集合 $\mathbf{x} = (x_1, \dots, x_n) \in \{0, 1\}^n$ 上的因子图（Kschischang et al., 2001），联合分布形式为：
+
+$$P(\mathbf{x}) = \frac{1}{Z} \prod_{a \in \mathcal{F}} f_a(\mathbf{x}_a), \qquad Z = \sum_{\mathbf{x} \in \{0,1\}^n} \prod_{a \in \mathcal{F}} f_a(\mathbf{x}_a)$$
+
+`FactorGraph` 原生支持 **6 类模板化势函数**（所有概率参数夹紧于 $[10^{-6}, 1-10^{-6}]$ 以防数值退化）：
+
+1. **先验势（`prior`）**：参数 $p \in (0,1)$，
+
+   $$f_{\text{prior}}(x_v) = p^{x_v}(1-p)^{1-x_v}$$
+
+2. **噪声与门（`noisy_and`）**：输入集 $I$、输出 $y$、强度 $s$（默认 $0.90$）、漏电率 $l$（默认 $0.05$），令 $p_1(\mathbf{x}_I) = s$ 若 $\prod_{i \in I} x_i = 1$ 否则 $l$，
+
+   $$f_{\text{and}}(\mathbf{x}_I, x_y) = p_1(\mathbf{x}_I)^{x_y} \big(1 - p_1(\mathbf{x}_I)\big)^{1 - x_y}$$
+
+3. **条件蕴涵势（`implication`）**：因 $c$、果 $e$、$p_1 = P(e=1 \mid c=1)$（默认 $0.90$）、$p_0 = P(e=1 \mid c=0)$（默认 $0.10$），
+
+   $$f_{\text{imp}}(x_c, x_e) = \Big(p_1^{x_c} p_0^{1-x_c}\Big)^{x_e} \Big((1-p_1)^{x_c}(1-p_0)^{1-x_c}\Big)^{1-x_e}$$
+
+4. **软互斥势（`mutual_exclusion`）**：惩罚因子 $\eta > 0$（默认 $0.02$），
+
+   $$f_{\text{mutex}}(x_{v_1}, x_{v_2}) = \begin{cases} \eta & x_{v_1} = 1 \land x_{v_2} = 1 \\ 1 & \text{otherwise} \end{cases}$$
+
+5. **证词诚实度信道（`testimony_channel`）**：事实变量 $x_t$、证人诚实变量 $x_h$、已观测证词取向 $o \in \{0,1\}$、诚实一致率 $p_m$（默认 $0.95$）、撒谎翻转率 $p_l$（默认 $0.85$），
+
+   $$f_{\text{test}}(x_t, x_h; o) = \begin{cases} p_m & x_h = 1 \land x_t = o \\ 1 - p_m & x_h = 1 \land x_t \neq o \\ p_l & x_h = 0 \land x_t \neq o \\ 1 - p_l & x_h = 0 \land x_t = o \end{cases}$$
+
+6. **唯一真值异或约束（`xor_choice`）**：互斥候选集 $S$（如唯一真凶），
+
+   $$f_{\text{xor}}(\mathbf{x}_S) = \mathbb{I}\!\left[ \sum_{v \in S} x_v = 1 \right]$$
+
+**3. 精确边缘推断与留一法 $\Delta\text{logOdds}$ 灵敏度**：给定已观测证据 $\mathbf{x}_E = \mathbf{e}$，自由变量集合为 $V_{\text{free}} = \{1, \dots, n\} \setminus E$（当 $|V_{\text{free}}| \le 18$ 时以 $O(2^{|V_{\text{free}}|})$ 精确枚举）：
+
+$$P(x_t = 1 \mid \mathbf{x}_E = \mathbf{e}) = \frac{\sum_{\mathbf{x}_{V_{\text{free}}}:\, x_t = 1} \prod_{a \in \mathcal{F}} f_a(\mathbf{x}_a)}{\sum_{\mathbf{x}_{V_{\text{free}}}} \prod_{a \in \mathcal{F}} f_a(\mathbf{x}_a)}$$
+
+记夹紧对数几率函数 $\operatorname{logit}_\epsilon(p) = \ln\!\frac{\operatorname{clip}(p, \epsilon, 1-\epsilon)}{1 - \operatorname{clip}(p, \epsilon, 1-\epsilon)}$（$\epsilon = 10^{-9}$）。对每条证据 $e_j \in E$，定义其对目标假设 $x_t$ 的**留一法边际影响（Leave-One-Out Influence）**：
+
+$$\Delta\text{logOdds}(x_t;\, e_j) = \operatorname{logit}_\epsilon\!\big(P(x_t = 1 \mid \mathbf{x}_E = \mathbf{e})\big) - \operatorname{logit}_\epsilon\!\big(P(x_t = 1 \mid \mathbf{x}_{E \setminus \{e_j\}} = \mathbf{e}_{-j})\big)$$
+
+引擎按 $|\Delta\text{logOdds}|$ 划分四级影响：`high`（$\ge 1.0$）、`medium`（$[0.2, 1.0)$）、`low`（$[0.05, 0.2)$）与 `redundant`（$< 0.05$）。若某条证据对所有目标 $t \in T$ 均满足 $\max_{t \in T} |\Delta\text{logOdds}(x_t; e_j)| < 0.05$，触发 `REDUNDANT_CLUE`（$0.58$）。
+
+**命题 3（条件独立 / d-分离必然导致零留一法灵敏度）**：在因子图分布 $P$ 中，若目标变量 $x_t$ 与证据变量 $e_j$ 在给定其余证据 $\mathbf{x}_{E \setminus \{e_j\}}$ 下条件独立（即 $x_t \perp\!\!\!\perp e_j \mid \mathbf{x}_{E \setminus \{e_j\}}$），则必有 $\Delta\text{logOdds}(x_t; e_j) = 0$。
+*证明*：由条件独立定义直接得 $P(x_t = 1 \mid \mathbf{x}_{E \setminus \{e_j\}}, e_j) = P(x_t = 1 \mid \mathbf{x}_{E \setminus \{e_j\}})$，代入 $\Delta\text{logOdds}$ 定义两项相减恒为 $0$。$\square$
+
+这一性质正是引擎在《雪夜钟楼密室案》中精准识别烟雾弹 `obs_pine_branch`（$|\Delta\text{logOdds}| = 0.0000$），以及在早期《诡计×逻辑》教学关中诊断 `K06` 因缺少中间隐变量而被 `K01` d-分离的数学根源。
+
+---
+
+### 3.8 VOC 最大堆元推理调度与双智能体对抗压测（对应 `VOC` & Mode 4）
+
+**1. 元推理计算价值（VOC）与最大堆调度**：在 Russell & Wefald (1991) 元推理理论与 Callaway 等 (2022) 资源理性规划中，有限算力智能体面对候选推理或修复动作 $q$ 的净价值定义为：
+
+$$\operatorname{VOC}(q) = \mathbb{E}\!\Big[ U(\alpha_{\text{after } q}) - U(\alpha_{\text{now}}) \Big] - C_{\text{cog}}(q)$$
+
+在 Story Logic Studio 审稿闭环中，一次向作者展示全部 $m$ 个问题会使认知代价 $C_{\text{cog}}$ 急剧上升。引擎采用面向叙事危害度校准的序数效用映射 $\pi: \mathcal{C}_{\text{issue}} \to [0.45, 0.98]$（共 14 类告警，从 `0.98 EPISTEMIC_LEAK` 递减至 `0.45 BRIDGE_OPPORTUNITY`，允许轻微局部微调并夹紧于 $\le 0.999$），通过最小堆存储元组 $(-\pi(q), \text{seq}, q)$ 模拟最大堆调度：
+
+| 优先级 $\pi(q)$ | 严重级 | 问题代码 (`type`) | 优先级 $\pi(q)$ | 严重级 | 问题代码 (`type`) |
+| :---: | :---: | :--- | :---: | :---: | :--- |
+| **0.98** | `critical` | `EPISTEMIC_LEAK`（信息差穿帮） | **0.78** | `medium` | `MULTI_INTERPRETATION_TIEBREAK`（多解平局） |
+| **0.95** | `critical` | `HARD_CONFLICT`（硬冲突 / 吃书） | **0.75** | `medium` | `UNRESOLVED_GOAL`（主线悬念未收束） |
+| **0.94** | `critical` | `SPATIOTEMPORAL_CONFLICT`（时空分身） | **0.68** | `medium` | `UNPAID_FORESHADOW`（伏笔未回收） |
+| **0.90** | `high` | `CASCADE_FAILURE`（前提级联坍塌） | **0.62** | `medium` | `PENDING_APPROVAL`（待拍板候选） |
+| **0.85** | `high` | `LOGIC_GAP`（显式逻辑断层） | **0.58** | `low` | `REDUNDANT_CLUE`（伪关键线索） |
+| **0.80** | `high` | `DEUS_EX_MACHINA_RISK`（机械降神） | **0.55** | `low` | `ISLAND`（第 2 筛逻辑孤岛） |
+| **0.79** | `high` | `OOC_RISK`（人物动机违和） | **0.45** | `info` | `BRIDGE_OPPORTUNITY`（Swanson 桥接） |
+
+提取堆顶 Top-$K$ 焦点的时间复杂度仅为 $O(m + K \log m)$（完整排序队列为 $O(m \log m)$），保证每轮交互严格只向创作者推送最具信息价值的 $K \in \{1,2,3\}$ 个问题。
+
+**2. 双智能体对抗审稿公平性判据（Mode 4）**：令 $\mathcal{L}_{\text{public}} \subset \mathcal{L}$ 为剥离作者底牌真相与隐藏边后的读者可见公开视图，$AF_{\text{public}} = \Phi(\mathcal{L}_{\text{public}})$，$S_{\text{author}}$ 为作者预期的结局真相集合。在 `references/adversarial-review.md` 协议下，**Mode A（找茬）** 检验 $S_{\text{author}}$ 在 6 个攻击维度下是否维持无冲突与低巧合代价；**Mode B（不看底牌盲推）** 实质上在近似求解公开图的 Preferred 扩展集 $\text{Ext}_{\text{pref}}(AF_{\text{public}})$，并校验两条公平性判据：
+- **公平可达性（Fair-Play Reachability）**：$\exists S \in \text{Ext}_{\text{pref}}(AF_{\text{public}})$ 与 $S_{\text{author}}$ 逻辑兼容；若不满足，说明底牌缺乏前置公开证据（陷入机械降神）；
+- **排他唯一性（Anti-Ambiguity）**：不存在未受攻击的更朴素替代解释 $S_{\text{naive}} \in \text{Ext}_{\text{pref}}(AF_{\text{public}})$ 与 $S_{\text{author}}$ 势均力敌；若存在，则必须增补一条具有高 $|\Delta\text{logOdds}|$ 的硬 `Fact` 攻击 $S_{\text{naive}}$ 以消除平局。
+
+最终输出 5 维度综合评分 $J_{\text{adv}} = \sum_{d=1}^{5} s_d \in [0, 50]$（创新性、逻辑性、公平性、可行性、反转度各 10 分），设定 $J_{\text{adv}} < 40$ 强制迭代、$J_{\text{adv}} \ge 45$ 准予交付。
+
+---
+
+### 3.9 以图代文上下文压缩与实体不变性蓝图同态（对应 `CTX` & Blueprints）
+
+**1. 1-hop 聚焦图谱投影算子 $\Pi_1$ 与 Token 压缩率**：针对长篇连载中“每写一段重传 $N$ 字前文”的线性成本瓶颈，`build_compact_graph_context` 定义了聚焦投影算子 $\Pi_1(\mathcal{L}, F)$。给定焦点节点/场景集合 $F \subseteq V \cup \mathcal{S}$，设 $N_1(F)$ 为 $F$ 沿所有 `edges` 与门 A `rules` 的 1 跳邻域，投影保留的节点子集为：
+
+$$V_{\text{ctx}} = F_V \;\cup\; N_1(F_V) \;\cup\; Q_{\text{open}} \;\cup\; U_{\text{unpaid}}$$
+
+同时仅保留关联场景 $S_{\text{ctx}}$ 与诱导子图边 $E_{\text{ctx}} = E \cap (V_{\text{ctx}} \cup S_{\text{ctx}})^2$，序列化为结构化纯文本摘要 $s_{\text{ctx}}$（不含冗余正文描写）。混合中英文 Token 估算函数精确对应 `_estimate_tokens` 与 `_estimate_tokens_from_char_count`：
+
+$$\hat{T}_{\text{graph}}(s) = \max\!\left(1,\; \left\lceil \frac{n_{\text{CJK}}(s)}{1.5} + \frac{n_{\text{other}}(s)}{4.0} \right\rceil\right), \qquad \hat{T}_{\text{raw}}(N) = \max\!\left(1,\; \left\lceil \frac{N}{1.55} \right\rceil\right)$$
+
+其中 $n_{\text{CJK}}(s)$ 统计 Unicode 区块 `U+4E00–U+9FFF`、`U+3000–U+303F` 与 `U+FF00–U+FFEF` 字符数。由此得到上下文 Token 节省率：
+
+$$\operatorname{SaveRate}(N) = 1 - \frac{\hat{T}_{\text{graph}}\!\big(\Pi_1(\mathcal{L}, F)\big)}{\hat{T}_{\text{raw}}(N)}$$
+
+由于 1-hop 聚焦子图规模仅随局部度与活跃主线悬念数增长（近乎 $O(1)$ 至 $O(\log N)$），而原始正文线性增长 $O(N)$，故当长篇体量 $N \to \infty$ 时满足渐近极限 $\lim_{N \to \infty} \operatorname{SaveRate}(N) = 1$（实测 5 万字小说即可达 $96.8\%$–$98.7\%$）。配合无损增量合并器 `merge_incremental_patch`，新段节点顺延排布在既有画布最大横坐标右侧 `max_x + 310`（纵距 `170px`），既有节点坐标 100% 不动。
+
+**2. 实体不变性蓝图同态（Entity-Invariant Homomorphism）**：受计算叙事中**实体不变性（Entity Invariance）**归纳偏置启发，`abstract_ledger_to_blueprint` 定义实体抽象映射 $\psi: \Sigma_{\text{entity}} \to \Sigma_{\text{slot}}$：
+- 角色槽：按叙事角色优先级将至多 6 名角色规范化为 `char_role_1..6` 及占位符 `{{ROLE_1}}..{{ROLE_6}}`；
+- 地点与道具槽：抽取至多 4 个核心地点 `{{LOC_1}}..{{LOC_4}}` 与至多 4 个关键道具（优先 `Foreshadow` 锚点）`{{PROP_1}}..{{PROP_4}}`；
+- **单遍无碰撞替换守卫**：对长度 $\ge 2$ 的中文实体与带词界 `\b` 的 ASCII 实体按长度降序构造单遍正则表达式（避免 1 字中文名如“林”误伤“森林”，或短英文名 `Al` 误伤 `Alice`）。
+
+反向实例化映射 $\psi_\beta^{-1}$（`instantiate_blueprint`）给定用户槽位绑定 $\beta: \Sigma_{\text{slot}} \to \Sigma_{\text{new}}$（空缺自动回退各槽位 `default_value`），通过单遍无反引 lambda 正则 `re.sub(pat, lambda m: beta[m.group(1)], text)` 一次性展开（免疫 `\1`、`$0` 正则反向引用注入与 `{{ROLE_1}}` 链式二次替换）。
+
+**命题 4（蓝图抽象-实例化的结构与逻辑同构保持性）**：设 $\mathcal{L}' = \psi_\beta^{-1}(\psi(\mathcal{L}))$ 为任意账本 $\mathcal{L}$ 经蓝图抽象并套用单射实体绑定 $\beta$ 后得到的新账本（忽略 `factor_model` 剥离），则在角色 ID 映射与节点 ID 恒等映射下：
+1. 场景因果时间序与 5 槽位认知演进矩阵完全同构，即 $\mathcal{L}'$ 与 $\mathcal{L}$ 产生一一对应的 `EPISTEMIC_LEAK` 与 `SPATIOTEMPORAL_CONFLICT`；
+2. 归约后的 Dung 纯攻击图严格图同构：$AF(\mathcal{L}') \cong AF(\mathcal{L})$，从而具有完全相同的 Grounded 标签与 Preferred 扩展分支数。
+*证明概要*：$\psi$ 与 $\psi_\beta^{-1}$ 仅对角色 ID 执行双射重命名 `old_cid -> char_role_i` 并对字符串载荷执行占位符替换，严格保持场景 `order`、节点类型 $\tau$、连边拓扑 $E$ 及 `learns/requires/conceals` 中的 `(character, info_id)` 索引对不变。由于 `_build_dung_graph`、`_run_scene_audits` 与 `_run_sieve2` 仅依赖上述离散拓扑结构，故所有结构审计结果严格保持不变。$\square$
 
 ---
 
@@ -197,7 +430,7 @@ $$K_a^{(t)} = K_a^{(t-1)} \cup \{ i \mid (a, i) \in \text{learns}(s_t) \}$$
 
 ## 5. 工程边界与已知局限（如实披露）
 
-1. **精确因子图的变量规模边界**：为保持零第三方依赖与确定性数值复现，`FactorGraph` 采用精确联合分布枚举（复杂度 $O(2^n)$），适用于**单案核心谜题、关键反转局或单幕锁凶子图（建议自由变量 $\le 18$）**。全书宏观结构审计则由多项式时间的 5 槽位场景扫描、Dung 攻击图与三道图筛承担；若未来需支持大规模连续信念网络，需引入 Loopy Belief Propagation 或变分/采样近似。
+1. **精确因子图与 Preferred 枚举的规模边界**：为保持零第三方依赖与确定性复现，`FactorGraph` 采用精确边缘枚举（上限 $|V_{\text{free}}| \le 18$），`AttackGraph.preferred_extensions` 采用 Grounded 预归约剪枝回溯（上限 $|U| \le 24$、`max_steps = 80000`）。该设计完美覆盖单案核心谜题、关键反转局与常规长篇冲突子图；若未来需要处理大规模稠密连续信念图，需接入 Loopy Belief Propagation、采样近似或 SAT 求解器。
 2. **高阶递归心智（2+-ToM）与伪造物证的显式建模**：单层 `Claim + P_honest` 原生覆盖一阶撒谎与证词不可信；当剧情涉及“A 故意制造伪证让 B 以为 C 知道 X”等二阶以上递归欺骗或被操纵的物理现场时，需按规范将物理呈现保留为 `Fact`，而把“由物证推向结论”的常识桥梁拆为独立 `Rule`/`Candidate` 并由栽赃假设 `undermines` 该桥梁，同时配合 `epistemic.conceals` 与 Mode 4 双智能体盲推完成检验。
 3. **离线启发式抽取 vs. LLM 语义抽取**：`extract_paragraph_offline` 与 `extract_article_to_blueprint_offline` 确保了 100% 无 API Key 环境下的开箱即用与确定性演示，但基于规则与中文句式正则的离线抽取对高度隐喻化、无引号自由间接引语或复杂隐含情绪转折的召回率弱于大语言模型增量抽取。建议长篇精修阶段结合 Agent Skill、MCP Server 或 WebUI 内置的 OpenAI 兼容 LLM 增量模式（仅传紧凑图谱，兼顾高精度与极低 Token 成本）。
 4. **工具边界定位**：若创作者仅需“AI 随手代写一段爽文”，纯聊天界面更轻量；本框架的不可替代价值在于**强逻辑长篇、多线悬疑、高频反转短剧与严肃剧本的结构可验证性、防吃书防脑补与可解释审计**。
