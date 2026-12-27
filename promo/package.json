@@ -1,0 +1,21 @@
+{
+  "name": "story-logic-studio-keynote",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Apple Keynote-level Chinese launch animation for Story Logic Studio",
+  "scripts": {
+    "build:audio": "uv run python scripts/generate_audio.py",
+    "render": "npx remotion render src/index.ts StoryLogicKeynote ../assets/showcase/story_logic_studio_keynote.mp4 --codec=h264 --crf=18 --pixel-format=yuv420p --audio-codec=aac --audio-bitrate=192k",
+    "poster": "npx remotion still src/index.ts KeynotePoster ../assets/showcase/keynote_poster.png"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.286",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.286"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "typescript": "^5.7.3"
+  }
+}

@@ -1,0 +1,387 @@
+{
+  "schema_version": "2.0",
+  "meta": {
+    "title": "午夜渡鸦事务所：青灰站台卷",
+    "format": "novel",
+    "genre": "网文 / 规则怪谈×东方奇幻升级",
+    "logline": "濒死学徒陈默激活“因果账簿”金手指，在严苛即死规则笼罩的青灰幽灵站台步步求生，却在卷末大纲中出现设定吃书危机与双结局分支抉择。",
+    "act_structure": "网文黄金三章（危机切入→金手指觉醒→初破小Boss）+ 第一卷（青灰站台副本）完整卷纲",
+    "version": "2.0",
+    "description": "长篇网文架构样例：含严格 Rule 设定体系、1 处典型“战力/代价吃书”HARD_CONFLICT、2 处留待第二卷的 cold_backup 世界观冷备份、双卷末 Hyp 分支僵局与 Swanson 道具回收桥接。"
+  },
+  "characters": [
+    {
+      "id": "char_chen",
+      "name": "陈默",
+      "role": "protagonist",
+      "core_motivation": "在诡域规则夹缝中活下去并凑齐赎回妹妹魂魄的因果筹码",
+      "secrets": ["随身携带可局部改写规则的因果账簿"],
+      "initial_knowledge": ["RL01", "RL02"]
+    },
+    {
+      "id": "char_ya",
+      "name": "鸦先生",
+      "role": "ally",
+      "core_motivation": "筛选能承接渡鸦权柄的新任继承者",
+      "secrets": ["知晓青灰站台实为旧渡鸦分舵试炼场"],
+      "initial_knowledge": ["RL01", "RL02", "RL03", "CB_ancient_guild"]
+    },
+    {
+      "id": "char_bai",
+      "name": "白铃",
+      "role": "ally",
+      "core_motivation": "维持票务室红线庇护并摆脱永恒值班诅咒",
+      "secrets": ["手握开启站台隐藏通道的旧铜钥匙"],
+      "initial_knowledge": ["RL01", "RL03"]
+    },
+    {
+      "id": "char_warden",
+      "name": "灰袍检票官",
+      "role": "antagonist",
+      "core_motivation": "无差别执行青灰站台规则，处决一切违规乘客",
+      "secrets": ["极度惧怕旧纪元渡鸦号角声频"],
+      "initial_knowledge": ["RL01", "RL03"]
+    }
+  ],
+  "scenes": [
+    {
+      "id": "sc_ch01",
+      "order": 1,
+      "act_or_chapter": "第1章（黄金开篇）",
+      "title": "末班车停摆与月台即死守则",
+      "summary": "午夜0点末班车驶入地图上不存在的青灰站台，一名乘客因点燃打火机瞬间被灰袍检票官折断脖颈。陈默在长椅缝隙摸到一枚冰凉的旧黄铜哨子。",
+      "source_ref": "vol1:ch01",
+      "slots": {
+        "who": ["char_chen", "char_warden"],
+        "when": "Night1 00:05",
+        "where": "青灰站台一号月台",
+        "what": ["违规乘客明火触规即死", "陈默确立铁律认知", "捡到旧黄铜哨子"],
+        "epistemic": {
+          "learns": [
+            {"character": "char_chen", "info_id": "FS_whistle", "via": "在候车长椅缝隙摸到刻有渡鸦纹的旧黄铜哨子"}
+          ],
+          "requires": [
+            {"character": "char_chen", "info_id": "RL01", "reason": "牢记明火即死守则，按灭手机闪光灯躲过第一轮巡检"}
+          ],
+          "conceals": [
+            {"character": "char_chen", "info_id": "FS_whistle"}
+          ]
+        }
+      },
+      "hook_or_payoff": "黄金第1章断章钩子：灰袍检票官停在陈默面前，伸手索要根本不存在的“回程票”。",
+      "position": {"x": 60, "y": 60}
+    },
+    {
+      "id": "sc_ch02",
+      "order": 2,
+      "act_or_chapter": "第2章（金手指展示）",
+      "title": "因果账簿觉醒与代价铁律",
+      "summary": "生死关头陈默激活祖传《因果账簿》，消耗 3 年寿元将“无票”临时改写为“补票中”，并从账簿扉页确认 24 小时仅限发动一次的铁律。",
+      "source_ref": "vol1:ch02",
+      "slots": {
+        "who": ["char_chen", "char_ya"],
+        "when": "Night1 00:20",
+        "where": "青灰站台检票口",
+        "what": ["因果账簿首度发动", "扣除3年寿元并触发24小时冷却", "鸦先生隔空传讯提示票务室安全区"],
+        "epistemic": {
+          "learns": [
+            {"character": "char_chen", "info_id": "F_ch02_first_use", "via": "亲身体验扣寿元与冷却锁定"},
+            {"character": "char_chen", "info_id": "RL03", "via": "鸦先生通过渡鸦徽章传授票务室红线规则"}
+          ],
+          "requires": [
+            {"character": "char_chen", "info_id": "RL02", "reason": "清晰知晓金手指硬代价，不敢随意滥用"}
+          ],
+          "conceals": []
+        }
+      },
+      "hook_or_payoff": "第2章钩子：补票时限只剩十分钟，票务室却传出诡异铃声。",
+      "position": {"x": 440, "y": 60}
+    },
+    {
+      "id": "sc_ch03",
+      "order": 3,
+      "act_or_chapter": "第3章（黄金三章小高潮）",
+      "title": "跨入红线与白铃结盟",
+      "summary": "陈默算准检票官巡逻盲区冲入票务室红线，反手锁死闸门。乘务员白铃现身，与陈默达成合作协议，并透露检票官的真实弱点与旧纪元频率有关。",
+      "source_ref": "vol1:ch03",
+      "slots": {
+        "who": ["char_chen", "char_bai", "char_warden"],
+        "when": "Night1 00:35",
+        "where": "站台票务室红线内",
+        "what": ["借红线规则挡住检票官追杀", "与白铃结盟换取副本情报"],
+        "epistemic": {
+          "learns": [
+            {"character": "char_chen", "info_id": "F_ch03_safe", "via": "亲眼验证灰袍检票官被红线弹退"}
+          ],
+          "requires": [
+            {"character": "char_chen", "info_id": "RL03", "reason": "利用红线禁区反制检票官"}
+          ],
+          "conceals": [
+            {"character": "char_bai", "info_id": "H_vol1_branch_a"}
+          ]
+        }
+      },
+      "hook_or_payoff": "第3章小爽点兑现：首轮绝境反杀，立稳“智斗规则”人设！",
+      "position": {"x": 820, "y": 60}
+    },
+    {
+      "id": "sc_ch15",
+      "order": 4,
+      "act_or_chapter": "第15章（中段副本探秘）",
+      "title": "残缺站志与渡鸦血脉暗线",
+      "summary": "陈默与白铃潜入调度室，发现站台实为上古渡鸦分舵遗迹的一角，记录提到特定黄铜声频可震裂检票官的规则护盾。",
+      "source_ref": "vol1:ch15",
+      "slots": {
+        "who": ["char_chen", "char_bai"],
+        "when": "Night2 01:10",
+        "where": "站台废弃调度室",
+        "what": ["破译残缺站志", "得知检票官惧怕特定黄铜哨频"],
+        "epistemic": {
+          "learns": [
+            {"character": "char_chen", "info_id": "F_ch15_weakness", "via": "从调度室站志读出检票官声频弱点"}
+          ],
+          "requires": [
+            {"character": "char_chen", "info_id": "F_ch03_safe", "reason": "借助白铃通行钥匙潜入调度室"}
+          ],
+          "conceals": []
+        }
+      },
+      "hook_or_payoff": "中段钩子：检票官察觉调度室失窃，提前封锁整座青灰站台。",
+      "position": {"x": 1200, "y": 60}
+    },
+    {
+      "id": "sc_ch28",
+      "order": 5,
+      "act_or_chapter": "第28章（第一卷卷末决战）",
+      "title": "月台终局决战与吃书危机",
+      "summary": "【故意埋设的网文吃书事故】草稿为追求极速爽感，写陈默在十分钟内连续三次无冷却发动因果账簿、且零寿元损耗强杀检票官；同时卷末收束面临白铃献祭 vs 鸦先生幕后布局两条待定分支。",
+      "source_ref": "vol1:ch28",
+      "slots": {
+        "who": ["char_chen", "char_bai", "char_ya", "char_warden"],
+        "when": "Night3 00:00",
+        "where": "青灰站台中央铁轨",
+        "what": ["十分钟连开三次因果账簿且零损耗", "卷末双结局分支待作者拍板"],
+        "epistemic": {
+          "learns": [],
+          "requires": [
+            {"character": "char_chen", "info_id": "F_ch15_weakness", "reason": "利用站志弱点压制检票官"}
+          ],
+          "conceals": []
+        }
+      },
+      "hook_or_payoff": "卷末待决：需先修复吃书硬冲突，再拍板第一卷终局走向。",
+      "position": {"x": 1580, "y": 60}
+    }
+  ],
+  "nodes": [
+    {
+      "id": "RL01",
+      "kind": "Rule",
+      "title": "站台守则1：午夜月台严禁明火",
+      "text": "午夜0点后在青灰站台月台使用任何明火或强光，将立即触发灰袍检票官即死抹杀。",
+      "source_ref": "vol1:ch01",
+      "status": "locked",
+      "scene_id": "sc_ch01",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {"who": ["灰袍检票官"], "when": "午夜0点", "where": "青灰站台一号月台", "what": ["明火禁令"], "theme": ["规则怪谈"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""},
+      "position": {"x": 60, "y": 340}
+    },
+    {
+      "id": "FS_whistle",
+      "kind": "Foreshadow",
+      "title": "刻渡鸦纹的旧黄铜哨子",
+      "text": "第1章陈默在长椅缝隙顺手揣走的旧黄铜哨子（故意尚未与第15章声频弱点连线，供未回收伏笔检测 + Swanson 桥接雷达捕捉）。",
+      "source_ref": "vol1:ch01",
+      "status": "locked",
+      "scene_id": "sc_ch01",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {"who": ["陈默"], "when": "Night1 00:05", "where": "青灰站台一号月台", "what": ["黄铜哨子"], "theme": ["渡鸦血脉", "声频克制"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""},
+      "position": {"x": 60, "y": 580}
+    },
+    {
+      "id": "RL02",
+      "kind": "Rule",
+      "title": "金手指铁律：每次耗3年寿元且冷却24h",
+      "text": "《因果账簿》每次强行改写规则必须扣除 3 年寿元，且 24 小时内严禁发动第二次（无例外）。",
+      "source_ref": "vol1:ch02",
+      "status": "locked",
+      "scene_id": "sc_ch02",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {"who": ["陈默"], "when": "Night1 00:20", "where": "青灰站台检票口", "what": ["因果账簿"], "theme": ["力量代价"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""},
+      "position": {"x": 440, "y": 340}
+    },
+    {
+      "id": "F_ch02_first_use",
+      "kind": "Fact",
+      "title": "首用账簿改写补票并耗寿元",
+      "text": "第2章陈默用账簿改写补票状态成功保命，鬓角生出一缕白发，验证代价铁律真实有效。",
+      "source_ref": "vol1:ch02",
+      "status": "locked",
+      "scene_id": "sc_ch02",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {"who": ["陈默"], "when": "Night1 00:20", "where": "青灰站台检票口", "what": ["因果账簿"], "theme": ["力量代价"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""},
+      "position": {"x": 440, "y": 580}
+    },
+    {
+      "id": "RL03",
+      "kind": "Rule",
+      "title": "站台守则3：检票官不可越过红线",
+      "text": "灰袍检票官受旧契约束缚，无法跨入票务室朱砂红线之内。",
+      "source_ref": "vol1:ch02",
+      "status": "locked",
+      "scene_id": "sc_ch02",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {"who": ["灰袍检票官", "白铃"], "when": "Night1 00:35", "where": "站台票务室红线内", "what": ["朱砂红线"], "theme": ["规则怪谈"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""},
+      "position": {"x": 820, "y": 340}
+    },
+    {
+      "id": "F_ch03_safe",
+      "kind": "Fact",
+      "title": "凭红线反制检票官并与白铃结盟",
+      "text": "陈默按守则3躲进红线区脱险，与白铃互换筹码建立同盟。",
+      "source_ref": "vol1:ch03",
+      "status": "locked",
+      "scene_id": "sc_ch03",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {"who": ["陈默", "白铃"], "when": "Night1 00:35", "where": "站台票务室红线内", "what": ["朱砂红线"], "theme": ["智斗反杀"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""},
+      "position": {"x": 820, "y": 580}
+    },
+    {
+      "id": "F_ch15_weakness",
+      "kind": "Fact",
+      "title": "站志揭露检票官惧怕黄铜哨声频",
+      "text": "调度室残卷记载：旧渡鸦分舵特制的黄铜哨声频可瞬间震碎灰袍检票官的规则护盾。",
+      "source_ref": "vol1:ch15",
+      "status": "locked",
+      "scene_id": "sc_ch15",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {"who": ["灰袍检票官", "陈默"], "when": "Night2 01:10", "where": "站台废弃调度室", "what": ["黄铜哨子"], "theme": ["声频克制", "渡鸦血脉"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""},
+      "position": {"x": 1200, "y": 340}
+    },
+    {
+      "id": "F_ch28_spam",
+      "kind": "Fact",
+      "title": "吃书事故：十分钟连开三次账簿零损耗",
+      "text": "第28章卷末激战，陈默在十分钟内连续三次无冷却发动因果账簿，且未扣除任何寿元，强行秒杀检票官。",
+      "source_ref": "vol1:ch28",
+      "status": "locked",
+      "scene_id": "sc_ch28",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {"who": ["陈默"], "when": "Night3 00:00", "where": "青灰站台中央铁轨", "what": ["因果账簿"], "theme": ["战力膨胀"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": "直接违背第2章锁定的 RL02 金手指代价铁律"},
+      "position": {"x": 1200, "y": 580}
+    },
+    {
+      "id": "H_vol1_branch_a",
+      "kind": "Hyp",
+      "title": "卷末分支 A：白铃自曝前代残魂献祭封站",
+      "text": "白铃揭晓自己系第一代检票官善念残魂，以消散为代价封死青灰站台，陈默含泪晋升。",
+      "source_ref": "vol1:outline_draft_a",
+      "status": "pending",
+      "scene_id": "sc_ch28",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {"who": ["白铃", "陈默"], "when": "Night3 00:00", "where": "青灰站台中央铁轨", "what": ["旧契约"], "theme": ["悲壮收尾"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""},
+      "position": {"x": 1580, "y": 340}
+    },
+    {
+      "id": "H_vol1_branch_b",
+      "kind": "Hyp",
+      "title": "卷末分支 B：鸦先生暗中放水助陈默吞噬权柄",
+      "text": "鸦先生现身收网，揭示整场站台试炼皆为其安排，引导陈默吞噬检票官权柄并保留白铃作为副手带出副本。",
+      "source_ref": "vol1:outline_draft_b",
+      "status": "pending",
+      "scene_id": "sc_ch28",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {"who": ["鸦先生", "陈默", "白铃"], "when": "Night3 00:00", "where": "青灰站台中央铁轨", "what": ["渡鸦权柄"], "theme": ["渡鸦血脉", "幕后棋局"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""},
+      "position": {"x": 1580, "y": 580}
+    },
+    {
+      "id": "Q_vol1_escape",
+      "kind": "Question",
+      "title": "第一卷主线：陈默如何破局逃离青灰站台并晋升二阶？",
+      "text": "贯穿第一卷的核心主线目标：在严守规则与代价体系的前提下击败灰袍检票官、带出有效战利品。",
+      "source_ref": "vol1:ch01",
+      "status": "open",
+      "scene_id": "sc_ch28",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": "Q_goal",
+      "anchors": {"who": ["陈默", "灰袍检票官"], "when": "Night3 00:00", "where": "青灰站台中央铁轨", "what": ["逃离站台"], "theme": ["规则怪谈"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""},
+      "position": {"x": 1580, "y": 820}
+    },
+    {
+      "id": "CB_ancient_guild",
+      "kind": "Fact",
+      "title": "冷备份：上古九大渡鸦分舵与南洋幽灵船",
+      "text": "世界观远期设定储备：除青灰站台外，尚有八座旧纪元诡域分舵与南洋幽灵船，留待第二卷后展开。",
+      "source_ref": "worldbuilding:vol2_reserve",
+      "status": "cold_backup",
+      "scene_id": null,
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {"who": ["鸦先生"], "when": "旧纪元", "where": "南洋海域", "what": ["幽灵船"], "theme": ["渡鸦血脉"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": "刻意预留的第二卷长线设定"},
+      "position": {"x": 60, "y": 840}
+    },
+    {
+      "id": "CB_coin_currency",
+      "kind": "Rule",
+      "title": "冷备份：诡域冥币与阳间黄金汇率体系",
+      "text": "第二卷黑市交易规则储备：1 枚渡鸦银币等价于现实十两黄金或一年阳寿。",
+      "source_ref": "worldbuilding:vol2_reserve",
+      "status": "cold_backup",
+      "scene_id": null,
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {"who": [], "when": "", "where": "渡鸦黑市", "what": ["渡鸦银币"], "theme": ["交易体系"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": "刻意预留的货币设定"},
+      "position": {"x": 440, "y": 840}
+    }
+  ],
+  "edges": [
+    {"id": "E01", "source": "RL01", "target": "Q_vol1_escape", "kind": "supports", "note": "明火即死规则确立副本高压生存底色"},
+    {"id": "E02", "source": "F_ch02_first_use", "target": "RL02", "kind": "requires", "note": "第2章使用金手指严格遵循代价与冷却铁律"},
+    {"id": "E03", "source": "F_ch02_first_use", "target": "Q_vol1_escape", "kind": "supports", "note": "因果账簿成为破局关键筹码"},
+    {"id": "E04", "source": "F_ch03_safe", "target": "RL03", "kind": "requires", "note": "红线庇护依托守则3生效"},
+    {"id": "E05", "source": "F_ch03_safe", "target": "Q_vol1_escape", "kind": "supports", "note": "站稳安全区并获得白铃助攻"},
+    {"id": "E06", "source": "F_ch15_weakness", "target": "Q_vol1_escape", "kind": "supports", "note": "声频弱点是击败灰袍检票官的合规路径"},
+    {"id": "E07", "source": "F_ch28_spam", "target": "RL02", "kind": "contradicts", "note": "第28章十分钟连开三次且零损耗直接违背第2章锁定的代价铁律（典型吃书！）"},
+    {"id": "E08", "source": "H_vol1_branch_a", "target": "H_vol1_branch_b", "kind": "contradicts", "note": "第一卷两条互斥终局分支，需作者拍板二选一"},
+    {"id": "E09", "source": "H_vol1_branch_a", "target": "Q_vol1_escape", "kind": "answers", "note": "卷末候选收束路径 A"},
+    {"id": "E10", "source": "H_vol1_branch_b", "target": "Q_vol1_escape", "kind": "answers", "note": "卷末候选收束路径 B"}
+  ],
+  "rules": [],
+  "factor_model": null
+}

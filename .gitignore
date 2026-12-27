@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+env/
+
+# Node / Remotion build artifacts & regeneratable media caches
+# (keeps promo/src/, promo/scripts/, promo/public/*.png, and final assets/showcase/* cleanly tracked)
+promo/node_modules/
+promo/.remotion/
+promo/dist/
+promo/out/
+promo/public/*.wav
+promo/public/fonts/
+node_modules/
+
+# OS & Editor artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Temporary / scratch outputs
+*.tmp
+*.log
+tmp/
+scratch/

@@ -1,0 +1,133 @@
+{
+  "blueprint_version": "1.0",
+  "id": "bp_webnovel_golden3_rules",
+  "name": "网文黄金三章与规则怪谈铁律反转骨架",
+  "format": "novel",
+  "genre": "网文 / 黄金三章×规则怪谈升级",
+  "source_work": "起点/番茄规则怪谈与无限流黄金开篇范式",
+  "description": "长篇网文黄金三章+第一卷骨架：第1章即死规则高压切入+拾获道具伏笔 → 第2章金手指觉醒与铁律代价锁定 → 第3章卡规则漏洞反杀立人设 → 卷末回收伏笔并预留第二卷冷备份世界观与双结局分支。",
+  "tags": ["网文大纲", "黄金三章", "规则怪谈", "防吃书铁律"],
+  "is_builtin": true,
+  "created_at": "2026-12-26T00:00:00Z",
+  "slots": {
+    "roles": [
+      {"key": "ROLE_1", "label": "角色 1（智斗主角）", "role": "protagonist", "default_value": "陈默", "hint": "在铁律夹缝中凭智谋与金手指破局升级"},
+      {"key": "ROLE_2", "label": "角色 2（副本规则 Boss）", "role": "antagonist", "default_value": "灰袍检票官", "hint": "绝对执行副本铁律的高危压迫源"},
+      {"key": "ROLE_3", "label": "角色 3（副本同盟 / 引路人）", "role": "ally", "default_value": "白铃", "hint": "掌握安全区秘密并身负卷末反转身份"}
+    ],
+    "locations": [
+      {"key": "LOC_1", "label": "高压诡域主副本", "default_value": "青灰幽灵站台"},
+      {"key": "LOC_2", "label": "规则安全区", "default_value": "票务室朱砂红线内"},
+      {"key": "LOC_3", "label": "卷末决战核心禁区", "default_value": "站台中央铁轨"}
+    ],
+    "props": [
+      {"key": "PROP_1", "label": "主角金手指核心载体", "default_value": "因果账簿"},
+      {"key": "PROP_2", "label": "第1章埋设的克敌伏笔道具", "default_value": "渡鸦纹黄铜哨子"},
+      {"key": "PROP_3", "label": "第二卷世界观冷备份储备", "default_value": "上古九大分舵星图"}
+    ]
+  },
+  "structure_dna": {
+    "scenes_count": 4,
+    "nodes_count": 10,
+    "edges_count": 9,
+    "foreshadows_count": 1,
+    "claims_count": 0,
+    "rules_count": 3,
+    "questions_count": 1
+  },
+  "template_ledger": {
+    "schema_version": "2.0",
+    "meta": {
+      "title": "网文黄金三章与规则怪谈铁律反转骨架（模版）",
+      "format": "novel",
+      "genre": "网文 / 黄金三章×规则怪谈升级",
+      "logline": "{{ROLE_1}}携带着严苛代价铁律的{{PROP_1}}误入{{LOC_1}}，凭规则漏洞与{{PROP_2}}智斗{{ROLE_2}}、破局升阶！",
+      "act_structure": "黄金三章开篇钩子 + 第一卷卷末收束骨架",
+      "version": "2.0"
+    },
+    "characters": [
+      {"id": "char_role_1", "name": "{{ROLE_1}}", "role": "protagonist", "core_motivation": "严守规则代价并活着升阶变强", "secrets": ["身怀可局部改写规则的{{PROP_1}}"], "initial_knowledge": ["RL01", "RL02"]},
+      {"id": "char_role_2", "name": "{{ROLE_2}}", "role": "antagonist", "core_motivation": "无差别抹杀一切违反{{LOC_1}}铁律的目标", "secrets": ["惧怕{{PROP_2}}发出的旧纪元声频"], "initial_knowledge": ["RL01", "RL03"]},
+      {"id": "char_role_3", "name": "{{ROLE_3}}", "role": "ally", "core_motivation": "守住{{LOC_2}}并寻找打破永恒诅咒的契机", "secrets": ["知晓{{LOC_1}}背后隐藏真相"], "initial_knowledge": ["RL01", "RL03"]}
+    ],
+    "scenes": [
+      {
+        "id": "sc_ch01", "order": 1, "act_or_chapter": "第1章（黄金开篇）",
+        "title": "坠入{{LOC_1}}与即死守则立威",
+        "summary": "开篇即高危：路人触犯铁律惨死于{{ROLE_2}}之手，{{ROLE_1}}冷静活命并顺手捡到伏笔道具{{PROP_2}}。",
+        "source_ref": "TPL:S01",
+        "slots": {
+          "who": ["char_role_1", "char_role_2"], "when": "Night1 00:05", "where": "{{LOC_1}}",
+          "what": ["借路人之死立稳即死守则", "拾获早期伏笔道具{{PROP_2}}"],
+          "epistemic": {"learns": [{"character": "char_role_1", "info_id": "FS01", "via": "在{{LOC_1}}角落捡到{{PROP_2}}"}], "requires": [{"character": "char_role_1", "info_id": "RL01", "reason": "严格遵守守则避开首轮抹杀"}], "conceals": [{"character": "char_role_1", "info_id": "FS01"}]}
+        },
+        "hook_or_payoff": "第1章断章钩子：{{ROLE_2}}突然锁定{{ROLE_1}}，必死考题降临！",
+        "position": {"x": 60, "y": 60}
+      },
+      {
+        "id": "sc_ch02", "order": 2, "act_or_chapter": "第2章（金手指展示）",
+        "title": "{{PROP_1}}觉醒与硬代价铁律",
+        "summary": "绝境中{{ROLE_1}}激活{{PROP_1}}改写一线生机，同时明确锁定冷却与代价铁律（防后期战力崩坏吃书）。",
+        "source_ref": "TPL:S02",
+        "slots": {
+          "who": ["char_role_1", "char_role_3"], "when": "Night1 00:20", "where": "{{LOC_1}}",
+          "what": ["首度发动{{PROP_1}}保命", "锁定硬代价规则并获知{{LOC_2}}安全区"],
+          "epistemic": {"learns": [{"character": "char_role_1", "info_id": "RL03", "via": "{{ROLE_3}}传讯告知{{LOC_2}}规则"}, {"character": "char_role_1", "info_id": "F01", "via": "亲身验证{{PROP_1}}代价"}], "requires": [{"character": "char_role_1", "info_id": "RL02", "reason": "克制使用金手指避免反噬"}], "conceals": []}
+        },
+        "hook_or_payoff": "第2章钩子：临时缓冲仅剩十分钟，如何冲进{{LOC_2}}？",
+        "position": {"x": 420, "y": 60}
+      },
+      {
+        "id": "sc_ch03", "order": 3, "act_or_chapter": "第3章（黄金三章小高潮）",
+        "title": "反制{{ROLE_2}}并入驻{{LOC_2}}",
+        "summary": "{{ROLE_1}}卡准规则盲区冲入{{LOC_2}}挡住{{ROLE_2}}，与{{ROLE_3}}结盟立稳智斗人设。",
+        "source_ref": "TPL:S03",
+        "slots": {
+          "who": ["char_role_1", "char_role_2", "char_role_3"], "when": "Night1 00:35", "where": "{{LOC_2}}",
+          "what": ["借守则3挡退{{ROLE_2}}", "与{{ROLE_3}}建立同盟"],
+          "epistemic": {"learns": [{"character": "char_role_1", "info_id": "F02", "via": "验证安全区有效并换取弱点情报"}], "requires": [{"character": "char_role_1", "info_id": "RL03", "reason": "精准利用安全区禁令反制"}], "conceals": []}
+        },
+        "hook_or_payoff": "黄金三章爽点兑现：首轮智斗翻盘，读者留存稳了！",
+        "position": {"x": 780, "y": 60}
+      },
+      {
+        "id": "sc_finale", "order": 4, "act_or_chapter": "卷末决战",
+        "title": "{{LOC_3}}合规破局与双结局分支",
+        "summary": "{{ROLE_1}}严守{{PROP_1}}代价铁律，结合第1章伏笔{{PROP_2}}击溃{{ROLE_2}}，迎来卷末两条待拍板分支。",
+        "source_ref": "TPL:S04",
+        "slots": {
+          "who": ["char_role_1", "char_role_2", "char_role_3"], "when": "Night3 00:00", "where": "{{LOC_3}}",
+          "what": ["回收{{PROP_2}}击碎Boss护盾", "在双卷末分支间拍板定调"],
+          "epistemic": {"learns": [], "requires": [{"character": "char_role_1", "info_id": "F02", "reason": "按情报配合{{PROP_2}}完成合规斩杀"}], "conceals": []}
+        },
+        "hook_or_payoff": "卷末收束：晋升新阶并开启第二卷{{PROP_3}}宏大版图！",
+        "position": {"x": 1140, "y": 60}
+      }
+    ],
+    "nodes": [
+      {"id": "RL01", "kind": "Rule", "title": "副本铁律1：{{LOC_1}}核心禁忌", "text": "在{{LOC_1}}触发核心禁忌将立即招致{{ROLE_2}}无差别即死抹杀。", "source_ref": "TPL:N01", "status": "locked", "scene_id": "sc_ch01", "speaker": null, "p_honest_id": null, "q_type": null, "anchors": {"who": ["{{ROLE_2}}"], "when": "Night1 00:05", "where": "{{LOC_1}}", "what": [], "theme": ["规则铁律"]}, "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""}, "position": {"x": 60, "y": 320}},
+      {"id": "FS01", "kind": "Foreshadow", "title": "第1章伏笔道具：{{PROP_2}}", "text": "开篇顺手拾获的{{PROP_2}}，在卷末决战成为合规克制{{ROLE_2}}的胜负手。", "source_ref": "TPL:N02", "status": "locked", "scene_id": "sc_ch01", "speaker": null, "p_honest_id": null, "q_type": null, "anchors": {"who": ["{{ROLE_1}}", "{{ROLE_2}}"], "when": "Night1 00:05", "where": "{{LOC_1}}", "what": ["{{PROP_2}}"], "theme": ["伏笔回收"]}, "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""}, "position": {"x": 60, "y": 560}},
+      {"id": "RL02", "kind": "Rule", "title": "金手指铁律：{{PROP_1}}高代价与24h冷却", "text": "每次动用{{PROP_1}}必须付出真实代价且受严格冷却限制，后续严禁吃书无损连发。", "source_ref": "TPL:N03", "status": "locked", "scene_id": "sc_ch02", "speaker": null, "p_honest_id": null, "q_type": null, "anchors": {"who": ["{{ROLE_1}}"], "when": "Night1 00:20", "where": "{{LOC_1}}", "what": ["{{PROP_1}}"], "theme": ["防吃书铁律"]}, "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""}, "position": {"x": 420, "y": 320}},
+      {"id": "F01", "kind": "Fact", "title": "首用{{PROP_1}}保命并兑现代价", "text": "第2章{{ROLE_1}}合规使用{{PROP_1}}脱困并真实支付代价，向读者证明系统可信度。", "source_ref": "TPL:N04", "status": "locked", "scene_id": "sc_ch02", "speaker": null, "p_honest_id": null, "q_type": null, "anchors": {"who": ["{{ROLE_1}}"], "when": "Night1 00:20", "where": "{{LOC_1}}", "what": ["{{PROP_1}}"], "theme": ["金手指亮相"]}, "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""}, "position": {"x": 420, "y": 560}},
+      {"id": "RL03", "kind": "Rule", "title": "副本铁律3：{{ROLE_2}}不可越入{{LOC_2}}", "text": "受旧契约束缚，{{ROLE_2}}无法踏入{{LOC_2}}半步，构成主角反制的支点。", "source_ref": "TPL:N05", "status": "locked", "scene_id": "sc_ch02", "speaker": null, "p_honest_id": null, "q_type": null, "anchors": {"who": ["{{ROLE_2}}", "{{ROLE_3}}"], "when": "Night1 00:35", "where": "{{LOC_2}}", "what": [], "theme": ["规则漏洞"]}, "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""}, "position": {"x": 780, "y": 320}},
+      {"id": "F02", "kind": "Fact", "title": "借{{LOC_2}}反杀立人设并获Boss弱点", "text": "黄金第3章小高潮：{{ROLE_1}}凭铁律3全身而退，并从{{ROLE_3}}处得知{{PROP_2}}克制{{ROLE_2}}。", "source_ref": "TPL:N06", "status": "locked", "scene_id": "sc_ch03", "speaker": null, "p_honest_id": null, "q_type": null, "anchors": {"who": ["{{ROLE_1}}", "{{ROLE_3}}"], "when": "Night1 00:35", "where": "{{LOC_2}}", "what": ["{{PROP_2}}"], "theme": ["黄金三章"]}, "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""}, "position": {"x": 780, "y": 560}},
+      {"id": "H_branch_a", "kind": "Hyp", "title": "卷末分支 A：{{ROLE_3}}献祭封锁{{LOC_1}}", "text": "悲壮情绪流收尾：{{ROLE_3}}揭示旧身份并牺牲自己助{{ROLE_1}}晋升（待作者二选一拍板）。", "source_ref": "TPL:N07", "status": "pending", "scene_id": "sc_finale", "speaker": null, "p_honest_id": null, "q_type": null, "anchors": {"who": ["{{ROLE_3}}", "{{ROLE_1}}"], "when": "Night3 00:00", "where": "{{LOC_3}}", "what": [], "theme": ["卷末抉择"]}, "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""}, "position": {"x": 1140, "y": 320}},
+      {"id": "H_branch_b", "kind": "Hyp", "title": "卷末分支 B：{{ROLE_1}}吞噬权柄带{{ROLE_3}}出本", "text": "爽感升级流收尾：{{ROLE_1}}凭{{PROP_2}}全歼{{ROLE_2}}吞噬权柄并收编{{ROLE_3}}（待作者二选一拍板）。", "source_ref": "TPL:N08", "status": "pending", "scene_id": "sc_finale", "speaker": null, "p_honest_id": null, "q_type": null, "anchors": {"who": ["{{ROLE_1}}", "{{ROLE_3}}"], "when": "Night3 00:00", "where": "{{LOC_3}}", "what": ["{{PROP_2}}"], "theme": ["卷末抉择"]}, "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""}, "position": {"x": 1140, "y": 540}},
+      {"id": "CB01", "kind": "Fact", "title": "冷备份：第二卷远期设定{{PROP_3}}", "text": "刻意标记为 cold_backup 的长线世界观储备，供第二卷开启宏大地图时一键盘活。", "source_ref": "TPL:N09", "status": "cold_backup", "scene_id": null, "speaker": null, "p_honest_id": null, "q_type": null, "anchors": {"who": ["{{ROLE_1}}"], "when": "", "where": "", "what": ["{{PROP_3}}"], "theme": ["二卷伏笔"]}, "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""}, "position": {"x": 60, "y": 780}},
+      {"id": "Q01", "kind": "Question", "title": "第一卷主线：{{ROLE_1}}如何严守铁律通关{{LOC_1}}？", "text": "第一卷终极目标靶心：不吃书、回收{{PROP_2}}并完成首次升阶。", "source_ref": "TPL:N10", "status": "open", "scene_id": "sc_finale", "speaker": null, "p_honest_id": null, "q_type": "Q_goal", "anchors": {"who": ["{{ROLE_1}}", "{{ROLE_2}}"], "when": "Night3 00:00", "where": "{{LOC_3}}", "what": [], "theme": ["规则铁律"]}, "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""}, "position": {"x": 1140, "y": 760}}
+    ],
+    "edges": [
+      {"id": "E01", "source": "RL01", "target": "Q01", "kind": "supports", "note": "即死规则确立副本压迫感"},
+      {"id": "E02", "source": "F01", "target": "RL02", "kind": "requires", "note": "使用金手指必须遵守代价铁律"},
+      {"id": "E03", "source": "F01", "target": "Q01", "kind": "supports", "note": "金手指亮相建立升级期待"},
+      {"id": "E04", "source": "F02", "target": "RL03", "kind": "requires", "note": "黄金三章反杀依托安全区铁律"},
+      {"id": "E05", "source": "FS01", "target": "F02", "kind": "foreshadows", "note": "第1章伏笔道具在副本推进中显露克制价值"},
+      {"id": "E06", "source": "F02", "target": "Q01", "kind": "supports", "note": "明确合规破局路径"},
+      {"id": "E07", "source": "H_branch_a", "target": "H_branch_b", "kind": "contradicts", "note": "两条互斥卷末走向待拍板"},
+      {"id": "E08", "source": "H_branch_a", "target": "Q01", "kind": "answers", "note": "卷末收束方案 A"},
+      {"id": "E09", "source": "H_branch_b", "target": "Q01", "kind": "answers", "note": "卷末收束方案 B"}
+    ],
+    "rules": [],
+    "factor_model": null
+  }
+}

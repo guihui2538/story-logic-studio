@@ -1,0 +1,424 @@
+{
+  "schema_version": "2.0",
+  "meta": {
+    "title": "真千金归来：百亿婚约反杀（前10集）",
+    "format": "short_drama",
+    "genre": "爆款竖屏短剧 / 豪门替身复仇×打脸爽剧",
+    "logline": "被调包十年的豪门真千金沈清辞伪装成实习设计师重返订婚宴，手撕冒牌千金林婉儿的抄袭诬陷与百亿婚约骗局，在第10集付费卡点引爆救命恩人终极反转。",
+    "act_structure": "竖屏短剧前10集结构（第1集前3秒强冲突钩子 → 每集微反转情绪爬坡 → 第10集大打脸+付费卡点）",
+    "version": "2.0",
+    "description": "竖屏微短剧工业级样例：含每集钩子、付费卡点、1 处时空分身穿帮、1 处机械降神+OOC预警、1 处未回收道具伏笔、1 处逻辑断层连锁失效与待拍板候选反转。"
+  },
+  "characters": [
+    {
+      "id": "char_shen",
+      "name": "沈清辞",
+      "role": "protagonist",
+      "core_motivation": "夺回真实身份与母亲遗留股权，当众揭穿林婉儿真面目",
+      "secrets": ["国际高定大师“Q”真实身份", "袖口藏着半枚沈家传家缺角翡翠玉佩"],
+      "initial_knowledge": ["F01", "FS_jade", "F04_timestamp"]
+    },
+    {
+      "id": "char_lin",
+      "name": "林婉儿",
+      "role": "antagonist",
+      "core_motivation": "守住冒牌千金地位并嫁入顾氏百亿财团",
+      "secrets": ["十年前买通保姆调包DNA报告", "盗用沈清辞未公开手稿"],
+      "initial_knowledge": ["F01"]
+    },
+    {
+      "id": "char_gu",
+      "name": "顾沉舟",
+      "role": "ally",
+      "core_motivation": "查明五年前雪夜救命恩人真相并粉碎联姻阴谋",
+      "secrets": ["早已暗中怀疑林婉儿顶替救命恩人身份"],
+      "initial_knowledge": ["F01"]
+    },
+    {
+      "id": "char_father",
+      "name": "沈震南",
+      "role": "supporting",
+      "core_motivation": "借顾氏联姻挽救沈氏资金链，极端看重豪门体面",
+      "secrets": [],
+      "initial_knowledge": ["F01"]
+    }
+  ],
+  "scenes": [
+    {
+      "id": "sc_ep01",
+      "order": 1,
+      "act_or_chapter": "第1集（00:00-01:30）",
+      "title": "订婚宴泼酒羞辱与玉佩初露",
+      "summary": "前3秒高能开场：订婚宴上林婉儿当众将红酒泼在“穷酸实习生”沈清辞脸上，勒令保安赶人。镜头特写沈清辞抬手拭酒时袖口滑落的半枚缺角翡翠玉佩。",
+      "source_ref": "ep01:00:00-01:30",
+      "slots": {
+        "who": ["char_shen", "char_lin", "char_father", "char_gu"],
+        "when": "Day1 20:00",
+        "where": "帝豪酒店宴会厅",
+        "what": ["林婉儿红酒泼脸羞辱", "沈震南逼沈清辞下跪道歉", "特写半枚缺角翡翠玉佩"],
+        "epistemic": {
+          "learns": [
+            {"character": "char_gu", "info_id": "F02_humiliate", "via": "宴会厅二楼冷眼目睹林婉儿嚣张欺人"}
+          ],
+          "requires": [
+            {"character": "char_shen", "info_id": "F01", "reason": "隐忍身份潜入订婚宴收集证据"}
+          ],
+          "conceals": [
+            {"character": "char_shen", "info_id": "FS_jade"}
+          ]
+        }
+      },
+      "hook_or_payoff": "第1集卡点钩子：顾沉舟当众走下楼梯，却把西装外套披在了满身酒渍的沈清辞肩上！",
+      "position": {"x": 60, "y": 60}
+    },
+    {
+      "id": "sc_ep03",
+      "order": 2,
+      "act_or_chapter": "第3集（00:00-01:40）",
+      "title": "设计大赏抄袭栽赃风波",
+      "summary": "新品发布会上，林婉儿抢先展示《星穹》高定压轴稿，并当众出示伪造草图污蔑沈清辞偷窃创意，全网直播冲上热搜。",
+      "source_ref": "ep03:00:00-01:40",
+      "slots": {
+        "who": ["char_shen", "char_lin", "char_father"],
+        "when": "Day2 14:00",
+        "where": "沈氏新品发布会主舞台",
+        "what": ["林婉儿抢发压轴设计稿", "林婉儿当众指控沈清辞抄袭"],
+        "epistemic": {
+          "learns": [
+            {"character": "char_shen", "info_id": "C_lin_frame", "via": "现场听到林婉儿直播栽赃"},
+            {"character": "char_father", "info_id": "C_lin_frame", "via": "轻信林婉儿一面之词宣布开除沈清辞"}
+          ],
+          "requires": [],
+          "conceals": [
+            {"character": "char_shen", "info_id": "F04_timestamp"}
+          ]
+        }
+      },
+      "hook_or_payoff": "第3集卡点钩子：沈清辞冷笑接过话筒：“林小姐，你连稿纸背面藏着的防伪暗码都没擦干净。”",
+      "position": {"x": 440, "y": 60}
+    },
+    {
+      "id": "sc_ep05",
+      "order": 3,
+      "act_or_chapter": "第5集（00:00-01:35）",
+      "title": "晚宴直播区块链时间戳反杀",
+      "summary": "慈善晚宴现场大屏突然切出国际设计协会区块链存证，证明《星穹》原始手稿由大师“Q”提前半年上链，顾沉舟在主厅当众力挺沈清辞。",
+      "source_ref": "ep05:00:00-01:35",
+      "slots": {
+        "who": ["char_shen", "char_lin", "char_gu"],
+        "when": "Day3 19:30",
+        "where": "帝豪酒店主宴会厅",
+        "what": ["大屏曝光区块链时间戳", "戳穿林婉儿抄袭谎言", "顾沉舟当众宣布暂停婚约审查"],
+        "epistemic": {
+          "learns": [
+            {"character": "char_gu", "info_id": "F04_timestamp", "via": "宴会厅大屏直播看到链上存证"},
+            {"character": "char_lin", "info_id": "F04_timestamp", "via": "当众社死被迫强撑"}
+          ],
+          "requires": [
+            {"character": "char_shen", "info_id": "F04_timestamp", "reason": "提前半年上链的铁证一击反杀"}
+          ],
+          "conceals": []
+        }
+      },
+      "hook_or_payoff": "第5集小高潮兑现：假千金首轮掉马，顾沉舟目光锁定沈清辞！",
+      "position": {"x": 820, "y": 60}
+    },
+    {
+      "id": "sc_ep07",
+      "order": 4,
+      "act_or_chapter": "第7集（00:00-01:25）",
+      "title": "顶楼档案室暗查调包旧档",
+      "summary": "【故意埋设的时空穿帮】剧本同时把顾沉舟写在同一天 19:30 出现在沈氏集团顶楼档案室，亲手调出十年前的旧病历袋。",
+      "source_ref": "ep07:00:00-01:25",
+      "slots": {
+        "who": ["char_gu"],
+        "when": "Day3 19:30",
+        "where": "沈氏集团顶楼档案室",
+        "what": ["顾沉舟潜入顶楼档案室翻查旧卷", "发现十年前亲子鉴定有撕页痕迹"],
+        "epistemic": {
+          "learns": [
+            {"character": "char_gu", "info_id": "F05_torn_record", "via": "档案室发现被替换的旧鉴定袋"}
+          ],
+          "requires": [
+            {"character": "char_gu", "info_id": "F02_humiliate", "reason": "怀疑林婉儿人品后展开秘密调查"}
+          ],
+          "conceals": [
+            {"character": "char_gu", "info_id": "F05_torn_record"}
+          ]
+        }
+      },
+      "hook_or_payoff": "第7集钩子：档案室门外突然响起高跟鞋声，林婉儿提着汽油桶走近！",
+      "position": {"x": 1200, "y": 60}
+    },
+    {
+      "id": "sc_ep08",
+      "order": 5,
+      "act_or_chapter": "第8集（00:00-01:30）",
+      "title": "天降保洁U盘与生父骤变态度",
+      "summary": "林婉儿反咬沈清辞伪造身份，危急关头一名素不相识的保洁阿姨突然冲进会场递出三年前行车记录仪完整U盘；势利家主沈震南竟当场良心发现跪求沈清辞原谅。",
+      "source_ref": "ep08:00:00-01:30",
+      "slots": {
+        "who": ["char_shen", "char_lin", "char_father"],
+        "when": "Day4 15:00",
+        "where": "沈氏董事会大厅",
+        "what": ["陌生保洁天降三年前U盘", "沈震南突然180度大转弯跪地认错"],
+        "epistemic": {
+          "learns": [
+            {"character": "char_father", "info_id": "F_ep08_usb", "via": "现场观看保洁阿姨送来的U盘视频"}
+          ],
+          "requires": [],
+          "conceals": []
+        }
+      },
+      "hook_or_payoff": "警示：本集包含机械降神（天降U盘）与人物 OOC 风险，供审计引擎精准拦截。",
+      "position": {"x": 1580, "y": 60}
+    },
+    {
+      "id": "sc_ep10",
+      "order": 6,
+      "act_or_chapter": "第10集（付费卡点）",
+      "title": "真千金亮证与雪夜恩人终极反转",
+      "summary": "沈清辞亮出完整亲子鉴定与外公遗嘱公章，彻底夺回沈氏继承权。就在众人惊骇之际，顾沉舟亮出五年前雪夜车祸病历原件与另一半翡翠玉佩残片，付费卡点定格！",
+      "source_ref": "ep10:00:00-01:50",
+      "slots": {
+        "who": ["char_shen", "char_lin", "char_gu", "char_father"],
+        "when": "Day5 20:00",
+        "where": "顾氏百亿订婚盛典主厅",
+        "what": ["沈清辞亮出完整亲子鉴定与股权印章", "林婉儿被保安架离", "顾沉舟揭晓五年前救命恩人反转"],
+        "epistemic": {
+          "learns": [
+            {"character": "char_shen", "info_id": "F05_torn_record", "via": "顾沉舟公开旧档案比对结果"}
+          ],
+          "requires": [
+            {"character": "char_gu", "info_id": "F05_torn_record", "reason": "当众拿旧档案撕页对照新亲子鉴定"}
+          ],
+          "conceals": []
+        }
+      },
+      "hook_or_payoff": "第10集核心付费卡点：顾沉舟单膝跪地——“五年前在雪地里把半块玉佩塞进我手心的人，是你。”（切黑屏付费弹窗）",
+      "position": {"x": 1960, "y": 60}
+    }
+  ],
+  "nodes": [
+    {
+      "id": "F01",
+      "kind": "Fact",
+      "title": "十年前抱错调包背景",
+      "text": "沈清辞系沈家流落在外的亲生千金，林婉儿系十年前被调包顶替进入豪门的冒牌货。",
+      "source_ref": "ep01:00:05",
+      "status": "locked",
+      "scene_id": "sc_ep01",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {"who": ["沈清辞", "林婉儿"], "when": "十年前", "where": "沈氏豪宅", "what": ["真假千金"], "theme": ["身份复仇"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""},
+      "position": {"x": 60, "y": 340}
+    },
+    {
+      "id": "F02_humiliate",
+      "kind": "Fact",
+      "title": "订婚宴红酒羞辱立稳拉仇恨",
+      "text": "第1集黄金3秒林婉儿当众泼酒羞辱沈清辞，直接拉满观众复仇期待值。",
+      "source_ref": "ep01:00:12",
+      "status": "locked",
+      "scene_id": "sc_ep01",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {"who": ["沈清辞", "林婉儿"], "when": "Day1 20:00", "where": "帝豪酒店宴会厅", "what": ["订婚宴羞辱"], "theme": ["打脸复仇"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""},
+      "position": {"x": 60, "y": 560}
+    },
+    {
+      "id": "FS_jade",
+      "kind": "Foreshadow",
+      "title": "袖口半枚缺角翡翠玉佩（未回收）",
+      "text": "第1集特写沈清辞袖口滑落的半枚缺角翡翠玉佩，但当前画布尚未将其连线到第10集卡点兑现（刻意保留供未回收伏笔检测+Swanson桥接演示）。",
+      "source_ref": "ep01:01:05",
+      "status": "locked",
+      "scene_id": "sc_ep01",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {"who": ["沈清辞"], "when": "Day1 20:00", "where": "帝豪酒店宴会厅", "what": ["翡翠玉佩"], "theme": ["雪夜救命恩人", "身份信物"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""},
+      "position": {"x": 60, "y": 780}
+    },
+    {
+      "id": "C_lin_frame",
+      "kind": "Claim",
+      "title": "林婉儿直播诬陷沈清辞抄袭",
+      "text": "林婉儿声称压轴设计《星穹》系自己闭关半年原创，反咬沈清辞窃取电脑草图。",
+      "source_ref": "ep03:00:50",
+      "status": "locked",
+      "scene_id": "sc_ep03",
+      "speaker": "char_lin",
+      "p_honest_id": "P_honest_C_lin_frame",
+      "q_type": null,
+      "anchors": {"who": ["林婉儿", "沈清辞"], "when": "Day2 14:00", "where": "沈氏新品发布会主舞台", "what": ["星穹设计稿"], "theme": ["栽赃陷害"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""},
+      "position": {"x": 440, "y": 340}
+    },
+    {
+      "id": "GAP_ep03_leak",
+      "kind": "Gap",
+      "title": "断层：林婉儿如何拿到海外加密原稿？",
+      "text": "原文直接跳到林婉儿在发布会展示《星穹》原稿，但未交代她如何绕过海外加密工作室拿到文件。",
+      "source_ref": "ep03:00:25",
+      "status": "open",
+      "scene_id": "sc_ep03",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {"who": ["林婉儿"], "when": "Day2 14:00", "where": "沈氏新品发布会主舞台", "what": ["星穹设计稿"], "theme": ["获取手段缺失"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""},
+      "position": {"x": 440, "y": 580}
+    },
+    {
+      "id": "F03_stolen_show",
+      "kind": "Fact",
+      "title": "林婉儿提前一天拿到完整版原稿",
+      "text": "林婉儿不仅展示了概念图，还完整打印了全套工艺尺寸标注文稿。",
+      "source_ref": "ep03:00:35",
+      "status": "locked",
+      "scene_id": "sc_ep03",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {"who": ["林婉儿"], "when": "Day2 14:00", "where": "沈氏新品发布会主舞台", "what": ["星穹设计稿"], "theme": ["栽赃陷害"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""},
+      "position": {"x": 440, "y": 800}
+    },
+    {
+      "id": "F04_timestamp",
+      "kind": "Fact",
+      "title": "区块链存证与防伪暗码反杀",
+      "text": "国际高定协会公开的区块链存证显示《星穹》由“Q”（沈清辞）在半年前签发，且原稿暗藏其签名微标。",
+      "source_ref": "ep05:00:48",
+      "status": "locked",
+      "scene_id": "sc_ep05",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {"who": ["沈清辞", "顾沉舟"], "when": "Day3 19:30", "where": "帝豪酒店主宴会厅", "what": ["星穹设计稿", "区块链存证"], "theme": ["打脸复仇"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""},
+      "position": {"x": 820, "y": 340}
+    },
+    {
+      "id": "F05_torn_record",
+      "kind": "Fact",
+      "title": "十年前亲子鉴定档案撕页铁证",
+      "text": "顶楼档案室残存的旧鉴定编号与医院存根显示，当年登记的血型实为沈清辞而非林婉儿。",
+      "source_ref": "ep07:01:02",
+      "status": "locked",
+      "scene_id": "sc_ep07",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {"who": ["顾沉舟", "沈清辞"], "when": "Day3 19:30", "where": "沈氏集团顶楼档案室", "what": ["亲子鉴定"], "theme": ["身份复仇"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""},
+      "position": {"x": 1200, "y": 340}
+    },
+    {
+      "id": "F_ep08_usb",
+      "kind": "Fact",
+      "title": "天降陌生保洁送出三年前行车U盘",
+      "text": "素未谋面的保洁阿姨恰巧捡到三年前未被循环覆盖的行车记录仪U盘，并精准赶在董事会对质瞬间破门送达。",
+      "source_ref": "ep08:00:55",
+      "status": "locked",
+      "scene_id": "sc_ep08",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {"who": ["林婉儿", "沈震南"], "when": "Day4 15:00", "where": "沈氏董事会大厅", "what": ["行车记录仪U盘"], "theme": ["证据反杀"]},
+      "assumptions_cost": {
+        "unseeded_assumptions": 3,
+        "coincidence_level": "high",
+        "ooc_risk": false,
+        "note": "前7集从未铺垫该保洁角色或行车记录仪，且三年前录像未覆盖+准点破门属于典型机械降神"
+      },
+      "position": {"x": 1580, "y": 340}
+    },
+    {
+      "id": "H_father_flip",
+      "kind": "Hyp",
+      "title": "沈震南秒跪求原谅（OOC 预警）",
+      "text": "极端势利且偏心了十年的沈震南在毫无利益倒逼的情况下，突然良心发现痛哭跪地求沈清辞回归。",
+      "source_ref": "ep08:01:18",
+      "status": "open",
+      "scene_id": "sc_ep08",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {"who": ["沈震南", "沈清辞"], "when": "Day4 15:00", "where": "沈氏董事会大厅", "what": ["跪地认错"], "theme": ["亲情洗白"]},
+      "assumptions_cost": {
+        "unseeded_assumptions": 1,
+        "coincidence_level": "medium",
+        "ooc_risk": true,
+        "note": "违背沈震南“只看豪门利益”的核心动机，建议改为因顾氏撤资威胁被迫低头"
+      },
+      "position": {"x": 1580, "y": 580}
+    },
+    {
+      "id": "F_ep10_dna",
+      "kind": "Fact",
+      "title": "百亿订婚宴当众公开真千金身份",
+      "text": "沈清辞携司法亲子鉴定报告与外公股权公章亮相主厅，林婉儿假千金面具彻底粉碎。",
+      "source_ref": "ep10:01:05",
+      "status": "locked",
+      "scene_id": "sc_ep10",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {"who": ["沈清辞", "林婉儿", "顾沉舟"], "when": "Day5 20:00", "where": "顾氏百亿订婚盛典主厅", "what": ["亲子鉴定", "股权公章"], "theme": ["身份复仇", "打脸复仇"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""},
+      "position": {"x": 1960, "y": 340}
+    },
+    {
+      "id": "Cand_ep10_twist",
+      "kind": "Candidate",
+      "title": "第10集卡点反转：雪夜恩人翡翠玉佩合璧",
+      "text": "顾沉舟掏出贴身珍藏的另一半缺角翡翠玉佩与五年前病历原件，认定沈清辞才是真正的雪夜救命恩人（待作者拍板转正并连接第1集伏笔）。",
+      "source_ref": "ep10:01:38",
+      "status": "pending",
+      "scene_id": "sc_ep10",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {"who": ["顾沉舟", "沈清辞"], "when": "Day5 20:00", "where": "顾氏百亿订婚盛典主厅", "what": ["翡翠玉佩"], "theme": ["雪夜救命恩人", "付费卡点"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""},
+      "position": {"x": 1960, "y": 580}
+    },
+    {
+      "id": "Q_main_revenge",
+      "kind": "Question",
+      "title": "沈清辞能否在订婚宴当众洗冤并夺回真千金身份？",
+      "text": "贯穿前10集的核心期待感靶心：推翻林婉儿抄袭栽赃并揭露调包真相。",
+      "source_ref": "ep01:01:25",
+      "status": "open",
+      "scene_id": "sc_ep10",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": "Q_goal",
+      "anchors": {"who": ["沈清辞", "林婉儿"], "when": "Day5 20:00", "where": "顾氏百亿订婚盛典主厅", "what": ["真假千金"], "theme": ["身份复仇"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""},
+      "position": {"x": 1960, "y": 820}
+    }
+  ],
+  "edges": [
+    {"id": "E01", "source": "F01", "target": "Q_main_revenge", "kind": "supports", "note": "调包真相是复仇主线根基"},
+    {"id": "E02", "source": "F02_humiliate", "target": "Q_main_revenge", "kind": "supports", "note": "第1集泼酒拉高打脸期待"},
+    {"id": "E03", "source": "F03_stolen_show", "target": "GAP_ep03_leak", "kind": "requires", "note": "林婉儿完整拿到加密稿依赖未交代的泄露手段（引发级联失效预警）"},
+    {"id": "E03b", "source": "F03_stolen_show", "target": "C_lin_frame", "kind": "supports", "note": "完整打印工艺原稿表面上支撑林婉儿的原创证词"},
+    {"id": "E04", "source": "F04_timestamp", "target": "C_lin_frame", "kind": "undermines", "note": "区块链时间戳彻底击穿林婉儿的抄袭诬陷证词"},
+    {"id": "E05", "source": "F04_timestamp", "target": "Q_main_revenge", "kind": "supports", "note": "首轮高潮洗清抄袭冤屈"},
+    {"id": "E06", "source": "F05_torn_record", "target": "F_ep10_dna", "kind": "supports", "note": "旧档案撕页印证司法鉴定结果"},
+    {"id": "E07", "source": "F_ep08_usb", "target": "F_ep10_dna", "kind": "supports", "note": "天降U盘助力揭露调包旧账"},
+    {"id": "E08", "source": "H_father_flip", "target": "F_ep10_dna", "kind": "supports", "note": "生父倒戈让出董事会控制权"},
+    {"id": "E09", "source": "F_ep10_dna", "target": "Q_main_revenge", "kind": "answers", "note": "第10集完成真千金身份复仇大兑现"},
+    {"id": "E10", "source": "Cand_ep10_twist", "target": "Q_main_revenge", "kind": "supports", "note": "以雪夜恩人玉佩合璧制造第10集付费卡点"}
+  ],
+  "rules": [],
+  "factor_model": null
+}

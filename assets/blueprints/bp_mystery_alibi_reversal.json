@@ -1,0 +1,132 @@
+{
+  "blueprint_version": "1.0",
+  "id": "bp_mystery_alibi_reversal",
+  "name": "经典密室与不在场证明戳穿骨架",
+  "format": "mystery_script",
+  "genre": "本格推理 / 密室与证词反转",
+  "source_work": "经典暴风雪山庄密室范式",
+  "description": "标准本格推理四场戏骨架：孤岛封锁埋伏笔 → 反锁密室发案 → 嫌疑人不在场证词对峙 → 硬物证击穿 P_honest 并进入双解破局。适合快速套用为任意密室/悬疑/剧本杀案件。",
+  "tags": ["本格推理", "密室诡计", "不在场证明", "证词击穿"],
+  "is_builtin": true,
+  "created_at": "2026-12-26T00:00:00Z",
+  "slots": {
+    "roles": [
+      {"key": "ROLE_1", "label": "角色 1（侦探 / 破局者）", "role": "detective", "default_value": "林雾", "hint": "负责勘查现场、比对时间线并戳穿谎言"},
+      {"key": "ROLE_2", "label": "角色 2（核心嫌疑人 / 真凶）", "role": "suspect", "default_value": "沈默", "hint": "熟悉机关并编造完美不在场证明"},
+      {"key": "ROLE_3", "label": "角色 3（被害人 / 关键证人）", "role": "witness", "default_value": "顾衡", "hint": "掌握核心秘密并引发冲突"}
+    ],
+    "locations": [
+      {"key": "LOC_1", "label": "封闭主空间（孤岛环境）", "default_value": "雾岭灯塔大厅"},
+      {"key": "LOC_2", "label": "反锁密室案发现场", "default_value": "灯塔顶层观星室"},
+      {"key": "LOC_3", "label": "关键物证发现地", "default_value": "地下蓄水机房"}
+    ],
+    "props": [
+      {"key": "PROP_1", "label": "早期特写伏笔道具", "default_value": "刻字黄铜怀表"},
+      {"key": "PROP_2", "label": "密室残存物理痕迹", "default_value": "潮湿红泥鞋印"},
+      {"key": "PROP_3", "label": "戳穿证词的一锤定音铁证", "default_value": "备用监控录像"}
+    ]
+  },
+  "structure_dna": {
+    "scenes_count": 4,
+    "nodes_count": 9,
+    "edges_count": 9,
+    "foreshadows_count": 1,
+    "claims_count": 1,
+    "rules_count": 0,
+    "questions_count": 2
+  },
+  "template_ledger": {
+    "schema_version": "2.0",
+    "meta": {
+      "title": "经典密室与不在场证明戳穿骨架（模版）",
+      "format": "mystery_script",
+      "genre": "本格推理 / 密室与证词反转",
+      "logline": "外界断联之夜，{{LOC_2}}反锁成密室，{{ROLE_1}}凭{{PROP_2}}与{{PROP_3}}戳穿{{ROLE_2}}的不在场谎言。",
+      "act_structure": "经典本格推理四场戏骨架",
+      "version": "2.0"
+    },
+    "characters": [
+      {"id": "char_role_1", "name": "{{ROLE_1}}", "role": "detective", "core_motivation": "还原密室手法并锁定真凶", "secrets": [], "initial_knowledge": ["F01"]},
+      {"id": "char_role_2", "name": "{{ROLE_2}}", "role": "suspect", "core_motivation": "隐瞒潜入密室的真相并伪造不在场证明", "secrets": ["知晓通往{{LOC_2}}的隐蔽通道"], "initial_knowledge": ["F01"]},
+      {"id": "char_role_3", "name": "{{ROLE_3}}", "role": "witness", "core_motivation": "揭露或守护往事秘密", "secrets": [], "initial_knowledge": ["F01"]}
+    ],
+    "scenes": [
+      {
+        "id": "sc_01", "order": 1, "act_or_chapter": "第1场（开篇封闭）",
+        "title": "{{LOC_1}}断联与伏笔特写",
+        "summary": "恶劣天气切断外界联系，{{ROLE_1}}在{{LOC_1}}留意到{{PROP_1}}的异样细节，为后文埋下伏笔。",
+        "source_ref": "TPL:S01",
+        "slots": {
+          "who": ["char_role_1", "char_role_2", "char_role_3"], "when": "Day1 20:00", "where": "{{LOC_1}}",
+          "what": ["确立孤岛封闭环境", "特写伏笔道具{{PROP_1}}"],
+          "epistemic": {"learns": [{"character": "char_role_1", "info_id": "FS01", "via": "开篇细节观察"}], "requires": [{"character": "char_role_1", "info_id": "F01", "reason": "确认无外来者"}], "conceals": []}
+        },
+        "hook_or_payoff": "钩子：停电/异响打破平静，引出密室案发。",
+        "position": {"x": 60, "y": 60}
+      },
+      {
+        "id": "sc_02", "order": 2, "act_or_chapter": "第2场（密室发案）",
+        "title": "破门进入反锁的{{LOC_2}}",
+        "summary": "众人破门进入从内反锁的{{LOC_2}}，发现{{ROLE_3}}遇袭与现场遗留的{{PROP_2}}。",
+        "source_ref": "TPL:S02",
+        "slots": {
+          "who": ["char_role_1", "char_role_2"], "when": "Day1 21:00", "where": "{{LOC_2}}",
+          "what": ["确认内锁密室条件", "提取现场物理痕迹{{PROP_2}}"],
+          "epistemic": {"learns": [{"character": "char_role_1", "info_id": "F02", "via": "现场勘查门锁"}, {"character": "char_role_1", "info_id": "F03", "via": "提取{{PROP_2}}"}], "requires": [], "conceals": []}
+        },
+        "hook_or_payoff": "悬念：门从内部反锁，凶手如何进出{{LOC_2}}？",
+        "position": {"x": 420, "y": 60}
+      },
+      {
+        "id": "sc_03", "order": 3, "act_or_chapter": "第3场（证词交锋）",
+        "title": "{{ROLE_2}}的不在场证词与铁证反转",
+        "summary": "{{ROLE_2}}坚称案发时一直在{{LOC_1}}，但{{ROLE_1}}在{{LOC_3}}找到{{PROP_3}}彻底击穿其证词。",
+        "source_ref": "TPL:S03",
+        "slots": {
+          "who": ["char_role_1", "char_role_2"], "when": "Day1 22:00", "where": "{{LOC_3}}",
+          "what": ["记录{{ROLE_2}}不在场证词", "获取硬证物{{PROP_3}}戳穿谎言"],
+          "epistemic": {"learns": [{"character": "char_role_1", "info_id": "C01", "via": "听取{{ROLE_2}}陈述"}, {"character": "char_role_1", "info_id": "F04", "via": "在{{LOC_3}}取得{{PROP_3}}"}], "requires": [{"character": "char_role_1", "info_id": "F03", "reason": "拿{{PROP_2}}反向追查至{{LOC_3}}"}], "conceals": []}
+        },
+        "hook_or_payoff": "反转：{{PROP_3}}击穿{{ROLE_2}}证词的诚实前提 P_honest。",
+        "position": {"x": 780, "y": 60}
+      },
+      {
+        "id": "sc_04", "order": 4, "act_or_chapter": "第4场（终局破局）",
+        "title": "{{LOC_1}}终局指证与真凶锁案",
+        "summary": "{{ROLE_1}}汇总证据锁定{{ROLE_2}}潜入{{LOC_2}}，但具体行凶手法仍留有两组竞争假说待作者敲定。",
+        "source_ref": "TPL:S04",
+        "slots": {
+          "who": ["char_role_1", "char_role_2"], "when": "Day1 23:00", "where": "{{LOC_1}}",
+          "what": ["公布{{PROP_3}}击穿不在场证明", "在两套手法假说间抉择破局"],
+          "epistemic": {"learns": [], "requires": [{"character": "char_role_1", "info_id": "F04", "reason": "当众出示{{PROP_3}}"}], "conceals": []}
+        },
+        "hook_or_payoff": "收束：拍板核心推论并回收{{PROP_1}}伏笔！",
+        "position": {"x": 1140, "y": 60}
+      }
+    ],
+    "nodes": [
+      {"id": "F01", "kind": "Fact", "title": "{{LOC_1}}彻底封锁无外来者", "text": "暴雪/风暴封锁出入口，案发时仅内部人员在场。", "source_ref": "TPL:N01", "status": "locked", "scene_id": "sc_01", "speaker": null, "p_honest_id": null, "q_type": null, "anchors": {"who": ["{{ROLE_1}}", "{{ROLE_2}}"], "when": "Day1 20:00", "where": "{{LOC_1}}", "what": [], "theme": ["孤岛封闭"]}, "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""}, "position": {"x": 60, "y": 320}},
+      {"id": "FS01", "kind": "Foreshadow", "title": "早期伏笔：{{PROP_1}}的异样细节", "text": "开篇特写{{PROP_1}}，建议在终局场连线回收，揭示{{ROLE_2}}的深层动机。", "source_ref": "TPL:N02", "status": "locked", "scene_id": "sc_01", "speaker": null, "p_honest_id": null, "q_type": null, "anchors": {"who": ["{{ROLE_2}}", "{{ROLE_3}}"], "when": "Day1 20:00", "where": "{{LOC_1}}", "what": ["{{PROP_1}}"], "theme": ["旧案动机"]}, "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""}, "position": {"x": 60, "y": 560}},
+      {"id": "F02", "kind": "Fact", "title": "{{LOC_2}}门窗从内部反锁成密室", "text": "唯一入口由内侧插销反锁，构成标准物理密室谜面。", "source_ref": "TPL:N03", "status": "locked", "scene_id": "sc_02", "speaker": null, "p_honest_id": null, "q_type": null, "anchors": {"who": ["{{ROLE_3}}"], "when": "Day1 21:00", "where": "{{LOC_2}}", "what": [], "theme": ["物理密室"]}, "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""}, "position": {"x": 420, "y": 320}},
+      {"id": "F03", "kind": "Fact", "title": "现场提取关键痕迹：{{PROP_2}}", "text": "在{{LOC_2}}发现唯有经过{{LOC_3}}才会留下的{{PROP_2}}。", "source_ref": "TPL:N04", "status": "locked", "scene_id": "sc_02", "speaker": null, "p_honest_id": null, "q_type": null, "anchors": {"who": ["{{ROLE_2}}"], "when": "Day1 21:00", "where": "{{LOC_2}}", "what": ["{{PROP_2}}"], "theme": ["潜入铁证"]}, "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""}, "position": {"x": 420, "y": 560}},
+      {"id": "C01", "kind": "Claim", "title": "{{ROLE_2}}证词：案发时从未离开{{LOC_1}}", "text": "{{ROLE_2}}坚称自己整晚停留在{{LOC_1}}，未曾前往{{LOC_2}}或{{LOC_3}}。", "source_ref": "TPL:N05", "status": "locked", "scene_id": "sc_03", "speaker": "char_role_2", "p_honest_id": "P_honest_C01", "q_type": null, "anchors": {"who": ["{{ROLE_2}}"], "when": "Day1 21:00", "where": "{{LOC_1}}", "what": [], "theme": ["伪不在场证明"]}, "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""}, "position": {"x": 780, "y": 320}},
+      {"id": "F04", "kind": "Fact", "title": "{{LOC_3}}查获硬证物：{{PROP_3}}", "text": "{{PROP_3}}直接证实{{ROLE_2}}案发窗口离开{{LOC_1}}并进入{{LOC_3}}。", "source_ref": "TPL:N06", "status": "locked", "scene_id": "sc_03", "speaker": null, "p_honest_id": null, "q_type": null, "anchors": {"who": ["{{ROLE_2}}"], "when": "Day1 21:00", "where": "{{LOC_3}}", "what": ["{{PROP_3}}"], "theme": ["戳穿伪证"]}, "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""}, "position": {"x": 780, "y": 560}},
+      {"id": "Cand01", "kind": "Candidate", "title": "核心推论：{{ROLE_2}}经暗道潜入{{LOC_2}}", "text": "由{{PROP_2}}与{{PROP_3}}共同指向{{ROLE_2}}利用密道作案（待作者拍板细化机关）。", "source_ref": "TPL:N07", "status": "pending", "scene_id": "sc_04", "speaker": null, "p_honest_id": null, "q_type": null, "anchors": {"who": ["{{ROLE_2}}"], "when": "Day1 21:00", "where": "{{LOC_2}}", "what": ["{{PROP_2}}", "{{PROP_3}}"], "theme": ["真相锁定"]}, "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""}, "position": {"x": 1140, "y": 320}},
+      {"id": "Q01", "kind": "Question", "title": "主线核心：谁突破了{{LOC_2}}密室？", "text": "整合孤岛约束、{{PROP_2}}与{{PROP_3}}锁定唯一真凶。", "source_ref": "TPL:N08", "status": "open", "scene_id": "sc_04", "speaker": null, "p_honest_id": null, "q_type": "Q_goal", "anchors": {"who": ["{{ROLE_2}}"], "when": "Day1 21:00", "where": "{{LOC_2}}", "what": [], "theme": ["物理密室"]}, "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""}, "position": {"x": 1140, "y": 540}},
+      {"id": "Q02", "kind": "Question", "title": "进阶分支：{{PROP_1}}背后隐藏什么旧案动机？", "text": "用于将开篇伏笔{{PROP_1}}接入终局高潮情绪反转。", "source_ref": "TPL:N09", "status": "open", "scene_id": "sc_04", "speaker": null, "p_honest_id": null, "q_type": "Q_tiebreak", "anchors": {"who": ["{{ROLE_2}}", "{{ROLE_3}}"], "when": "", "where": "{{LOC_1}}", "what": ["{{PROP_1}}"], "theme": ["旧案动机"]}, "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""}, "position": {"x": 1140, "y": 760}}
+    ],
+    "edges": [
+      {"id": "E01", "source": "F01", "target": "Q01", "kind": "supports", "note": "孤岛封闭限制真凶范围"},
+      {"id": "E02", "source": "F02", "target": "Q01", "kind": "supports", "note": "反锁条件确立密室谜面"},
+      {"id": "E03", "source": "F03", "target": "Cand01", "kind": "supports", "note": "现场痕迹支撑潜入推论"},
+      {"id": "E04", "source": "C01", "target": "Cand01", "kind": "contradicts", "note": "不在场证词与潜入推论正面冲突"},
+      {"id": "E05", "source": "F04", "target": "C01", "kind": "undermines", "note": "硬证物击穿 P_honest_C01 戳穿谎言"},
+      {"id": "E06", "source": "F04", "target": "Cand01", "kind": "supports", "note": "铁证佐证潜入推论成立"},
+      {"id": "E07", "source": "Cand01", "target": "Q01", "kind": "answers", "note": "锁定核心真凶答案"},
+      {"id": "E08", "source": "FS01", "target": "Q02", "kind": "foreshadows", "note": "开篇伏笔道具指向终局动机揭示"},
+      {"id": "E09", "source": "Q02", "target": "Q01", "kind": "supports", "note": "动机闭环加固终局指证说服力"}
+    ],
+    "rules": [],
+    "factor_model": null
+  }
+}

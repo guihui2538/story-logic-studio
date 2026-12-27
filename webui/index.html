@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Story Logic Studio — 叙事逻辑工坊</title>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('sls_theme');
+        if (t === 'light' || t === 'dark') {
+          document.documentElement.setAttribute('data-theme', t);
+        }
+      } catch (_) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+
+  <!-- ===================== TOP STUDIO BAR ===================== -->
+  <header class="studio-topbar">
+    <div class="topbar-left">
+      <div class="brand-chip" title="Story Logic Studio — ComfyUI 风格故事与剧本逻辑节点画布">
+        <div class="brand-logo">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
+            <circle cx="5.5" cy="6.5" r="3" fill="#3b82f6" />
+            <circle cx="18.5" cy="6.5" r="3" fill="#10b981" />
+            <circle cx="12" cy="18" r="3.2" fill="#a855f7" />
+            <path d="M8.2 7.2 C12 7.2, 12 16, 12 14.8" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" />
+            <path d="M15.8 7.2 C12 7.2, 12 16, 12 14.8" stroke="#34d399" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+        </div>
+        <span class="brand-title">Story Logic Studio</span>
+        <span class="brand-ver">v2.0</span>
+      </div>
+
+      <input id="project-title" class="project-title-input" type="text" value="未命名故事" title="点击编辑项目名称" />
+
+      <select id="project-format" class="topbar-select" title="作品体裁">
+        <option value="novel">📖 小说</option>
+        <option value="screenplay">🎬 剧本</option>
+        <option value="short_drama">📱 竖屏短剧</option>
+        <option value="mystery_script">🔍 推理剧本</option>
+      </select>
+    </div>
+
+    <div class="topbar-center">
+      <select id="example-switcher" class="topbar-select example-select" title="切换入门演示或体裁范例账本">
+        <option value="">✨ 切换范例账本...</option>
+      </select>
+
+      <div class="topbar-divider"></div>
+
+      <button id="btn-undo" class="btn btn-icon" title="撤销 (Ctrl+Z)" disabled>↶</button>
+      <button id="btn-redo" class="btn btn-icon" title="重做 (Ctrl+Y)" disabled>↷</button>
+      <button id="btn-autolayout" class="btn" title="按场景时间线与因果层次自动排布节点">⚡ 排布</button>
+    </div>
+
+    <div class="topbar-right">
+      <input id="file-import-input" type="file" accept=".json,application/json" style="display:none" />
+
+      <button id="btn-open-writer" class="btn btn-writer" title="切换左侧「✍️ 边写边画」：一边写小说一边按段实时长出流程图（以图代文极省 Token）">
+        <span>✍️ 边写边画</span>
+      </button>
+
+      <button id="btn-open-blueprints" class="btn btn-blueprint" title="打开「📚 模版库」：好文章拆解存模版、下次填空一键套入画布">
+        <span>📚 模版库</span>
+      </button>
+
+      <div id="export-dropdown" class="dropdown">
+        <button id="btn-export-menu" class="btn" title="导入/导出 JSON、生成反向大纲或审计报告、新建空白起步">📁 文件 / 导出 ▾</button>
+        <div class="dropdown-menu">
+          <button class="dropdown-item" data-file-action="blank">
+            <span>✍️ 新建空白起步故事 (3节点模板)</span>
+            <span class="badge-ext">NEW</span>
+          </button>
+          <button class="dropdown-item" data-file-action="import">
+            <span>📂 导入故事账本 JSON</span>
+            <span class="badge-ext">.json</span>
+          </button>
+          <div class="dropdown-sep"></div>
+          <button class="dropdown-item" data-export="json">
+            <span>📦 导出故事账本</span>
+            <span class="badge-ext">.json</span>
+          </button>
+          <button class="dropdown-item" data-export="outline">
+            <span>📑 导出反向大纲 (Reverse Outline)</span>
+            <span class="badge-ext">.md</span>
+          </button>
+          <button class="dropdown-item" data-export="report">
+            <span>🛡 导出逻辑审计报告 (Audit Report)</span>
+            <span class="badge-ext">.md</span>
+          </button>
+          <button class="dropdown-item" data-export="manuscript">
+            <span>📝 导出边写边画全文稿</span>
+            <span class="badge-ext">.md</span>
+          </button>
+        </div>
+      </div>
+
+      <button id="btn-open-legend" class="btn" title="查看全部 9 种节点颜色、8 种连线含义与快捷键图例">📖 图例</button>
+      <button id="btn-toggle-theme" class="btn btn-theme" title="一键切换明色 / 暗色主题（自动记住偏好）">☀️ 明色</button>
+      <button id="btn-open-welcome" class="btn btn-guide" title="打开欢迎向导或重播 6 步交互式新手引导">🎓 引导</button>
+
+      <button id="btn-open-copilot" class="btn btn-ai" title="打开右侧常驻「✦ AI 助手」侧边栏（只传紧凑图谱节点，省 Token 构思/修复/原文反抓）">
+        <span id="ai-status-dot" class="ai-status-dot"></span>
+        <span>✦ AI 助手</span>
+      </button>
+
+      <button id="btn-run-audit" class="btn btn-audit-primary" title="一键检查信息差穿帮、设定吃书、未回收伏笔与线索含金量 (Run Audit)">
+        <span>▶ 运行逻辑审计</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===================== MAIN 3-PANE STUDIO WORKSPACE ===================== -->
+  <main id="studio-workspace" class="studio-workspace">
+
+    <!-- LEFT DOCKED PANEL: Dual-Tab [📦 节点库 | ✍️ 边写边画] -->
+    <aside id="left-dock" class="left-panel">
+      <div class="left-panel-header">
+        <div class="left-panel-tabs">
+          <button id="left-tab-nodes" class="panel-tab active" data-left-tab="nodes">
+            <span>📦 节点库</span>
+          </button>
+          <button id="left-tab-writer" class="panel-tab" data-left-tab="writer">
+            <span>✍️ 边写边画</span>
+          </button>
+        </div>
+        <button id="btn-toggle-left" class="btn btn-ghost btn-xs" title="折叠/展开左侧面板">◀</button>
+      </div>
+
+      <!-- LEFT TAB 1: NODE LIBRARY (All 9 node types intact) -->
+      <div id="left-pane-nodes" class="left-pane active">
+        <div class="dock-body">
+          <input id="dock-search" class="dock-search" type="text" placeholder="筛选节点类型..." />
+          <div class="dock-hint-tip">💡 点一下或拖到画布添加，拖左右圆点连线</div>
+          <div id="node-palette-list"></div>
+        </div>
+        <div class="dock-footer">
+          <div>• <strong>双击 / 右键</strong>画布呼出模糊搜索</div>
+          <div>• <strong>拖右圆点 → 左圆点</strong>建立连线</div>
+          <div>• <strong>Delete</strong> 删除 · <strong>滚轮</strong>缩放</div>
+        </div>
+      </div>
+
+      <!-- LEFT TAB 2: LIVE WRITE-TO-GRAPH STUDIO (边写边长图) -->
+      <div id="left-pane-writer" class="left-pane">
+        <div class="writer-shell">
+          <!-- Token-Savings HUD Banner -->
+          <div class="token-hud-card">
+            <div class="token-hud-top">
+              <span class="token-hud-badge">⚡ 以图代文 · 极省 Token</span>
+              <span id="writer-token-saved" class="token-saved-pill">省约 --%</span>
+            </div>
+            <div id="writer-token-stats" class="token-hud-line">已写 0 字 · AI 仅读 0 节点 (~0 tokens)</div>
+            <div class="token-hud-sub">每次只需传「现有节点摘要 + 当前这一段」，写长篇不爆上下文、不遗忘伏笔。</div>
+          </div>
+
+          <!-- One-Click Interactive Live Demo -->
+          <button id="btn-writer-demo" class="btn btn-writer-demo" title="零 API Key 一键试玩：逐段写入 3 段悬疑故事，实时观看画布生长节点与体检">
+            <span>▶ 试玩：逐段写故事看图生长（免 Key）</span>
+          </button>
+
+          <!-- Live Paragraph Writing Box -->
+          <div class="writer-compose-box">
+            <div class="writer-controls-row">
+              <select id="writer-engine-mode" class="field-select" style="flex:1;height:28px;font-size:11.5px;padding:2px 6px" title="选择段落增量抽取引擎">
+                <option value="offline">⚡ 本地即时快抽（零 Key 离线可用）</option>
+                <option value="llm">🤖 智能 LLM 增量抽（需 API Key）</option>
+                <option value="prompt">📋 复制省 Token 增量提示词</option>
+              </select>
+            </div>
+
+            <textarea id="writer-textarea" class="writer-textarea" placeholder="写下这一段小说或剧本（例：第一章 22:00 餐车。周明冷笑否认：“我没见过钥匙。”）&#10;&#10;按 Ctrl+Enter 或连续空行即可实时长出节点..."></textarea>
+
+            <div class="writer-submit-row">
+              <label class="field-checkbox-row" style="font-size:11px;color:var(--text-secondary)" title="开启后，在末尾连按两次回车（空行）会自动抽取上一段并长出节点">
+                <input id="writer-autosync-chk" type="checkbox" checked />
+                <span>自动换段同步</span>
+              </label>
+              <button id="btn-writer-submit" class="btn btn-audit-primary btn-sm">⚡ 本段生成节点</button>
+            </div>
+
+            <div id="writer-last-status" class="writer-last-status" style="display:none"></div>
+          </div>
+
+          <!-- Paragraph History Stream -->
+          <div class="writer-history-head">
+            <span>📑 已同步段落流 (<span id="writer-para-count">0</span>)</span>
+            <button id="btn-export-manuscript" class="btn btn-ghost btn-xs" title="导出已写全部段落文本 (.md)">⬇ 导出全文</button>
+          </div>
+          <div id="writer-para-list" class="writer-para-list">
+            <div class="writer-empty-hint">
+              还没有已同步段落。点击上方<strong>「▶ 试玩：逐段写故事看图生长」</strong>，或直接输入一段剧情体验实时长图！
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER INFINITE COMFYUI NODE CANVAS -->
+    <section id="canvas-stage" class="canvas-stage">
+      <div id="canvas-world" class="canvas-world">
+        <svg id="wires-layer" class="wires-layer" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div id="nodes-layer" class="nodes-layer"></div>
+      </div>
+
+      <!-- Lightweight 3-Step Workflow Guide Bar -->
+      <div id="workflow-guide-bar" class="workflow-guide-bar">
+        <button class="wf-step active" data-wf-step="1" title="选入门演示、新建空白故事或边写边画">
+          <span class="wf-num">①</span><span>选起点 / 边写边画</span>
+        </button>
+        <span class="wf-arrow">→</span>
+        <button class="wf-step" data-wf-step="2" title="添加剧情卡片并拖拽左右圆点连线">
+          <span class="wf-num">②</span><span>编卡片 / 连关系</span>
+        </button>
+        <span class="wf-arrow">→</span>
+        <button class="wf-step" data-wf-step="3" title="一键查出逻辑漏洞并按严重度逐条修复">
+          <span class="wf-num">③</span><span>一键查漏洞 / 逐条修</span>
+        </button>
+        <button id="btn-dismiss-wf-bar" class="wf-close" title="隐藏步骤导览条">✕</button>
+      </div>
+
+      <!-- Focus Spotlight Mode Banner -->
+      <div id="spotlight-banner" class="spotlight-banner" style="display:none">
+        <span>🔍 <strong id="spotlight-banner-text">聚焦模式：仅高亮当前问题相关节点</strong></span>
+        <button id="btn-exit-spotlight" class="btn btn-xs btn-promote">显示全部</button>
+      </div>
+
+      <!-- Bottom-Left Canvas Controls -->
+      <div class="canvas-toolbar">
+        <button id="btn-zoom-out" class="btn btn-ghost btn-xs" title="缩小">−</button>
+        <span id="zoom-readout" class="zoom-readout" title="点击重置为 100%">100%</span>
+        <button id="btn-zoom-in" class="btn btn-ghost btn-xs" title="放大">+</button>
+        <div class="topbar-divider"></div>
+        <button id="btn-fit-view" class="btn btn-ghost btn-xs" title="适配全图到视野 (Fit to View)">⊞ 适配</button>
+        <button id="btn-toggle-scene-links" class="toggle-chip" title="显示/隐藏节点与所属场景的虚线归属关系（默认关闭以保持画布清爽）">🔗 场景线</button>
+        <button id="btn-toggle-bridges" class="toggle-chip" title="在画布叠加显示跨场次伏笔联动金线（Swanson 桥接）">⚡ 桥接雷达</button>
+        <div class="topbar-divider"></div>
+        <span id="canvas-stats-pill" class="canvas-stats-pill">0 节点 · 0 连线</span>
+      </div>
+
+      <!-- Bottom-Right Live Minimap -->
+      <div class="minimap-wrap" title="点击或拖拽小地图快速平移视野">
+        <span class="minimap-label">MINIMAP</span>
+        <canvas id="minimap-canvas" width="172" height="112"></canvas>
+      </div>
+    </section>
+
+    <!-- RIGHT DOCKED PANEL: 3 Persistent Tabs [✦ AI 助手 | ⚙ 属性检查 | 🛡 逻辑体检] -->
+    <aside id="right-panel" class="right-panel">
+      <div class="right-panel-header">
+        <button id="btn-toggle-right" class="btn btn-ghost btn-xs" title="折叠/展开右侧面板">▶</button>
+        <div class="right-panel-tabs">
+          <button id="tab-btn-ai" class="panel-tab" data-tab="ai">
+            <span>✦ AI 助手</span>
+          </button>
+          <button id="tab-btn-inspector" class="panel-tab active" data-tab="inspector">
+            <span>⚙ 属性检查</span>
+          </button>
+          <button id="tab-btn-audit" class="panel-tab" data-tab="audit">
+            <span>🛡 逻辑体检</span>
+            <span id="audit-count-badge" class="tab-badge" style="display:none">0</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="right-panel-content">
+        <!-- TAB 1: PERSISTENT DOCKED AI ASSISTANT (常驻侧边 AI 助手) -->
+        <div id="pane-ai" class="tab-pane ai-pane-shell">
+          <!-- Compact Token-Saving Context Card -->
+          <div class="ai-context-card">
+            <div class="ai-context-top">
+              <span id="ai-token-pill" class="ai-token-pill">⚡ 仅传图谱节点 (~0 tokens) · 预计省 90%+ Token</span>
+              <button id="btn-toggle-ai-settings" class="btn btn-ghost btn-xs" title="展开/收起 OpenAI 兼容 API 设置">⚙ API</button>
+            </div>
+
+            <div class="ai-context-controls">
+              <label class="field-checkbox-row" style="font-size:11px;color:var(--text-secondary)">
+                <input id="ai-focus-only-chk" type="checkbox" />
+                <span>仅传选中/聚焦节点（极省模式）</span>
+              </label>
+              <button id="btn-toggle-batch-extract" class="btn btn-ghost btn-xs" title="展开整篇小说/剧本批量反抓面板">📄 整篇反抓</button>
+            </div>
+
+            <!-- Collapsible Live Preview of Exact Compact Graph Context Sent to AI -->
+            <details id="ai-ctx-preview-details" class="ai-ctx-details">
+              <summary>👁 查看发给 AI 的紧凑图谱（不传长篇原文）</summary>
+              <pre id="ai-ctx-preview-pre" class="ai-ctx-pre">正在计算紧凑图谱摘要...</pre>
+            </details>
+
+            <!-- Collapsible Inline API Settings (localStorage only, zero server persistence) -->
+            <div id="ai-inline-settings" class="ai-inline-box" style="display:none">
+              <div class="insp-card-title" style="margin-bottom:6px">
+                <span>🔑 OpenAI 兼容 API 设置（仅存浏览器 localStorage）</span>
+                <button id="btn-close-inline-settings" class="btn btn-ghost btn-xs">✕</button>
+              </div>
+              <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px">
+                <button class="btn btn-xs" data-llm-preset="openai">OpenAI</button>
+                <button class="btn btn-xs" data-llm-preset="deepseek">DeepSeek</button>
+                <button class="btn btn-xs" data-llm-preset="ollama">Ollama 本地</button>
+                <button class="btn btn-xs" data-llm-preset="openrouter">OpenRouter</button>
+              </div>
+              <div class="field-row" style="margin-bottom:5px">
+                <input id="llm-base-url" class="field-input" type="text" placeholder="Base URL (如 https://api.openai.com/v1)" />
+              </div>
+              <div style="display:flex;gap:5px;margin-bottom:5px">
+                <input id="llm-api-key" class="field-input" type="password" placeholder="API Key (sk-... / Ollama 可留空)" />
+                <button id="btn-toggle-key-vis" class="btn btn-icon btn-sm" title="显示/隐藏密钥">👁</button>
+              </div>
+              <div class="field-row" style="margin-bottom:5px">
+                <input id="llm-model" class="field-input" type="text" placeholder="Model (gpt-4o-mini / deepseek-chat / qwen2.5:14b)" />
+              </div>
+              <label class="field-checkbox-row" style="font-size:11px;margin-bottom:6px">
+                <input id="llm-use-proxy" type="checkbox" checked />
+                <span>走本地 <code>/api/llm/proxy</code> 转发（免 CORS，密钥绝不落盘）</span>
+              </label>
+              <div style="display:flex;gap:6px">
+                <button id="btn-save-llm-settings" class="btn btn-promote btn-xs" style="flex:1">💾 保存配置</button>
+                <button id="btn-clear-llm-settings" class="btn btn-danger btn-xs">清除密钥</button>
+              </div>
+            </div>
+
+            <!-- Collapsible Full-Text Batch Extraction Panel (100% preserved Mode A!) -->
+            <div id="ai-batch-extract-box" class="ai-inline-box" style="display:none">
+              <div class="insp-card-title" style="margin-bottom:6px">
+                <span>📄 整篇原文批量反抓上画布 (Mode A)</span>
+                <button id="btn-close-batch-extract" class="btn btn-ghost btn-xs">✕</button>
+              </div>
+              <textarea id="extract-source-text" class="field-textarea" style="min-height:92px" placeholder="粘贴整章小说 / 剧本 / 短剧分集稿，自动拆出 Fact / Claim / Gap / 5槽位 Scene..."></textarea>
+              <div class="field-row-2" style="margin:6px 0">
+                <select id="extract-merge-mode" class="field-select" style="font-size:11px">
+                  <option value="merge">合并追加到当前画布</option>
+                  <option value="replace">替换当前画布内容</option>
+                </select>
+                <select id="extract-format-hint" class="field-select" style="font-size:11px">
+                  <option value="auto">跟随当前体裁</option>
+                  <option value="novel">小说偏好</option>
+                  <option value="short_drama">竖屏短剧偏好</option>
+                  <option value="mystery_script">本格推理偏好</option>
+                </select>
+              </div>
+              <div style="display:flex;gap:5px;flex-wrap:wrap">
+                <button id="btn-run-extract" class="btn btn-ai btn-xs" style="flex:1">✦ 调用 LLM 批量反抓</button>
+                <button id="btn-copy-extract-prompt" class="btn btn-xs">📋 复制提示词</button>
+              </div>
+              <div id="extract-status-box" style="font-size:11px;color:var(--text-secondary);margin-top:4px"></div>
+            </div>
+          </div>
+
+          <!-- One-Click Smart Action Chips -->
+          <div class="ai-chips-row">
+            <button class="ai-chip" data-ai-action="next_beat">💡 构思下一段（门 A）</button>
+            <button class="ai-chip" data-ai-action="fix_top_issue">🔧 修最高优穿帮</button>
+            <button class="ai-chip" data-ai-action="payoff_foreshadow">🎯 回收未收伏笔</button>
+            <button class="ai-chip" data-ai-action="detective_critique">🕵️ 侦探挑刺 (Mode 4)</button>
+            <button class="ai-chip" data-ai-action="open_batch">📄 整篇反抓</button>
+          </div>
+
+          <!-- Persistent Chat Stream -->
+          <div id="ai-chat-stream" class="ai-chat-stream"></div>
+
+          <!-- Inline Paste External AI JSON Patch Box (100% Offline Bridge!) -->
+          <div id="ai-paste-patch-box" class="ai-inline-box" style="display:none;margin-bottom:6px">
+            <div class="insp-card-title" style="margin-bottom:5px">
+              <span>📥 粘贴外部 AI 返回的 JSON 补丁上画布</span>
+              <button id="btn-close-paste-patch" class="btn btn-ghost btn-xs">✕</button>
+            </div>
+            <textarea id="ai-paste-patch-input" class="field-textarea" style="min-height:72px;font-family:var(--font-mono);font-size:11px" placeholder='{"scenes":[...], "nodes":[...], "edges":[...]}'></textarea>
+            <button id="btn-apply-paste-patch" class="btn btn-promote btn-xs" style="width:100%;margin-top:5px">✓ 合并补丁上画布并自动体检</button>
+          </div>
+
+          <!-- Docked Bottom Chat Composer -->
+          <div class="ai-composer">
+            <textarea id="ai-chat-input" class="ai-chat-input" rows="2" placeholder="向侧边 AI 助手提问（仅发图谱节点，超省 Token）· Enter 发送"></textarea>
+            <div class="ai-composer-actions">
+              <div style="display:flex;gap:4px">
+                <button id="btn-ai-copy-prompt" class="btn btn-ghost btn-xs" title="把「紧凑图谱 + 当前问题」打包复制到剪贴板，贴给任意外部 AI（免 Key）">📋 复制省Token提示词</button>
+                <button id="btn-ai-open-paste" class="btn btn-ghost btn-xs" title="粘贴外部 AI 返回的 JSON 补丁直接合并上画布">📥 贴 JSON</button>
+              </div>
+              <button id="btn-ai-send" class="btn btn-ai btn-sm">发送 ↵</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: INSPECTOR -->
+        <div id="pane-inspector" class="tab-pane active">
+          <div id="inspector-root"></div>
+        </div>
+
+        <!-- TAB 3: AUDIT RADAR & FOCUS QUEUE -->
+        <div id="pane-audit" class="tab-pane">
+          <div id="audit-root">
+            <div class="empty-state-box">
+              <div style="font-size:28px">🛡</div>
+              <div style="font-weight:700;color:var(--text-primary)">点击一键体检，自动抓穿帮与未收伏笔</div>
+              <div style="font-size:12px">系统 100% 本地离线运行，无需 API Key：自动检查角色提前剧透（信息差）、设定前后吃书、没回收的伏笔、强行巧合，以及推荐跨场伏笔联动灵感。</div>
+              <button id="btn-audit-empty-cta" class="btn btn-audit-primary">▶ 立即运行逻辑审计</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ===================== FIRST-OPEN WELCOME LAUNCHER MODAL ===================== -->
+  <div id="welcome-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="欢迎使用 Story Logic Studio">
+    <div class="modal-card welcome-card">
+      <div class="welcome-hero">
+        <div class="welcome-hero-badge">STORY LOGIC STUDIO · 3 栏实时写作与故事逻辑体检工坊</div>
+        <h2 class="welcome-title">欢迎来到 Story Logic Studio — 3 步理顺你的故事逻辑</h2>
+        <p class="welcome-subtitle">支持<strong>「边写小说边实时长出流程图」</strong>+<strong>「常驻侧边 AI 助手」</strong>（只读图谱节点不读万字上文，省 85%+ Token！），自动揪出角色剧透、设定吃书与遗忘伏笔，全部核心功能 100% 离线可用。</p>
+      </div>
+
+      <div class="welcome-body">
+        <div class="welcome-grid">
+          <button id="btn-welcome-tour" class="welcome-option primary">
+            <div class="wo-icon">🎬</div>
+            <div class="wo-content">
+              <div class="wo-title">
+                <span>30 秒互动教学演示</span>
+                <span class="wo-pill">推荐初次使用</span>
+              </div>
+              <div class="wo-desc">加载精简清晰的《管家鞋底红泥》入门案例（仅 2 场戏 + 7 张卡），手把手带你走完 6 步核心功能与进阶工具！</div>
+            </div>
+          </button>
+
+          <div class="welcome-two-col">
+            <button id="btn-welcome-writer" class="welcome-option highlight-writer">
+              <div class="wo-icon">✍️</div>
+              <div class="wo-content">
+                <div class="wo-title">
+                  <span>边写边画：实时长图</span>
+                  <span class="wo-pill pill-purple">极省 Token</span>
+                </div>
+                <div class="wo-desc">左侧写小说、中间实时长流程图、右侧常驻 AI 助手，免 Key 可一键逐段试玩！</div>
+              </div>
+            </button>
+
+            <button id="btn-welcome-blueprints" class="welcome-option highlight-blueprint">
+              <div class="wo-icon">📚</div>
+              <div class="wo-content">
+                <div class="wo-title">
+                  <span>拆书存模版 / 一键套入</span>
+                  <span class="wo-pill pill-amber">结构复用</span>
+                </div>
+                <div class="wo-desc">把好文章拆解脱敏成架构模版存入模版库，下次写新故事直接填空套入！</div>
+              </div>
+            </button>
+          </div>
+
+          <div class="welcome-two-col">
+            <button id="btn-welcome-blank" class="welcome-option">
+              <div class="wo-icon">🧩</div>
+              <div class="wo-content">
+                <div class="wo-title"><span>从空白故事起步</span></div>
+                <div class="wo-desc">清爽的 3 卡片模板（核心目标 + 第 1 场戏 + 第 1 条事实），直接开填。</div>
+              </div>
+            </button>
+
+            <button id="btn-welcome-extract" class="welcome-option">
+              <div class="wo-icon">📄</div>
+              <div class="wo-content">
+                <div class="wo-title"><span>粘贴整篇原文批量反抓</span></div>
+                <div class="wo-desc">打开右侧常驻 AI 助手，把现成章节/剧本整篇拆解上画布（支持离线复制提示词）。</div>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <div class="welcome-cases-box">
+          <div class="welcome-cases-head">📚 或者直接打开完整体裁大案（体验全套硬核逻辑审计）</div>
+          <div class="welcome-cases-row">
+            <button class="welcome-case-btn" data-welcome-example="example_mystery_novel">
+              <strong>🔍 雪夜钟楼密室案（推理）</strong>
+              <span>证词 P_honest 戳穿 · 双凶器分支 · 因子图线索含金量</span>
+            </button>
+            <button class="welcome-case-btn" data-welcome-example="example_short_drama">
+              <strong>📱 真千金归来（竖屏短剧）</strong>
+              <span>前 10 集付费卡点 · 时空分身 · 机械降神预警</span>
+            </button>
+            <button class="welcome-case-btn" data-welcome-example="example_webnovel_arc">
+              <strong>⚔ 规则站台（长篇网文）</strong>
+              <span>规则吃书硬冲突 · 冷备份世界观 · 多卷支线分支</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="welcome-footer">
+        <label class="field-checkbox-row" style="font-size:11.5px;color:var(--text-secondary)">
+          <input id="chk-skip-welcome" type="checkbox" />
+          <span>下次打开不再自动弹出（随时可点右上角「🎓 引导」重新打开）</span>
+        </label>
+        <button id="btn-close-welcome" class="btn">直接进入当前画布</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== 6-STEP SPOTLIGHT GUIDED TOUR ===================== -->
+  <div id="tour-layer" class="tour-layer" style="display:none" aria-live="polite">
+    <div id="tour-spotlight-ring" class="tour-spotlight-ring"></div>
+    <div id="tour-popover" class="tour-popover" role="dialog" aria-label="新手互动引导">
+      <div class="tour-pop-head">
+        <span id="tour-step-badge" class="tour-step-badge">步骤 1 / 6</span>
+        <button id="btn-tour-skip" class="btn btn-ghost btn-xs">跳过引导</button>
+      </div>
+      <h3 id="tour-pop-title" class="tour-pop-title"></h3>
+      <div id="tour-pop-body" class="tour-pop-body"></div>
+      <div class="tour-pop-footer">
+        <div id="tour-dots" class="tour-dots"></div>
+        <div style="display:flex;gap:6px">
+          <button id="btn-tour-prev" class="btn btn-sm">上一步</button>
+          <button id="btn-tour-next" class="btn btn-sm btn-audit-primary">下一步 →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== VISUAL LEGEND / CHEAT-SHEET MODAL ===================== -->
+  <div id="legend-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="图例与快捷键速查">
+    <div class="modal-card" style="width:760px">
+      <div class="modal-header">
+        <strong style="font-size:14px">📖 卡片、连线与快捷键速查图例</strong>
+        <button id="btn-close-legend" class="btn btn-ghost btn-xs">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="legend-content-root" class="legend-grid"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-legend-start-tour" class="btn btn-guide">🎓 启动 6 步交互演示</button>
+        <button id="btn-legend-ok" class="btn btn-promote">我知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== COMFYUI FUZZY SEARCH PALETTE ===================== -->
+  <div id="search-palette" class="search-palette" role="dialog" aria-label="模糊节点搜索面板">
+    <input id="search-palette-input" class="search-palette-input" type="text" placeholder="搜索节点类型 / 跳转已有节点 / 画布动作..." />
+    <div id="search-palette-list" class="search-palette-list"></div>
+  </div>
+
+  <!-- Floating Quick Edge-Kind Picker (after socket drag wiring) -->
+  <div id="edge-kind-picker" class="edge-kind-picker" style="display:none" role="dialog" aria-label="快速选择连线语义类型"></div>
+
+  <!-- ===================== BLUEPRINT LIBRARY & ARTICLE DECONSTRUCTION MODAL ===================== -->
+  <div id="blueprint-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="故事架构模版库与好文章拆解">
+    <div class="modal-card blueprint-modal-card">
+      <div class="modal-header">
+        <div style="display:flex;align-items:center;gap:12px">
+          <strong style="font-size:14.5px">📚 故事架构模版库（拆好文章 · 存骨架 · 一键套入）</strong>
+          <div class="bp-modal-tabs">
+            <button id="bp-tab-btn-library" class="bp-tab-btn active" data-bp-tab="library">✨ 模版库与一键套入</button>
+            <button id="bp-tab-btn-extract" class="bp-tab-btn" data-bp-tab="extract">🧬 好文章拆解并存模版</button>
+          </div>
+        </div>
+        <button id="btn-close-blueprint-modal" class="btn btn-ghost btn-xs">✕</button>
+      </div>
+
+      <div class="modal-body bp-modal-body">
+        <!-- TAB 1: BLUEPRINT LIBRARY & SLOT-BOUND APPLY -->
+        <div id="bp-pane-library" class="bp-pane active">
+          <div class="bp-library-split">
+            <div class="bp-list-col">
+              <div class="bp-col-head">
+                <span>已保存模版（自定义优先 + 官方精选）</span>
+                <button id="btn-bp-refresh" class="btn btn-ghost btn-xs" title="刷新模版列表">↻</button>
+              </div>
+              <div id="bp-list-root" class="bp-list-root"></div>
+            </div>
+
+            <div class="bp-detail-col">
+              <div id="bp-detail-root" class="bp-detail-root">
+                <div class="empty-state-box">请在左侧选择一个架构模版查看结构 DNA 并填空套入。</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: DECONSTRUCT GREAT ARTICLE & SAVE BLUEPRINT -->
+        <div id="bp-pane-extract" class="bp-pane">
+          <div class="bp-extract-grid">
+            <div class="insp-card">
+              <div class="insp-card-title">
+                <span>① 粘贴好文章 / 爆款短剧 / 小说章节 → 脱敏拆解为可复用模版</span>
+                <span class="tech-subbadge">Entity Invariance</span>
+              </div>
+              <div class="field-row-2">
+                <div class="field-row">
+                  <label class="field-label">模版名称 *</label>
+                  <input id="bp-ext-name" class="field-input" placeholder="如：暴风雪山庄伪证反杀骨架" />
+                </div>
+                <div class="field-row">
+                  <label class="field-label">作品体裁</label>
+                  <select id="bp-ext-format" class="field-select">
+                    <option value="novel">📖 小说</option>
+                    <option value="short_drama">📱 竖屏短剧</option>
+                    <option value="screenplay">🎬 剧本</option>
+                    <option value="mystery_script">🔍 推理剧本</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field-row-2">
+                <div class="field-row">
+                  <label class="field-label">来源参考（选填）</label>
+                  <input id="bp-ext-source" class="field-input" placeholder="如：《某高分神作》前3章" />
+                </div>
+                <div class="field-row">
+                  <label class="field-label">标签（逗号分隔）</label>
+                  <input id="bp-ext-tags" class="field-input" placeholder="反转, 信息差, 伏笔回收" />
+                </div>
+              </div>
+              <div class="field-row">
+                <label class="field-label">粘贴好文章原文（将自动抽取结构并把人名/地名/关键道具脱敏为 {{ROLE_1}}/{{LOC_1}}/{{PROP_1}} 槽位）</label>
+                <textarea id="bp-ext-article" class="field-textarea" style="min-height:132px" placeholder="粘贴你喜欢的好文章、章节或短剧剧本片段...&#10;例如：第一章 雨夜古宅。周律师宣称遗嘱早在火灾中烧毁，但林晚却在壁炉灰烬中摸到一枚完好的青铜印章……"></textarea>
+              </div>
+              <div style="display:flex;gap:7px;flex-wrap:wrap">
+                <button id="btn-bp-extract-llm" class="btn btn-ai" style="flex:1">✦ AI 拆解架构并保存模版</button>
+                <button id="btn-bp-extract-offline" class="btn btn-audit-primary" style="flex:1">⚡ 离线即时拆解并存模版（免 Key）</button>
+                <button id="btn-bp-copy-prompt" class="btn" title="复制给外部 AI 拆解">📋 复制拆书提示词</button>
+              </div>
+              <div id="bp-ext-status" style="font-size:11.5px;color:var(--text-secondary)"></div>
+
+              <details class="insp-card bp-paste-details">
+                <summary class="bp-paste-summary">📥 粘贴外部 AI 返回的模版 Blueprint JSON 并保存</summary>
+                <div class="field-row" style="margin-top:6px">
+                  <textarea id="bp-paste-json" class="field-textarea" style="min-height:76px;font-family:var(--font-mono);font-size:11px" placeholder='{"blueprint_version":"1.0", "name":"...", "slots":..., "template_ledger":...}'></textarea>
+                  <button id="btn-bp-save-pasted" class="btn btn-promote btn-xs">💾 保存此模版到模版库</button>
+                </div>
+              </details>
+            </div>
+
+            <div class="insp-card" style="border-color:rgba(245,158,11,0.35)">
+              <div class="insp-card-title">
+                <span>② 一键把「当前画布故事」脱敏存为复用模版</span>
+                <span class="tech-subbadge">Current Canvas</span>
+              </div>
+              <div style="font-size:12px;color:var(--text-secondary);line-height:1.5">
+                已经搭好了一个逻辑严密的故事结构？一键将其中的具体角色名、地点、核心道具抽离为 <code>{{ROLE_1}}</code> / <code>{{LOC_1}}</code> / <code>{{PROP_1}}</code> 槽位，保留全部因果边、信息差和伏笔拓扑，存入 <code>assets/blueprints/</code> 下次写新题材直接套用！
+              </div>
+              <div style="display:flex;gap:8px;align-items:center">
+                <input id="bp-cur-name" class="field-input" style="flex:1" placeholder="输入模版名称（留空则自动用当前故事标题）" />
+                <button id="btn-bp-save-current" class="btn btn-warn">📐 将当前画布脱敏存为模版</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== MARKDOWN EXPORT / PREVIEW MODAL ===================== -->
+  <div id="export-modal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div style="display:flex;align-items:center;gap:10px">
+          <strong id="export-modal-title" style="font-size:14px">导出预览</strong>
+          <div style="display:flex;gap:4px">
+            <button id="btn-md-view-preview" class="btn btn-xs btn-promote">渲染视图</button>
+            <button id="btn-md-view-raw" class="btn btn-xs">原始 Markdown</button>
+          </div>
+        </div>
+        <button id="btn-close-export-modal" class="btn btn-ghost btn-xs">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="export-md-preview" class="md-preview"></div>
+        <pre id="export-md-raw" class="md-raw-pre" style="display:none"></pre>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-copy-export-md" class="btn">📋 复制 Markdown</button>
+        <button id="btn-download-export-md" class="btn btn-audit-primary">⬇ 下载 .md 文件</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Core Scripts (Zero external CDN dependencies) -->
+  <script src="/canvas.js"></script>
+  <script src="/llm_client.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

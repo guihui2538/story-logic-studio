@@ -1,0 +1,575 @@
+{
+  "schema_version": "2.0",
+  "meta": {
+    "title": "雪夜钟楼密室案",
+    "format": "mystery_script",
+    "genre": "经典本格推理小说 / 密室与不在场证明",
+    "logline": "暴雪封山之夜，古董钟楼书房反锁成密室，富商死于钝器重击。侦探林深须在管家证词、红土监控、旋转暗门与冰柱/镇纸双凶器僵局中锁定真相。",
+    "act_structure": "经典本格推理三幕（发案勘查 → 证词对质与暗门揭秘 → 大厅指证与破局）",
+    "version": "2.0",
+    "description": "含证词 P_honest 击穿、1 处故意信息差穿帮、2 个竞争凶器 Preferred 不动点、红鲱鱼 vs 遗忘伏笔、多规则溯源并集与 FactorGraph 留一法灵敏度分析。"
+  },
+  "characters": [
+    {
+      "id": "char_lin",
+      "name": "林深",
+      "role": "detective",
+      "core_motivation": "还原密室物理手法并戳穿伪不在场证明",
+      "secrets": [],
+      "initial_knowledge": ["F01"]
+    },
+    {
+      "id": "char_gu",
+      "name": "顾承安",
+      "role": "supporting",
+      "core_motivation": "独吞家族钟楼遗产并更改遗嘱",
+      "secrets": ["计划今晚在书房销毁旧遗嘱"],
+      "initial_knowledge": ["F01", "F08"]
+    },
+    {
+      "id": "char_shen",
+      "name": "沈砚",
+      "role": "suspect",
+      "core_motivation": "阻止顾承安销毁旧遗嘱并报复二十年前旧恨",
+      "secrets": ["熟知壁炉旋转暗门机关", "20:35 穿过北侧红土花圃潜入地下机房"],
+      "initial_knowledge": ["F01", "F02", "F08"]
+    },
+    {
+      "id": "char_su",
+      "name": "苏晚",
+      "role": "suspect",
+      "core_motivation": "保护养父遗留的钟楼藏品，洗清自身嫌疑",
+      "secrets": ["案发前曾与顾承安为铜镇纸归属争执"],
+      "initial_knowledge": ["F01"]
+    },
+    {
+      "id": "char_zhou",
+      "name": "周医生",
+      "role": "witness",
+      "core_motivation": "如实记录验尸与时间推算",
+      "secrets": [],
+      "initial_knowledge": ["F01"]
+    }
+  ],
+  "scenes": [
+    {
+      "id": "sc_01",
+      "order": 1,
+      "act_or_chapter": "第1章",
+      "title": "暴雪封山与晚茶异香",
+      "summary": "大雪压断山庄外线，20:30 主电源跳闸 3 分钟。管家沈砚给众人奉茶，林深留意到庄主茶杯底的微苦草药味，以及茶几上刻着“1998”的古董黄铜怀表。",
+      "source_ref": "ch01:p1-p6",
+      "slots": {
+        "who": ["char_lin", "char_gu", "char_shen", "char_su", "char_zhou"],
+        "when": "Day1 20:00",
+        "where": "钟楼一楼大厅",
+        "what": ["暴雪导致山庄停电预警", "沈砚端上红茶", "庄主携带黄铜镇纸独自上书房"],
+        "epistemic": {
+          "learns": [
+            {"character": "char_lin", "info_id": "F02", "via": "目睹 20:30 停电 3 分钟后备用发电机启动"},
+            {"character": "char_lin", "info_id": "FS01", "via": "闻到庄主红茶杯底带有微苦安神草药残香"},
+            {"character": "char_lin", "info_id": "FS02", "via": "鉴赏时看到古董黄铜怀表表盖内侧刻有 1998"}
+          ],
+          "requires": [
+            {"character": "char_lin", "info_id": "F01", "reason": "以古董钟表鉴赏嘉宾身份受邀入驻山庄"}
+          ],
+          "conceals": [
+            {"character": "char_shen", "info_id": "F08"}
+          ]
+        }
+      },
+      "hook_or_payoff": "钩子：20:30 停电恢复后，三楼书房传来沉闷重响。",
+      "position": {"x": 60, "y": 60}
+    },
+    {
+      "id": "sc_02",
+      "order": 2,
+      "act_or_chapter": "第2章",
+      "title": "反锁书房的密室死局",
+      "summary": "众人撞开内侧插销反锁的三楼书房，发现顾承安倒在壁炉前，后脑遭钝器重击，但现场找不到带血凶器。壁炉旁地毯浸湿，门廊有红泥脚印，窗外松枝折断。",
+      "source_ref": "ch02:p1-p8",
+      "slots": {
+        "who": ["char_lin", "char_su", "char_zhou", "char_shen"],
+        "when": "Day1 21:00",
+        "where": "钟楼三楼书房",
+        "what": ["破门进入反锁书房", "周医生确认后脑钝器致死", "勘查地毯清水渍、红泥脚印与窗外折枝"],
+        "epistemic": {
+          "learns": [
+            {"character": "char_lin", "info_id": "F03", "via": "确认书房木门内侧插销完好反锁"},
+            {"character": "char_lin", "info_id": "F04", "via": "周医生验尸判定后脑钝器重击且无反抗伤"},
+            {"character": "char_lin", "info_id": "F05", "via": "手触发现壁炉旁波斯地毯大片清水渍"},
+            {"character": "char_lin", "info_id": "F06", "via": "在书房门廊提取到北侧花圃红土鞋印"},
+            {"character": "char_lin", "info_id": "RH01", "via": "观察窗台外侧发现折断的雪松枝"}
+          ],
+          "requires": [
+            {"character": "char_lin", "info_id": "F08", "reason": "【故意埋设的穿帮】初勘书房时林深竟直接断言壁炉后必有通往地下机房的旋转暗门"}
+          ],
+          "conceals": []
+        }
+      },
+      "hook_or_payoff": "钩子：门从内部反锁、凶器凭空消失，凶手如何进出密室？",
+      "position": {"x": 440, "y": 60}
+    },
+    {
+      "id": "sc_03",
+      "order": 3,
+      "act_or_chapter": "第3章",
+      "title": "酒窖证词与北侧监控对峙",
+      "summary": "客厅问询中，管家沈砚坚称 20:00 至 21:00 全程在一楼酒窖盘点。林深调取外墙独立供电监控，画面清晰拍到沈砚于 20:35 踩过北侧红土花圃。",
+      "source_ref": "ch03:p1-p7",
+      "slots": {
+        "who": ["char_lin", "char_shen", "char_su"],
+        "when": "Day1 21:40",
+        "where": "钟楼一楼客厅",
+        "what": ["沈砚给出酒窖不在场证词", "林深回放北侧外墙监控录像"],
+        "epistemic": {
+          "learns": [
+            {"character": "char_lin", "info_id": "C01", "via": "当面记录沈砚的酒窖不在场证词"},
+            {"character": "char_lin", "info_id": "F07", "via": "调取北侧独立蓄电池监控录像"}
+          ],
+          "requires": [
+            {"character": "char_lin", "info_id": "F06", "reason": "拿书房门口红泥鞋印与北侧花圃监控交叉比对"}
+          ],
+          "conceals": [
+            {"character": "char_shen", "info_id": "F09"}
+          ]
+        }
+      },
+      "hook_or_payoff": "反转：监控彻底戳破管家“未去过花圃”的不在场谎言。",
+      "position": {"x": 820, "y": 60}
+    },
+    {
+      "id": "sc_04",
+      "order": 4,
+      "act_or_chapter": "第4章",
+      "title": "地下机房蓝图与暗门机油",
+      "summary": "林深循着北侧入口进入地下机房，翻出 1988 年《钟楼改造蓝图》，发现壁炉背板直通机房的旋转暗门，并在暗门齿轮与沈砚白手套上检出同款陈年机油。",
+      "source_ref": "ch04:p1-p6",
+      "slots": {
+        "who": ["char_lin", "char_zhou"],
+        "when": "Day1 22:30",
+        "where": "地下发电机房",
+        "what": ["发现钟楼旋转暗门蓝图", "比对暗门把手与沈砚白手套机油"],
+        "epistemic": {
+          "learns": [
+            {"character": "char_lin", "info_id": "F08", "via": "在机房铁柜翻出原始钟楼改造蓝图"},
+            {"character": "char_lin", "info_id": "F09", "via": "周医生协助检出暗门把手与沈砚手套同源黑机油"}
+          ],
+          "requires": [
+            {"character": "char_lin", "info_id": "F07", "reason": "循着监控中沈砚消失的北侧入口追查至机房"}
+          ],
+          "conceals": []
+        }
+      },
+      "hook_or_payoff": "兑现：密室出入物理通道水落石出，但真正凶器仍成双解僵局。",
+      "position": {"x": 1200, "y": 60}
+    },
+    {
+      "id": "sc_05",
+      "order": 5,
+      "act_or_chapter": "第5章",
+      "title": "大厅指证与凶器双解僵局",
+      "summary": "林深在大厅当众戳穿沈砚证词并还原旋转暗门密室，但在指认凶器时陷入分歧：现场清水渍指向“冰柱凶器融化”，而暗门通道与庄主携带物又指向“黄铜镇纸带走清洗”。",
+      "source_ref": "ch05:p1-p9",
+      "slots": {
+        "who": ["char_lin", "char_shen", "char_su", "char_zhou"],
+        "when": "Day1 23:30",
+        "where": "钟楼一楼大厅",
+        "what": ["击穿沈砚 P_honest 戳穿伪证词", "提出冰柱与黄铜镇纸两种竞争凶器假说"],
+        "epistemic": {
+          "learns": [],
+          "requires": [
+            {"character": "char_lin", "info_id": "F08", "reason": "展示蓝图说明壁炉暗门密室原理"},
+            {"character": "char_lin", "info_id": "F09", "reason": "以同源机油锁死沈砚操作过暗门"}
+          ],
+          "conceals": []
+        }
+      },
+      "hook_or_payoff": "悬念：两种凶器解释各自逻辑自洽，尚缺最终破局铁证！",
+      "position": {"x": 1580, "y": 60}
+    }
+  ],
+  "nodes": [
+    {
+      "id": "F01",
+      "kind": "Fact",
+      "title": "暴雪封山与孤岛环境",
+      "text": "山庄通往外界的唯一盘山路被暴雪封死，案发当晚仅庄内五人在场，无外来者。",
+      "source_ref": "ch01:p1",
+      "status": "locked",
+      "scene_id": "sc_01",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {"who": ["林深", "顾承安"], "when": "Day1 20:00", "where": "钟楼山庄", "what": ["暴雪封山"], "theme": ["密室孤岛"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""},
+      "position": {"x": 60, "y": 320}
+    },
+    {
+      "id": "F02",
+      "kind": "Fact",
+      "title": "20:30 停电三分钟窗口",
+      "text": "20:30 主线路断电 3 分钟，走廊照明与常规室内监控短时失效。",
+      "source_ref": "ch01:p4",
+      "status": "locked",
+      "scene_id": "sc_01",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {"who": ["沈砚"], "when": "Day1 20:30", "where": "钟楼一楼大厅", "what": ["停电窗口", "发电机"], "theme": ["时间差"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""},
+      "position": {"x": 60, "y": 540}
+    },
+    {
+      "id": "FS01",
+      "kind": "Foreshadow",
+      "title": "红茶安神草药残香",
+      "text": "沈砚呈给顾承安的红茶杯底带有微苦安神草药残香，伏笔解释死者被袭时为何毫无反抗。",
+      "source_ref": "ch01:p5",
+      "status": "locked",
+      "scene_id": "sc_01",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {"who": ["沈砚", "顾承安"], "when": "Day1 20:00", "where": "钟楼一楼大厅", "what": ["安神草药"], "theme": ["下药迷昏"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""},
+      "position": {"x": 60, "y": 760}
+    },
+    {
+      "id": "FS02",
+      "kind": "Foreshadow",
+      "title": "刻字“1998”古董黄铜怀表",
+      "text": "第1章特写茶几上刻有“1998”字样的古董黄铜怀表，但后文至今未写任何回收呼应（故意遗忘伏笔）。",
+      "source_ref": "ch01:p6",
+      "status": "locked",
+      "scene_id": "sc_01",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {"who": ["顾承安"], "when": "Day1 20:00", "where": "钟楼一楼大厅", "what": ["黄铜器物", "旧年刻字"], "theme": ["旧案恩怨"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""},
+      "position": {"x": 60, "y": 980}
+    },
+    {
+      "id": "F03",
+      "kind": "Fact",
+      "title": "书房内插销反锁密室",
+      "text": "三楼书房唯一木门从内侧插销锁死，三层外窗距地十二米且雪地无梯痕。",
+      "source_ref": "ch02:p2",
+      "status": "locked",
+      "scene_id": "sc_02",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {"who": ["顾承安"], "when": "Day1 21:00", "where": "钟楼三楼书房", "what": ["内插销反锁"], "theme": ["密室"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""},
+      "position": {"x": 440, "y": 320}
+    },
+    {
+      "id": "F04",
+      "kind": "Fact",
+      "title": "后脑钝器致死且无反抗伤",
+      "text": "周医生确认死者于 20:30–20:45 遭重型钝器一击致命，身上无搏斗伤，现场未见带血凶器。",
+      "source_ref": "ch02:p4",
+      "status": "locked",
+      "scene_id": "sc_02",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {"who": ["顾承安", "周医生"], "when": "Day1 20:35", "where": "钟楼三楼书房", "what": ["钝器致命伤"], "theme": ["凶器消失"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""},
+      "position": {"x": 440, "y": 540}
+    },
+    {
+      "id": "F05",
+      "kind": "Fact",
+      "title": "壁炉旁波斯地毯清水渍",
+      "text": "壁炉旁波斯地毯留有一摊面积可观的洁净水渍，周围无翻倒水杯。",
+      "source_ref": "ch02:p5",
+      "status": "locked",
+      "scene_id": "sc_02",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {"who": [], "when": "Day1 21:00", "where": "钟楼三楼书房", "what": ["地毯水渍", "壁炉"], "theme": ["凶器消失"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""},
+      "position": {"x": 440, "y": 760}
+    },
+    {
+      "id": "F06",
+      "kind": "Fact",
+      "title": "书房门廊北侧红土鞋印",
+      "text": "书房内侧门廊波斯地毯边缘留有两枚微湿的北侧花圃红土鞋印。",
+      "source_ref": "ch02:p6",
+      "status": "locked",
+      "scene_id": "sc_02",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {"who": ["沈砚"], "when": "Day1 20:35", "where": "钟楼三楼书房", "what": ["红土鞋印"], "theme": ["潜入路径"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""},
+      "position": {"x": 440, "y": 980}
+    },
+    {
+      "id": "RH01",
+      "kind": "Fact",
+      "title": "窗外折断的雪松枝（红鲱鱼）",
+      "text": "三楼窗台外侧有一截折断松枝，实为积雪压断，刻意用来短暂误导读者以为凶手翻窗作案。",
+      "source_ref": "ch02:p7",
+      "status": "red_herring",
+      "scene_id": "sc_02",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {"who": [], "when": "Day1 21:00", "where": "钟楼三楼窗外", "what": ["折断松枝"], "theme": ["伪装线索"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": "刻意布置的烟雾弹"},
+      "position": {"x": 440, "y": 1180}
+    },
+    {
+      "id": "C01",
+      "kind": "Claim",
+      "title": "沈砚证词：全程在酒窖盘点",
+      "text": "管家沈砚口述：20:00 至 21:00 我一直在一楼酒窖清点红酒，从未踏足北侧花圃或三楼书房。",
+      "source_ref": "ch03:p2",
+      "status": "locked",
+      "scene_id": "sc_03",
+      "speaker": "char_shen",
+      "p_honest_id": "P_honest_C01",
+      "q_type": null,
+      "anchors": {"who": ["沈砚"], "when": "Day1 20:35", "where": "一楼酒窖", "what": ["不在场证明"], "theme": ["证词谎言"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""},
+      "position": {"x": 820, "y": 320}
+    },
+    {
+      "id": "F07",
+      "kind": "Fact",
+      "title": "北侧监控拍到沈砚踩红土",
+      "text": "独立蓄电池监控于 20:35 清晰拍到沈砚踩过北侧红土花圃并推开地下机房外门。",
+      "source_ref": "ch03:p6",
+      "status": "locked",
+      "scene_id": "sc_03",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {"who": ["沈砚"], "when": "Day1 20:35", "where": "北侧红土花圃", "what": ["红土鞋印", "外墙监控"], "theme": ["戳穿伪证"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""},
+      "position": {"x": 820, "y": 540}
+    },
+    {
+      "id": "H_lie",
+      "kind": "Hyp",
+      "title": "沈砚伪造酒窖不在场证明",
+      "text": "监控画面铁证如山，沈砚关于 20:00–21:00 全程在酒窖的证词系蓄意撒谎。",
+      "source_ref": "ch03:p7",
+      "status": "locked",
+      "scene_id": "sc_03",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {"who": ["沈砚"], "when": "Day1 20:35", "where": "钟楼一楼客厅", "what": ["不在场证明"], "theme": ["证词谎言"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""},
+      "position": {"x": 820, "y": 760}
+    },
+    {
+      "id": "F08",
+      "kind": "Fact",
+      "title": "钟楼蓝图证实壁炉旋转暗门",
+      "text": "《钟楼改造蓝图》标明地下机房可借垂直维修井直达三楼书房壁炉背板旋转暗门。",
+      "source_ref": "ch04:p3",
+      "status": "locked",
+      "scene_id": "sc_04",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {"who": ["顾承安", "沈砚"], "when": "Day1 22:30", "where": "地下发电机房", "what": ["壁炉", "旋转暗门"], "theme": ["密室", "旧案恩怨"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""},
+      "position": {"x": 1200, "y": 320}
+    },
+    {
+      "id": "F09",
+      "kind": "Fact",
+      "title": "暗门把手与沈砚手套同源机油",
+      "text": "旋转暗门齿轮上的陈年黑机油，与沈砚藏于机房衣柜的白手套指尖油渍成分一致。",
+      "source_ref": "ch04:p5",
+      "status": "locked",
+      "scene_id": "sc_04",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {"who": ["沈砚"], "when": "Day1 22:30", "where": "地下发电机房", "what": ["旋转暗门", "白手套机油"], "theme": ["潜入路径"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""},
+      "position": {"x": 1200, "y": 540}
+    },
+    {
+      "id": "Cand_entered",
+      "kind": "Candidate",
+      "title": "沈砚于 20:35 经暗门潜入书房",
+      "text": "门 A 双路径推论：无论由【红泥鞋印+北侧监控】还是【暗门蓝图+手套机油】均指向沈砚潜入反锁书房作案。",
+      "source_ref": "ch04:p6",
+      "status": "pending",
+      "scene_id": "sc_04",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {"who": ["沈砚"], "when": "Day1 20:35", "where": "钟楼三楼书房", "what": ["旋转暗门", "红土鞋印"], "theme": ["潜入路径"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""},
+      "position": {"x": 1200, "y": 780}
+    },
+    {
+      "id": "H_wpn_ice",
+      "kind": "Hyp",
+      "title": "凶器假说 A：冷库冰柱融化",
+      "text": "凶手以冷库粗冰柱重击顾承安后脑，随后借壁炉余温令冰柱自然融化，在地毯留下清水渍。",
+      "source_ref": "ch05:p5",
+      "status": "open",
+      "scene_id": "sc_05",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {"who": ["沈砚"], "when": "Day1 20:35", "where": "钟楼三楼书房", "what": ["冰柱凶器", "地毯水渍"], "theme": ["凶器消失"]},
+      "assumptions_cost": {"unseeded_assumptions": 1, "coincidence_level": "low", "ooc_risk": false, "note": "需验证冰柱重量能否一击碎骨"},
+      "position": {"x": 1580, "y": 320}
+    },
+    {
+      "id": "H_wpn_brass",
+      "kind": "Hyp",
+      "title": "凶器假说 B：黄铜镇纸经暗门带离",
+      "text": "凶手就地取材用顾承安带进书房的重型黄铜镇纸行凶，擦拭后经旋转暗门带离并冲水清洗。",
+      "source_ref": "ch05:p6",
+      "status": "open",
+      "scene_id": "sc_05",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {"who": ["沈砚"], "when": "Day1 20:35", "where": "钟楼三楼书房", "what": ["黄铜器物", "旋转暗门"], "theme": ["凶器消失"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""},
+      "position": {"x": 1580, "y": 540}
+    },
+    {
+      "id": "Q_culprit",
+      "kind": "Question",
+      "title": "谁是钟楼密室案真凶？",
+      "text": "结合密室进出方式、停电时间窗口与不在场证明，锁定杀害顾承安的真正凶手。",
+      "source_ref": "ch02:p8",
+      "status": "open",
+      "scene_id": "sc_05",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": "Q_goal",
+      "anchors": {"who": ["沈砚", "苏晚"], "when": "Day1 20:35", "where": "钟楼三楼书房", "what": ["真凶"], "theme": ["密室"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""},
+      "position": {"x": 1580, "y": 780}
+    },
+    {
+      "id": "Q_weapon",
+      "kind": "Question",
+      "title": "破局疑问：真凶器是冰柱还是黄铜镇纸？",
+      "text": "两套凶器假说目前各有证据支撑且互不相容，需补充法医伤口金属微粒或冷库冰渣检测破局。",
+      "source_ref": "ch05:p8",
+      "status": "open",
+      "scene_id": "sc_05",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": "Q_tiebreak",
+      "anchors": {"who": [], "when": "Day1 20:35", "where": "钟楼三楼书房", "what": ["钝器致命伤"], "theme": ["凶器消失"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""},
+      "position": {"x": 1580, "y": 980}
+    }
+  ],
+  "edges": [
+    {"id": "E01", "source": "F01", "target": "Q_culprit", "kind": "supports", "note": "封山孤岛将真凶范围锁死在庄内人员"},
+    {"id": "E02", "source": "F02", "target": "Cand_entered", "kind": "supports", "note": "20:30 停电三分钟提供潜入作案时间窗"},
+    {"id": "E03", "source": "FS01", "target": "F04", "kind": "foreshadows", "note": "安神草药解释死者为何无搏斗反抗伤"},
+    {"id": "E04", "source": "F03", "target": "Q_culprit", "kind": "supports", "note": "反锁密室约束真凶必须懂得暗门"},
+    {"id": "E05", "source": "F04", "target": "Q_weapon", "kind": "supports", "note": "后脑钝器伤且现场无凶器触发凶器之谜"},
+    {"id": "E06", "source": "C01", "target": "Cand_entered", "kind": "attacks", "note": "管家酒窖不在场证词试图推翻其潜入书房的推论"},
+    {"id": "E07", "source": "F07", "target": "H_lie", "kind": "supports", "note": "北侧监控拍到沈砚踩红土，证实其撒谎"},
+    {"id": "E08", "source": "H_lie", "target": "C01", "kind": "undermines", "note": "攻击 P_honest_C01 击穿证词，使 Cand_entered 自动平反恢复为 IN"},
+    {"id": "E09", "source": "Cand_entered", "target": "Q_culprit", "kind": "answers", "note": "锁定沈砚潜入密室作案"},
+    {"id": "E10", "source": "F05", "target": "H_wpn_ice", "kind": "supports", "note": "地毯清水渍支持冰柱融化假说"},
+    {"id": "E11", "source": "F08", "target": "H_wpn_brass", "kind": "supports", "note": "旋转暗门通道支持镇纸被带离清洗假说"},
+    {"id": "E12", "source": "H_wpn_ice", "target": "H_wpn_brass", "kind": "contradicts", "note": "唯一致死凶器：冰柱与黄铜镇纸互相排斥，构成双 Preferred 不动点"},
+    {"id": "E13", "source": "H_wpn_ice", "target": "Q_weapon", "kind": "answers", "note": "凶器候选解 A"},
+    {"id": "E14", "source": "H_wpn_brass", "target": "Q_weapon", "kind": "answers", "note": "凶器候选解 B"}
+  ],
+  "rules": [
+    {
+      "id": "R01",
+      "name": "红土鞋印与北侧监控锁定潜入",
+      "required_premises": ["F06", "F07"],
+      "conclusion_id": "Cand_entered",
+      "conclusion_title": "沈砚于 20:35 经暗门潜入书房",
+      "conclusion_text": "书房门廊红土鞋印与北侧花圃监控共同锁定沈砚潜入路线。",
+      "conclusion_kind": "Candidate",
+      "rule_reliability": 0.88,
+      "shared_anchor": "what:红土鞋印",
+      "exception_id": null
+    },
+    {
+      "id": "R02",
+      "name": "暗门蓝图与同源机油独立锁定潜入",
+      "required_premises": ["F08", "F09"],
+      "conclusion_id": "Cand_entered",
+      "conclusion_title": "沈砚于 20:35 经暗门潜入书房",
+      "conclusion_text": "旋转暗门蓝图与同源机油手套从第二条独立证据链锁定沈砚潜入密室。",
+      "conclusion_kind": "Candidate",
+      "rule_reliability": 0.92,
+      "shared_anchor": "what:旋转暗门",
+      "exception_id": null
+    }
+  ],
+  "factor_model": {
+    "variables": [
+      "culprit_shen",
+      "culprit_su",
+      "shen_honest",
+      "used_secret_door",
+      "obs_red_mud",
+      "obs_cam_north",
+      "obs_glove_oil",
+      "obs_herb_tea",
+      "obs_pine_branch"
+    ],
+    "priors": {
+      "culprit_shen": 0.5,
+      "culprit_su": 0.5,
+      "shen_honest": 0.65,
+      "obs_pine_branch": 0.35
+    },
+    "xor_choices": [
+      {"name": "unique_culprit", "vars": ["culprit_shen", "culprit_su"]}
+    ],
+    "implications": [
+      {"name": "shen_uses_door", "cause": "culprit_shen", "effect": "used_secret_door", "p_eff_if_cause": 0.94, "p_eff_if_not": 0.08},
+      {"name": "door_leaves_mud", "cause": "used_secret_door", "effect": "obs_red_mud", "p_eff_if_cause": 0.85, "p_eff_if_not": 0.15},
+      {"name": "door_caught_on_cam", "cause": "used_secret_door", "effect": "obs_cam_north", "p_eff_if_cause": 0.92, "p_eff_if_not": 0.06},
+      {"name": "door_leaves_oil", "cause": "used_secret_door", "effect": "obs_glove_oil", "p_eff_if_cause": 0.90, "p_eff_if_not": 0.05},
+      {"name": "shen_serves_herb", "cause": "culprit_shen", "effect": "obs_herb_tea", "p_eff_if_cause": 0.80, "p_eff_if_not": 0.20}
+    ],
+    "testimony_channels": [
+      {
+        "name": "shen_denies_secret_door",
+        "true_var": "used_secret_door",
+        "honest_var": "shen_honest",
+        "says_true_obs": 0,
+        "p_match_if_honest": 0.95,
+        "p_lie_flip": 0.90
+      }
+    ],
+    "evidence": {
+      "obs_red_mud": 1,
+      "obs_cam_north": 1,
+      "obs_glove_oil": 1,
+      "obs_herb_tea": 1,
+      "obs_pine_branch": 1
+    },
+    "evidence_labels": {
+      "obs_red_mud": "F06 书房门廊红土鞋印",
+      "obs_cam_north": "F07 北侧外墙监控拍到沈砚",
+      "obs_glove_oil": "F09 暗门与手套同源机油",
+      "obs_herb_tea": "FS01 红茶安神草药残香",
+      "obs_pine_branch": "RH01 窗外折断松枝（烟雾弹/条件独立）"
+    },
+    "targets": ["culprit_shen", "shen_honest", "used_secret_door"]
+  }
+}

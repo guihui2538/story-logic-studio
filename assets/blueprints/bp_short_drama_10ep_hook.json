@@ -1,0 +1,130 @@
+{
+  "blueprint_version": "1.0",
+  "id": "bp_short_drama_10ep_hook",
+  "name": "爆款竖屏短剧：前10集掉马反杀与付费卡点骨架",
+  "format": "short_drama",
+  "genre": "竖屏微短剧 / 身份反转×打脸爽剧",
+  "source_work": "爆款小程序/红果短剧前10集节奏范式",
+  "description": "工业级竖屏短剧前10集结构骨架：第1集前3秒强羞辱钩子+信物伏笔 → 第3集反派公开栽赃 → 第5集硬证首轮掉马打脸 → 第8集反扑危机 → 第10集大揭秘+付费卡点终极反转。",
+  "tags": ["竖屏短剧", "前10集节奏", "付费卡点", "掉马反杀"],
+  "is_builtin": true,
+  "created_at": "2026-12-26T00:00:00Z",
+  "slots": {
+    "roles": [
+      {"key": "ROLE_1", "label": "角色 1（隐忍逆袭主角）", "role": "protagonist", "default_value": "沈清辞", "hint": "前期藏拙受辱，手握真实身份与关键底牌"},
+      {"key": "ROLE_2", "label": "角色 2（嚣张冒牌反派）", "role": "antagonist", "default_value": "林婉儿", "hint": "窃取身份/功劳并当众栽赃主角"},
+      {"key": "ROLE_3", "label": "角色 3（高冷大佬 / 关键助攻）", "role": "ally", "default_value": "顾沉舟", "hint": "暗中查证并在关键集数站队引爆付费卡点"}
+    ],
+    "locations": [
+      {"key": "LOC_1", "label": "第1集开场羞辱场景", "default_value": "豪门订婚宴会厅"},
+      {"key": "LOC_2", "label": "中段公开对质舞台", "default_value": "集团新品发布会大厅"},
+      {"key": "LOC_3", "label": "第10集终极反转盛典", "default_value": "百亿财团主宴会厅"}
+    ],
+    "props": [
+      {"key": "PROP_1", "label": "第1集隐藏身份信物伏笔", "default_value": "半枚缺角翡翠玉佩"},
+      {"key": "PROP_2", "label": "第5集首轮打脸硬铁证", "default_value": "区块链原始存证"},
+      {"key": "PROP_3", "label": "第10集终极实锤凭证", "default_value": "司法鉴定与继承公章"}
+    ]
+  },
+  "structure_dna": {
+    "scenes_count": 4,
+    "nodes_count": 8,
+    "edges_count": 8,
+    "foreshadows_count": 1,
+    "claims_count": 1,
+    "rules_count": 0,
+    "questions_count": 1
+  },
+  "template_ledger": {
+    "schema_version": "2.0",
+    "meta": {
+      "title": "爆款竖屏短剧：前10集掉马反杀与付费卡点骨架（模版）",
+      "format": "short_drama",
+      "genre": "竖屏微短剧 / 身份反转×打脸爽剧",
+      "logline": "{{ROLE_1}}隐忍重返{{LOC_1}}，凭{{PROP_2}}与{{PROP_3}}步步手撕{{ROLE_2}}，在第10集凭{{PROP_1}}引爆终极付费卡点！",
+      "act_structure": "前10集情绪爬坡 + 第10集付费卡点结构",
+      "version": "2.0"
+    },
+    "characters": [
+      {"id": "char_role_1", "name": "{{ROLE_1}}", "role": "protagonist", "core_motivation": "洗清冤屈、夺回真实身份与尊严", "secrets": ["贴身携带{{PROP_1}}"], "initial_knowledge": ["F01", "FS01", "F02"]},
+      {"id": "char_role_2", "name": "{{ROLE_2}}", "role": "antagonist", "core_motivation": "保住冒牌地位并踩死{{ROLE_1}}", "secrets": ["当年顶替{{ROLE_1}}身份"], "initial_knowledge": ["F01"]},
+      {"id": "char_role_3", "name": "{{ROLE_3}}", "role": "ally", "core_motivation": "查清往年真相并护住真正恩人", "secrets": ["收藏另一半{{PROP_1}}"], "initial_knowledge": ["F01"]}
+    ],
+    "scenes": [
+      {
+        "id": "sc_ep01", "order": 1, "act_or_chapter": "第1集（黄金3秒）",
+        "title": "{{LOC_1}}当众羞辱与{{PROP_1}}初露",
+        "summary": "前3秒高冲突开场：{{ROLE_2}}当众羞辱{{ROLE_1}}；特写{{ROLE_1}}衣袖间滑落的{{PROP_1}}，吸引{{ROLE_3}}注意。",
+        "source_ref": "TPL:S01",
+        "slots": {
+          "who": ["char_role_1", "char_role_2", "char_role_3"], "when": "Day1 20:00", "where": "{{LOC_1}}",
+          "what": ["{{ROLE_2}}当众泼酒羞辱立稳仇恨", "特写伏笔信物{{PROP_1}}"],
+          "epistemic": {"learns": [], "requires": [{"character": "char_role_1", "info_id": "F01", "reason": "隐忍收集证据暂不摊牌"}], "conceals": [{"character": "char_role_1", "info_id": "FS01"}]}
+        },
+        "hook_or_payoff": "第1集钩子：{{ROLE_3}}竟反手替满身狼狈的{{ROLE_1}}披上外套！",
+        "position": {"x": 60, "y": 60}
+      },
+      {
+        "id": "sc_ep03", "order": 2, "act_or_chapter": "第3集（危机升级）",
+        "title": "{{LOC_2}}直播栽赃风波",
+        "summary": "{{ROLE_2}}在{{LOC_2}}抢发核心成果并当众污蔑{{ROLE_1}}抄袭造假，把压抑值推至顶点。",
+        "source_ref": "TPL:S02",
+        "slots": {
+          "who": ["char_role_1", "char_role_2"], "when": "Day2 14:00", "where": "{{LOC_2}}",
+          "what": ["{{ROLE_2}}公然栽赃诬陷", "全场舆论倒戈施压{{ROLE_1}}"],
+          "epistemic": {"learns": [{"character": "char_role_1", "info_id": "C01", "via": "现场直面{{ROLE_2}}直播指控"}], "requires": [], "conceals": [{"character": "char_role_1", "info_id": "F02"}]}
+        },
+        "hook_or_payoff": "第3集卡点：{{ROLE_1}}冷笑接麦——“大屏马上切出真货。”",
+        "position": {"x": 420, "y": 60}
+      },
+      {
+        "id": "sc_ep05", "order": 3, "act_or_chapter": "第5集（首轮爽点）",
+        "title": "大屏亮出{{PROP_2}}当众反杀",
+        "summary": "大屏弹出{{PROP_2}}铁证，一举击穿{{ROLE_2}}谎言，{{ROLE_3}}当众宣布力挺{{ROLE_1}}。",
+        "source_ref": "TPL:S03",
+        "slots": {
+          "who": ["char_role_1", "char_role_2", "char_role_3"], "when": "Day3 19:30", "where": "{{LOC_2}}",
+          "what": ["曝光{{PROP_2}}击穿栽赃谎言", "首轮小高潮打脸兑现"],
+          "epistemic": {"learns": [{"character": "char_role_3", "info_id": "F02", "via": "现场大屏确认{{PROP_2}}"}], "requires": [{"character": "char_role_1", "info_id": "F02", "reason": "抛出底牌反杀"}], "conceals": []}
+        },
+        "hook_or_payoff": "第5集爽点兑现：假面首次裂开，引出幕后真假身份大坑！",
+        "position": {"x": 780, "y": 60}
+      },
+      {
+        "id": "sc_ep10", "order": 4, "act_or_chapter": "第10集（付费卡点）",
+        "title": "{{LOC_3}}真身亮证与{{PROP_1}}终极卡点",
+        "summary": "{{ROLE_1}}出示{{PROP_3}}彻底踢翻{{ROLE_2}}；随即{{ROLE_3}}掏出另一半{{PROP_1}}揭晓多年前救命恩人真相，定格付费卡点！",
+        "source_ref": "TPL:S04",
+        "slots": {
+          "who": ["char_role_1", "char_role_2", "char_role_3"], "when": "Day5 20:00", "where": "{{LOC_3}}",
+          "what": ["{{ROLE_1}}亮出{{PROP_3}}夺回身份", "{{ROLE_3}}凭{{PROP_1}}引爆第10集付费卡点"],
+          "epistemic": {"learns": [{"character": "char_role_3", "info_id": "FS01", "via": "现场认出{{ROLE_1}}所持{{PROP_1}}"}], "requires": [{"character": "char_role_3", "info_id": "F02", "reason": "彻底确认{{ROLE_2}}人品虚伪"}], "conceals": []}
+        },
+        "hook_or_payoff": "第10集付费卡点：“当年救我一命把{{PROP_1}}留在我手心的人，竟然是你！”",
+        "position": {"x": 1140, "y": 60}
+      }
+    ],
+    "nodes": [
+      {"id": "F01", "kind": "Fact", "title": "开篇设定：{{ROLE_1}}被{{ROLE_2}}顶替身份", "text": "{{ROLE_1}}才是真正继承人/功臣，隐忍重返{{LOC_1}}布局反杀。", "source_ref": "TPL:N01", "status": "locked", "scene_id": "sc_ep01", "speaker": null, "p_honest_id": null, "q_type": null, "anchors": {"who": ["{{ROLE_1}}", "{{ROLE_2}}"], "when": "Day1 20:00", "where": "{{LOC_1}}", "what": [], "theme": ["身份复仇"]}, "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""}, "position": {"x": 60, "y": 320}},
+      {"id": "FS01", "kind": "Foreshadow", "title": "第1集信物伏笔：{{PROP_1}}", "text": "第1集特写{{ROLE_1}}随身的{{PROP_1}}，直指第10集付费卡点合璧大反转。", "source_ref": "TPL:N02", "status": "locked", "scene_id": "sc_ep01", "speaker": null, "p_honest_id": null, "q_type": null, "anchors": {"who": ["{{ROLE_1}}", "{{ROLE_3}}"], "when": "Day1 20:00", "where": "{{LOC_1}}", "what": ["{{PROP_1}}"], "theme": ["付费卡点"]}, "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""}, "position": {"x": 60, "y": 560}},
+      {"id": "C01", "kind": "Claim", "title": "{{ROLE_2}}直播诬陷{{ROLE_1}}造假抄袭", "text": "{{ROLE_2}}在{{LOC_2}}当众捏造证词，试图一举毁掉{{ROLE_1}}名声。", "source_ref": "TPL:N03", "status": "locked", "scene_id": "sc_ep03", "speaker": "char_role_2", "p_honest_id": "P_honest_C01", "q_type": null, "anchors": {"who": ["{{ROLE_2}}", "{{ROLE_1}}"], "when": "Day2 14:00", "where": "{{LOC_2}}", "what": [], "theme": ["栽赃陷害"]}, "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""}, "position": {"x": 420, "y": 320}},
+      {"id": "F02", "kind": "Fact", "title": "首轮打脸铁证：{{PROP_2}}", "text": "不可篡改的{{PROP_2}}当众击穿{{ROLE_2}}谎言，完成第5集爽点反杀。", "source_ref": "TPL:N04", "status": "locked", "scene_id": "sc_ep05", "speaker": null, "p_honest_id": null, "q_type": null, "anchors": {"who": ["{{ROLE_1}}", "{{ROLE_3}}"], "when": "Day3 19:30", "where": "{{LOC_2}}", "what": ["{{PROP_2}}"], "theme": ["打脸爽点"]}, "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""}, "position": {"x": 780, "y": 320}},
+      {"id": "F03", "kind": "Fact", "title": "第10集终极实锤：{{PROP_3}}", "text": "{{ROLE_1}}在{{LOC_3}}亮出{{PROP_3}}，当众坐实真身份并彻底粉碎{{ROLE_2}}。", "source_ref": "TPL:N05", "status": "locked", "scene_id": "sc_ep10", "speaker": null, "p_honest_id": null, "q_type": null, "anchors": {"who": ["{{ROLE_1}}", "{{ROLE_2}}"], "when": "Day5 20:00", "where": "{{LOC_3}}", "what": ["{{PROP_3}}"], "theme": ["身份复仇"]}, "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""}, "position": {"x": 1140, "y": 320}},
+      {"id": "Cand_hook10", "kind": "Candidate", "title": "付费卡点：{{ROLE_3}}凭{{PROP_1}}认出旧年恩人", "text": "第10集结尾{{ROLE_3}}拿出另一半{{PROP_1}}引爆情感+悬念双重卡点（可按新题材微调后拍板转正）。", "source_ref": "TPL:N06", "status": "pending", "scene_id": "sc_ep10", "speaker": null, "p_honest_id": null, "q_type": null, "anchors": {"who": ["{{ROLE_3}}", "{{ROLE_1}}"], "when": "Day5 20:00", "where": "{{LOC_3}}", "what": ["{{PROP_1}}"], "theme": ["付费卡点"]}, "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""}, "position": {"x": 1140, "y": 560}},
+      {"id": "F04_gap_check", "kind": "Fact", "title": "反派作案手段铺垫槽位", "text": "提醒创作者：在第3集前交代{{ROLE_2}}获取机密的内鬼渠道，避免出现因果断层！", "source_ref": "TPL:N07", "status": "locked", "scene_id": "sc_ep03", "speaker": null, "p_honest_id": null, "q_type": null, "anchors": {"who": ["{{ROLE_2}}"], "when": "Day2 14:00", "where": "{{LOC_2}}", "what": [], "theme": ["防断层铺垫"]}, "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""}, "position": {"x": 420, "y": 560}},
+      {"id": "Q01", "kind": "Question", "title": "前10集核心：{{ROLE_1}}能否当众洗冤夺回地位？", "text": "贯穿前10集的强期待感主线靶心。", "source_ref": "TPL:N08", "status": "open", "scene_id": "sc_ep10", "speaker": null, "p_honest_id": null, "q_type": "Q_goal", "anchors": {"who": ["{{ROLE_1}}", "{{ROLE_2}}"], "when": "Day5 20:00", "where": "{{LOC_3}}", "what": [], "theme": ["身份复仇"]}, "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""}, "position": {"x": 780, "y": 580}}
+    ],
+    "edges": [
+      {"id": "E01", "source": "F01", "target": "Q01", "kind": "supports", "note": "顶替背景建立复仇主目标"},
+      {"id": "E02", "source": "C01", "target": "F04_gap_check", "kind": "requires", "note": "反派栽赃需有前置获取渠道支撑"},
+      {"id": "E03", "source": "F02", "target": "C01", "kind": "undermines", "note": "第5集铁证击穿反派谎言"},
+      {"id": "E04", "source": "F02", "target": "Q01", "kind": "supports", "note": "首轮爽点推高期待"},
+      {"id": "E05", "source": "F03", "target": "Q01", "kind": "answers", "note": "第10集完成真身份主线兑现"},
+      {"id": "E06", "source": "FS01", "target": "Cand_hook10", "kind": "foreshadows", "note": "第1集信物伏笔在第10集付费卡点回收"},
+      {"id": "E07", "source": "Cand_hook10", "target": "Q01", "kind": "supports", "note": "付费卡点无缝撬动第11集追更"},
+      {"id": "E08", "source": "F02", "target": "F03", "kind": "supports", "note": "首轮掉马铺垫终极反杀"}
+    ],
+    "rules": [],
+    "factor_model": null
+  }
+}

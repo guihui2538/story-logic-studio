@@ -1,0 +1,163 @@
+{
+  "schema_version": "2.0",
+  "meta": {
+    "title": "未命名故事账本（空白模板）",
+    "format": "novel",
+    "genre": "悬疑 / 剧情",
+    "logline": "用一句话概括主角、核心困境与终极赌注。",
+    "act_structure": "三幕结构",
+    "version": "2.0",
+    "description": "Story Logic Ledger v2.0 最小可运行空白模板，可直接导入画布或 CLI 审计。"
+  },
+  "characters": [
+    {
+      "id": "char_protagonist",
+      "name": "主角名",
+      "role": "protagonist",
+      "core_motivation": "查明真相并守住底线",
+      "secrets": [],
+      "initial_knowledge": ["F01"]
+    },
+    {
+      "id": "char_witness",
+      "name": "关键配角",
+      "role": "witness",
+      "core_motivation": "隐瞒自身利益关联",
+      "secrets": ["案发当晚曾到过现场"],
+      "initial_knowledge": []
+    }
+  ],
+  "scenes": [
+    {
+      "id": "sc_01",
+      "order": 1,
+      "act_or_chapter": "第1章",
+      "title": "开篇异象与核心疑问",
+      "summary": "主角在现场发现关键物证，并与关键配角展开首次交锋。",
+      "source_ref": "draft:ch01",
+      "slots": {
+        "who": ["char_protagonist", "char_witness"],
+        "when": "Day1 20:00",
+        "where": "旧宅书房",
+        "what": ["发现关键物证", "听取配角不在场陈述"],
+        "epistemic": {
+          "learns": [
+            {
+              "character": "char_protagonist",
+              "info_id": "C01",
+              "via": "听取配角口述不在场证明"
+            }
+          ],
+          "requires": [
+            {
+              "character": "char_protagonist",
+              "info_id": "F01",
+              "reason": "依据初始背景发现书房异常"
+            }
+          ],
+          "conceals": []
+        }
+      },
+      "hook_or_payoff": "结尾抛出核心悬念 Q01。",
+      "position": {"x": 80, "y": 80}
+    }
+  ],
+  "nodes": [
+    {
+      "id": "F01",
+      "kind": "Fact",
+      "title": "客观事实示例",
+      "text": "镜头/旁白确认的客观事实，默认可信。",
+      "source_ref": "draft:ch01",
+      "status": "locked",
+      "scene_id": "sc_01",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {
+        "who": ["主角名"],
+        "when": "Day1 20:00",
+        "where": "旧宅书房",
+        "what": ["关键道具"],
+        "theme": ["真相"]
+      },
+      "assumptions_cost": {
+        "unseeded_assumptions": 0,
+        "coincidence_level": "low",
+        "ooc_risk": false,
+        "note": ""
+      },
+      "position": {"x": 80, "y": 320}
+    },
+    {
+      "id": "C01",
+      "kind": "Claim",
+      "title": "角色证词示例",
+      "text": "关键配角声称自己当晚从未进入过旧宅书房。",
+      "source_ref": "draft:ch01",
+      "status": "locked",
+      "scene_id": "sc_01",
+      "speaker": "char_witness",
+      "p_honest_id": "P_honest_C01",
+      "q_type": null,
+      "anchors": {
+        "who": ["关键配角"],
+        "when": "Day1 20:00",
+        "where": "旧宅书房",
+        "what": ["不在场证明"],
+        "theme": ["谎言"]
+      },
+      "assumptions_cost": {
+        "unseeded_assumptions": 0,
+        "coincidence_level": "low",
+        "ooc_risk": false,
+        "note": ""
+      },
+      "position": {"x": 380, "y": 320}
+    },
+    {
+      "id": "Q01",
+      "kind": "Question",
+      "title": "核心悬念示例",
+      "text": "旧宅书房失窃案的真正幕后推手是谁？",
+      "source_ref": "draft:ch01",
+      "status": "open",
+      "scene_id": "sc_01",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": "Q_goal",
+      "anchors": {
+        "who": [],
+        "when": "",
+        "where": "旧宅书房",
+        "what": ["关键道具"],
+        "theme": ["真相"]
+      },
+      "assumptions_cost": {
+        "unseeded_assumptions": 0,
+        "coincidence_level": "low",
+        "ooc_risk": false,
+        "note": ""
+      },
+      "position": {"x": 680, "y": 200}
+    }
+  ],
+  "edges": [
+    {
+      "id": "E01",
+      "source": "F01",
+      "target": "Q01",
+      "kind": "supports",
+      "note": "初始线索指向核心悬念"
+    },
+    {
+      "id": "E02",
+      "source": "C01",
+      "target": "Q01",
+      "kind": "supports",
+      "note": "示例：证词提供初步线索方向（可改为 attacks / undermines 模拟证词冲突）"
+    }
+  ],
+  "rules": [],
+  "factor_model": null
+}

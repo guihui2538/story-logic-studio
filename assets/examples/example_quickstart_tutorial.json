@@ -1,0 +1,402 @@
+{
+  "schema_version": "2.0",
+  "meta": {
+    "title": "入门演示：管家鞋底红泥",
+    "format": "novel",
+    "genre": "30 秒互动入门 / 极简推理演示",
+    "logline": "案发当晚管家声称整晚未离开客厅，但鞋底红泥、北侧花圃红土与走廊监控三张卡立刻揭穿谎言——仅 2 场戏 7 张卡，一分钟看懂全套逻辑体检！",
+    "act_structure": "极简两场戏教学结构（第1场：客厅盘问 → 第2场：鞋底与监控核查）",
+    "version": "2.0",
+    "description": "推荐初次使用：仅 2 场戏 7 张清晰卡片，完整演示信息差抓穿帮、证词打假、AI 推论拍板转正、未回收伏笔、Swanson 金线联动与关键线索含金量检验。"
+  },
+  "characters": [
+    {
+      "id": "char_detective",
+      "name": "侦探",
+      "role": "detective",
+      "core_motivation": "通过物证与时间线核实管家是否去过案发现场",
+      "secrets": [],
+      "initial_knowledge": []
+    },
+    {
+      "id": "char_butler",
+      "name": "管家",
+      "role": "suspect",
+      "core_motivation": "隐瞒自己案发前潜入北侧花圃的行踪",
+      "secrets": ["19:40 曾独自穿过北侧红土花圃"],
+      "initial_knowledge": ["F02"]
+    }
+  ],
+  "scenes": [
+    {
+      "id": "sc_01",
+      "order": 1,
+      "act_or_chapter": "第1场",
+      "title": "客厅盘问",
+      "summary": "20:00 侦探在客厅盘问管家。管家一口咬定自己整晚都在客厅没去过花圃；但剧本在这里故意埋了一个穿帮——侦探竟在还没去保安室看监控前就脱口质问监控拍到了他！",
+      "source_ref": "tutorial:sc01",
+      "slots": {
+        "who": ["char_detective", "char_butler"],
+        "when": "20:00",
+        "where": "客厅",
+        "what": ["侦探盘问管家行踪", "管家否认去过北侧花圃", "特写管家袖口沾着一枚陌生银纽扣"],
+        "epistemic": {
+          "learns": [
+            {
+              "character": "char_detective",
+              "info_id": "C01",
+              "via": "当面听取管家口述“整晚未离开客厅”"
+            },
+            {
+              "character": "char_detective",
+              "info_id": "FS01",
+              "via": "盘问时扫到管家袖口沾着陌生银纽扣"
+            }
+          ],
+          "requires": [
+            {
+              "character": "char_detective",
+              "info_id": "F03",
+              "reason": "【教学穿帮示例】侦探第1场盘问时竟直接质问“监控拍到你19:40去了花圃”，但第2场才去保安室调监控！"
+            }
+          ],
+          "conceals": []
+        }
+      },
+      "hook_or_payoff": "悬念钩子：管家神色微变，鞋底似乎沾着什么暗红色痕迹。",
+      "position": {"x": 60, "y": 60}
+    },
+    {
+      "id": "sc_02",
+      "order": 2,
+      "act_or_chapter": "第2场",
+      "title": "检查鞋底与监控",
+      "summary": "20:30 侦探先在玄关发现管家皮鞋鞋底沾有湿润红泥（全庄园仅北侧花圃有同款红土），随后去保安室调出走廊监控，铁证戳穿管家谎言。",
+      "source_ref": "tutorial:sc02",
+      "slots": {
+        "who": ["char_detective", "char_butler"],
+        "when": "20:30",
+        "where": "玄关与保安室",
+        "what": ["检查管家皮鞋底湿润红泥", "比对北侧花圃红土来源", "调取 19:40 走廊监控画面"],
+        "epistemic": {
+          "learns": [
+            {
+              "character": "char_detective",
+              "info_id": "F01",
+              "via": "在玄关检查管家皮鞋鞋底发现湿润红泥"
+            },
+            {
+              "character": "char_detective",
+              "info_id": "F02",
+              "via": "核对庄园地形确认仅北侧花圃为红土区"
+            },
+            {
+              "character": "char_detective",
+              "info_id": "F03",
+              "via": "到保安室调取 19:40 走廊监控录像"
+            }
+          ],
+          "requires": [
+            {
+              "character": "char_detective",
+              "info_id": "C01",
+              "reason": "将新发现的物证与第1场管家证词进行比对"
+            }
+          ],
+          "conceals": []
+        }
+      },
+      "hook_or_payoff": "爽点兑现：监控一举击穿证词，推论「管家去过北侧花圃」成立！",
+      "position": {"x": 420, "y": 60}
+    }
+  ],
+  "nodes": [
+    {
+      "id": "C01",
+      "kind": "Claim",
+      "title": "管家证词：整晚没离开客厅",
+      "text": "管家在盘问时声称：“我整晚都在客厅招待客人，绝没去过北侧花圃。”（证词自带诚实前提 P_honest_C01）",
+      "source_ref": "tutorial:sc01",
+      "status": "locked",
+      "scene_id": "sc_01",
+      "speaker": "char_butler",
+      "p_honest_id": "P_honest_C01",
+      "q_type": null,
+      "anchors": {
+        "who": ["管家"],
+        "when": "20:00",
+        "where": "客厅",
+        "what": ["不在场证明"],
+        "theme": ["证词谎言"]
+      },
+      "assumptions_cost": {
+        "unseeded_assumptions": 0,
+        "coincidence_level": "low",
+        "ooc_risk": false,
+        "note": ""
+      },
+      "position": {"x": 60, "y": 310}
+    },
+    {
+      "id": "FS01",
+      "kind": "Foreshadow",
+      "title": "管家袖口沾着陌生银纽扣",
+      "text": "第1场特意拍到管家袖口沾着一枚陌生银纽扣，但后面完全没写回收——专门演示「伏笔埋了没回收」检测与 Swanson 金线联动！",
+      "source_ref": "tutorial:sc01",
+      "status": "locked",
+      "scene_id": "sc_01",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {
+        "who": ["管家"],
+        "when": "20:00",
+        "where": "客厅",
+        "what": ["银纽扣"],
+        "theme": ["隐藏共犯"]
+      },
+      "assumptions_cost": {
+        "unseeded_assumptions": 0,
+        "coincidence_level": "low",
+        "ooc_risk": false,
+        "note": ""
+      },
+      "position": {"x": 60, "y": 560}
+    },
+    {
+      "id": "F01",
+      "kind": "Fact",
+      "title": "管家皮鞋鞋底沾有湿润红泥",
+      "text": "镜头确认的客观物证：玄关处管家刚换下的皮鞋鞋底沾着新鲜湿润的红泥。",
+      "source_ref": "tutorial:sc02",
+      "status": "locked",
+      "scene_id": "sc_02",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {
+        "who": ["管家"],
+        "when": "20:30",
+        "where": "玄关与保安室",
+        "what": ["红泥"],
+        "theme": ["物证"]
+      },
+      "assumptions_cost": {
+        "unseeded_assumptions": 0,
+        "coincidence_level": "low",
+        "ooc_risk": false,
+        "note": ""
+      },
+      "position": {"x": 420, "y": 280}
+    },
+    {
+      "id": "F02",
+      "kind": "Fact",
+      "title": "仅北侧花圃有同款红土",
+      "text": "整座庄园里，只有案发地点北侧花圃铺设了这种暗红色黏土。",
+      "source_ref": "tutorial:sc02",
+      "status": "locked",
+      "scene_id": "sc_02",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {
+        "who": [],
+        "when": "20:30",
+        "where": "北侧花圃",
+        "what": ["红泥"],
+        "theme": ["物证"]
+      },
+      "assumptions_cost": {
+        "unseeded_assumptions": 0,
+        "coincidence_level": "low",
+        "ooc_risk": false,
+        "note": ""
+      },
+      "position": {"x": 420, "y": 480}
+    },
+    {
+      "id": "F03",
+      "kind": "Fact",
+      "title": "监控拍到管家 19:40 走向花圃",
+      "text": "保安室走廊监控清晰拍到管家在 19:40 独自走向北侧花圃，直接戳穿其“整晚在客厅”的证词。",
+      "source_ref": "tutorial:sc02",
+      "status": "locked",
+      "scene_id": "sc_02",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {
+        "who": ["管家"],
+        "when": "19:40",
+        "where": "北侧花圃",
+        "what": ["走廊监控"],
+        "theme": ["戳穿谎言"]
+      },
+      "assumptions_cost": {
+        "unseeded_assumptions": 0,
+        "coincidence_level": "low",
+        "ooc_risk": false,
+        "note": ""
+      },
+      "position": {"x": 420, "y": 680}
+    },
+    {
+      "id": "Q01",
+      "kind": "Question",
+      "title": "管家到底去没去过北侧花圃？",
+      "text": "本段故事的核心悬念靶心：核实管家案发前是否去过案发地北侧花圃。",
+      "source_ref": "tutorial:sc01",
+      "status": "open",
+      "scene_id": "sc_01",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": "Q_goal",
+      "anchors": {
+        "who": ["管家"],
+        "when": "20:00",
+        "where": "北侧花圃",
+        "what": ["行踪真相"],
+        "theme": ["主线悬念"]
+      },
+      "assumptions_cost": {
+        "unseeded_assumptions": 0,
+        "coincidence_level": "low",
+        "ooc_risk": false,
+        "note": ""
+      },
+      "position": {"x": 780, "y": 110}
+    },
+    {
+      "id": "Cand01",
+      "kind": "Candidate",
+      "title": "推论：管家案发前去过北侧花圃",
+      "text": "由「鞋底红泥 + 花圃红土」推出的候选结论，并获监控佐证；当前为虚线待审（pending），你可以亲手点击「✓ 拍板转正」写入正式设定！",
+      "source_ref": "tutorial:sc02",
+      "status": "pending",
+      "scene_id": "sc_02",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {
+        "who": ["管家"],
+        "when": "19:40",
+        "where": "北侧花圃",
+        "what": ["红泥"],
+        "theme": ["潜入现场"]
+      },
+      "assumptions_cost": {
+        "unseeded_assumptions": 0,
+        "coincidence_level": "low",
+        "ooc_risk": false,
+        "note": ""
+      },
+      "position": {"x": 780, "y": 420}
+    }
+  ],
+  "edges": [
+    {
+      "id": "E01",
+      "source": "F01",
+      "target": "Cand01",
+      "kind": "supports",
+      "note": "鞋底湿润红泥支持管家去过花圃"
+    },
+    {
+      "id": "E02",
+      "source": "F02",
+      "target": "Cand01",
+      "kind": "supports",
+      "note": "全庄园仅北侧花圃有红土，锁定来源"
+    },
+    {
+      "id": "E03",
+      "source": "C01",
+      "target": "Cand01",
+      "kind": "contradicts",
+      "note": "管家证词与“去过花圃”推论直接冲突"
+    },
+    {
+      "id": "E04",
+      "source": "F03",
+      "target": "C01",
+      "kind": "undermines",
+      "note": "走廊监控击穿管家诚实前提 P_honest_C01，戳穿伪证词"
+    },
+    {
+      "id": "E05",
+      "source": "F03",
+      "target": "Cand01",
+      "kind": "supports",
+      "note": "监控画面直接证实管家去过花圃"
+    },
+    {
+      "id": "E06",
+      "source": "Cand01",
+      "target": "Q01",
+      "kind": "answers",
+      "note": "推论回答本段核心主线疑问"
+    }
+  ],
+  "rules": [
+    {
+      "id": "R01",
+      "name": "鞋底红泥匹配北侧花圃红土",
+      "required_premises": ["F01", "F02"],
+      "conclusion_id": "Cand01",
+      "conclusion_title": "推论：管家案发前去过北侧花圃",
+      "conclusion_text": "鞋底湿润红泥与北侧花圃红土一致，管家案发前到过北侧花圃。",
+      "conclusion_kind": "Candidate",
+      "rule_reliability": 0.90,
+      "shared_anchor": "what:红泥",
+      "exception_id": null
+    }
+  ],
+  "factor_model": {
+    "variables": [
+      "visited_garden",
+      "butler_honest",
+      "obs_red_mud",
+      "obs_cam_north"
+    ],
+    "priors": {
+      "visited_garden": 0.35,
+      "butler_honest": 0.70
+    },
+    "implications": [
+      {
+        "name": "garden_leaves_mud",
+        "cause": "visited_garden",
+        "effect": "obs_red_mud",
+        "p_eff_if_cause": 0.88,
+        "p_eff_if_not": 0.10
+      },
+      {
+        "name": "garden_caught_on_cam",
+        "cause": "visited_garden",
+        "effect": "obs_cam_north",
+        "p_eff_if_cause": 0.90,
+        "p_eff_if_not": 0.05
+      }
+    ],
+    "testimony_channels": [
+      {
+        "name": "butler_denies_garden",
+        "true_var": "visited_garden",
+        "honest_var": "butler_honest",
+        "says_true_obs": 0,
+        "p_match_if_honest": 0.95,
+        "p_lie_flip": 0.88
+      }
+    ],
+    "evidence": {
+      "obs_red_mud": 1,
+      "obs_cam_north": 1
+    },
+    "evidence_labels": {
+      "obs_red_mud": "F01+F02 鞋底红泥匹配北侧花圃红土",
+      "obs_cam_north": "F03 走廊监控拍到管家 19:40 走向花圃"
+    },
+    "targets": ["visited_garden", "butler_honest"]
+  }
+}
