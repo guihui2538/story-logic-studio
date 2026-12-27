@@ -26,19 +26,23 @@ const MORPH_ITEMS = [
 ];
 
 /**
- * Beat 5A (58–65s, 210 frames): Entity-Invariance Slot Particle Morph +
- * 3D-framed Light Blueprint Library smoothly morphing into Instantiated Light Canvas!
+ * Beat 5A (58–67s, 270 frames / 9.0s): Unmistakable 3-Step Story Beat:
+ * ① 粘贴优秀文章 / 爆款剧本 -> ② 自动脱敏抽离为 {{ROLE_1}} {{LOC_1}} {{PROP_1}} 存入模版库 ->
+ * ③ 下次创作填入你的新角色与新背景，一键套入骨架再创作！
  */
 const BlueprintMorphBeat: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const { opacity } = useCrispEnvelope(frame, 210, 12, 12);
+  const { opacity } = useCrispEnvelope(frame, 270, 12, 12);
 
   const headS = spring({ frame: frame - 4, fps, config: SPRING_CRISP });
-  const winS = spring({ frame: frame - 14, fps, config: SPRING_CRISP });
+  const step1S = spring({ frame: frame - 14, fps, config: SPRING_PUNCH });
+  const step2S = spring({ frame: frame - 42, fps, config: SPRING_PUNCH });
+  const step3S = spring({ frame: frame - 122, fps, config: SPRING_PUNCH });
+  const winS = spring({ frame: frame - 16, fps, config: SPRING_CRISP });
 
-  // Crossfade Blueprint Library -> Instantiated Canvas across frames 112..142
-  const appliedT = interpolate(frame, [112, 142], [0, 1], {
+  // Crossfade Blueprint Library (slot form) -> Freshly Instantiated Canvas across frames 140..172
+  const appliedT = interpolate(frame, [140, 172], [0, 1], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
     easing: Easing.inOut(Easing.cubic),
@@ -51,157 +55,234 @@ const BlueprintMorphBeat: React.FC = () => {
       <div
         style={{
           position: 'absolute',
-          top: 46,
-          left: 100,
-          right: 100,
+          top: 44,
+          left: 96,
+          right: 96,
           display: 'flex',
           alignItems: 'flex-end',
           justifyContent: 'space-between',
         }}
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <QuietEyebrow text="04 · 杀手锏二 · 实体脱敏拆模版" opacity={headS} />
+          <QuietEyebrow text="04 · 杀手锏二 · 拆书提模版再创作" opacity={headS} />
           <div style={{ fontFamily: FONTS.sans, fontSize: 48, fontWeight: 800, color: COLORS.ink }}>
-            抽离人名与背景，好作品骨架 <span style={{ color: COLORS.accent }}>一键套入新题材</span>。
+            拆解优秀文章 → <span style={{ color: COLORS.accent }}>提取模版</span> → 按模版<span style={{ color: COLORS.accent }}>再创作</span>
           </div>
         </div>
         <div style={{ fontFamily: FONTS.mono, fontSize: 15, color: COLORS.inkMuted, paddingBottom: 6 }}>
-          Entity Invariance · Single-Pass Slot Instantiation
+          Deconstruct → Parameterize → Recreate
         </div>
       </div>
 
-      {/* Left Column: Kinetic Entity -> {{SLOT}} Particle Morph Rail */}
+      {/* Left Column: Crystal-Clear 3-Step Story Flow */}
       <div
         style={{
           position: 'absolute',
-          left: 100,
-          top: 204,
-          width: 520,
-          height: 786,
+          left: 96,
+          top: 196,
+          width: 564,
+          height: 804,
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
         }}
       >
-        {MORPH_ITEMS.map((item, idx) => {
-          const enterS = spring({ frame: frame - item.delay, fps, config: SPRING_PUNCH });
-          const morphT = interpolate(frame, [item.delay + 12, item.delay + 34], [0, 1], {
-            extrapolateLeft: 'clamp',
-            extrapolateRight: 'clamp',
-            easing: Easing.inOut(Easing.cubic),
-          });
-          // Spark scatter burst right at morph midpoint
-          const sparkOp = morphT > 0.25 && morphT < 0.85 ? Math.sin(((morphT - 0.25) / 0.6) * Math.PI) : 0;
-
-          return (
-            <div
-              key={idx}
-              style={{
-                padding: '28px 30px',
-                borderRadius: 22,
-                backgroundColor: COLORS.surfaceWhite,
-                border: `1.5px solid ${morphT > 0.8 ? COLORS.accentBorder : COLORS.borderHairline}`,
-                boxShadow: COLORS.shadowSoft,
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 16,
-                position: 'relative',
-                opacity: enterS,
-                transform: `translateX(${interpolate(enterS, [0, 1], [-36, 0])}px)`,
-              }}
-            >
-              {/* Top Row: Raw noun -> Wireframe Slot Capsule */}
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <span
-                  style={{
-                    fontFamily: FONTS.sans,
-                    fontSize: 23,
-                    fontWeight: 600,
-                    color: morphT > 0.6 ? COLORS.inkWhisper : COLORS.ink,
-                    textDecoration: morphT > 0.6 ? 'line-through' : 'none',
-                  }}
-                >
-                  {item.raw}
-                </span>
-                <span style={{ color: COLORS.accent, fontWeight: 800, fontSize: 20 }}>→</span>
-                <span
-                  style={{
-                    fontFamily: FONTS.mono,
-                    fontSize: 21,
-                    fontWeight: 800,
-                    color: COLORS.accent,
-                    backgroundColor: COLORS.accentTint,
-                    border: `1.5px dashed ${COLORS.accent}`,
-                    padding: '6px 16px',
-                    borderRadius: 12,
-                    transform: `scale(${interpolate(morphT, [0, 0.7, 1], [0.86, 1.06, 1])})`,
-                  }}
-                >
-                  {item.slot}
-                </span>
-              </div>
-
-              {/* Subtle dissolve particle dots right during morph */}
-              {sparkOp > 0.02 && (
-                <svg
-                  width={120}
-                  height={40}
-                  style={{ position: 'absolute', left: 200, top: 24, pointerEvents: 'none' }}
-                >
-                  {[0, 1, 2, 3, 4].map((p) => (
-                    <circle
-                      key={p}
-                      cx={20 + p * 20 + morphT * 18}
-                      cy={20 + (p % 2 === 0 ? -1 : 1) * morphT * 14}
-                      r={3.5}
-                      fill={COLORS.accent}
-                      opacity={sparkOp}
-                    />
-                  ))}
-                </svg>
-              )}
-
-              {/* Bottom Row: Instant New Story Re-binding */}
-              <div
-                style={{
-                  paddingTop: 12,
-                  borderTop: `1px solid ${COLORS.borderHairline}`,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                }}
-              >
-                <span style={{ fontFamily: FONTS.sans, fontSize: 16, color: COLORS.inkMuted }}>
-                  套入新故事《迷雾灯塔》
-                </span>
-                <span
-                  style={{
-                    fontFamily: FONTS.sans,
-                    fontSize: 21,
-                    fontWeight: 800,
-                    color: appliedT > 0.35 ? COLORS.emerald : COLORS.inkSecondary,
-                  }}
-                >
-                  ✦ {item.bound}
-                </span>
-              </div>
-            </div>
-          );
-        })}
-
+        {/* STEP 1: Paste Great Article / Hit Script */}
         <div
           style={{
-            padding: '18px 24px',
-            borderRadius: 18,
-            backgroundColor: COLORS.emeraldTint,
-            border: `1px solid ${COLORS.emeraldBorder}`,
-            fontFamily: FONTS.sans,
-            fontSize: 18,
-            fontWeight: 700,
-            color: COLORS.emerald,
+            padding: '24px 28px',
+            borderRadius: 22,
+            backgroundColor: COLORS.surfaceWhite,
+            border: `1.5px solid ${COLORS.borderHairline}`,
+            boxShadow: COLORS.shadowSoft,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 8,
+            opacity: step1S,
+            transform: `translateX(${interpolate(step1S, [0, 1], [-32, 0])}px)`,
           }}
         >
-          ✓ 100% 保留因果拓扑与信息差防线 · 零 Key 离线可用
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <span
+              style={{
+                width: 28,
+                height: 28,
+                borderRadius: '50%',
+                backgroundColor: COLORS.ink,
+                color: '#FFFFFF',
+                fontFamily: FONTS.mono,
+                fontSize: 15,
+                fontWeight: 800,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              1
+            </span>
+            <span style={{ fontFamily: FONTS.sans, fontSize: 24, fontWeight: 800, color: COLORS.ink }}>
+              粘贴优秀文章 / 爆款剧本
+            </span>
+          </div>
+          <div style={{ fontFamily: FONTS.sans, fontSize: 18, color: COLORS.inkSecondary, paddingLeft: 38, lineHeight: 1.5 }}>
+            放入任意精彩小说章节、爆款短剧或经典密室案，离线免 Key 一键拆解叙事结构。
+          </div>
+        </div>
+
+        {/* STEP 2: Auto Entity-Invariance Slot Extraction -> Saved to Library */}
+        <div
+          style={{
+            padding: '24px 28px',
+            borderRadius: 22,
+            backgroundColor: COLORS.surfaceWhite,
+            border: `1.5px solid ${COLORS.accentBorder}`,
+            boxShadow: COLORS.shadowSoft,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 14,
+            opacity: step2S,
+            transform: `translateX(${interpolate(step2S, [0, 1], [-32, 0])}px)`,
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <span
+                style={{
+                  width: 28,
+                  height: 28,
+                  borderRadius: '50%',
+                  backgroundColor: COLORS.accent,
+                  color: '#FFFFFF',
+                  fontFamily: FONTS.mono,
+                  fontSize: 15,
+                  fontWeight: 800,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                2
+              </span>
+              <span style={{ fontFamily: FONTS.sans, fontSize: 24, fontWeight: 800, color: COLORS.ink }}>
+                自动脱敏抽离槽位，存入模版库
+              </span>
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, paddingLeft: 38 }}>
+            {MORPH_ITEMS.map((item, idx) => {
+              const morphT = interpolate(frame, [52 + idx * 18, 76 + idx * 18], [0, 1], {
+                extrapolateLeft: 'clamp',
+                extrapolateRight: 'clamp',
+                easing: Easing.inOut(Easing.cubic),
+              });
+              return (
+                <div
+                  key={idx}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    padding: '10px 14px',
+                    borderRadius: 12,
+                    backgroundColor: COLORS.surfaceSubtle,
+                  }}
+                >
+                  <span
+                    style={{
+                      fontFamily: FONTS.sans,
+                      fontSize: 19,
+                      fontWeight: 600,
+                      color: morphT > 0.6 ? COLORS.inkWhisper : COLORS.ink,
+                      textDecoration: morphT > 0.6 ? 'line-through' : 'none',
+                    }}
+                  >
+                    {item.raw}
+                  </span>
+                  <span style={{ color: COLORS.accent, fontWeight: 800 }}>→</span>
+                  <span
+                    style={{
+                      fontFamily: FONTS.mono,
+                      fontSize: 18,
+                      fontWeight: 800,
+                      color: COLORS.accent,
+                      backgroundColor: COLORS.accentTint,
+                      border: `1.5px dashed ${COLORS.accent}`,
+                      padding: '4px 12px',
+                      borderRadius: 8,
+                      transform: `scale(${interpolate(morphT, [0, 0.7, 1], [0.88, 1.06, 1])})`,
+                    }}
+                  >
+                    {item.slot}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+          <div style={{ fontFamily: FONTS.sans, fontSize: 16, color: COLORS.inkMuted, paddingLeft: 38 }}>
+            100% 保留因果拓扑、反转节奏与信息差防线，永久存入自有模版库。
+          </div>
+        </div>
+
+        {/* STEP 3: Fill New Characters & Setting -> One-Click Recreate */}
+        <div
+          style={{
+            padding: '24px 28px',
+            borderRadius: 22,
+            backgroundColor: appliedT > 0.4 ? COLORS.emeraldTint : COLORS.surfaceWhite,
+            border: `1.5px solid ${appliedT > 0.4 ? COLORS.emerald : COLORS.emeraldBorder}`,
+            boxShadow: COLORS.shadowSoft,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 12,
+            opacity: step3S,
+            transform: `translateX(${interpolate(step3S, [0, 1], [-32, 0])}px)`,
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <span
+              style={{
+                width: 28,
+                height: 28,
+                borderRadius: '50%',
+                backgroundColor: COLORS.emerald,
+                color: '#FFFFFF',
+                fontFamily: FONTS.mono,
+                fontSize: 15,
+                fontWeight: 800,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              3
+            </span>
+            <span style={{ fontFamily: FONTS.sans, fontSize: 24, fontWeight: 800, color: COLORS.ink }}>
+              填入新角色与新背景，一键套入再创作
+            </span>
+          </div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, paddingLeft: 38 }}>
+            {['林雾', '海崖灯塔', '刻字铜钥匙'].map((val, i) => (
+              <span
+                key={i}
+                style={{
+                  padding: '6px 14px',
+                  borderRadius: 999,
+                  backgroundColor: COLORS.surfaceWhite,
+                  border: `1px solid ${COLORS.emeraldBorder}`,
+                  fontFamily: FONTS.sans,
+                  fontSize: 17,
+                  fontWeight: 700,
+                  color: COLORS.emerald,
+                }}
+              >
+                ✦ {val}
+              </span>
+            ))}
+          </div>
+          <div style={{ fontFamily: FONTS.sans, fontSize: 17, color: COLORS.inkSecondary, paddingLeft: 38 }}>
+            瞬间生成完整 4 场 13 节点全新故事骨架，直接衔接「边写边画」开写！
+          </div>
         </div>
       </div>
 
@@ -209,28 +290,28 @@ const BlueprintMorphBeat: React.FC = () => {
       <div
         style={{
           position: 'absolute',
-          left: 656,
-          top: 204,
+          left: 694,
+          top: 196,
           opacity: winS,
           transform: `translateY(${interpolate(winS, [0, 1], [34, 0])}px)`,
         }}
       >
         <TiltStage3D
-          rotateY={interpolate(frame, [0, 110, 200], [-6, -2.5, -1.2], {
+          rotateY={interpolate(frame, [0, 140, 260], [-5.5, -2.2, -1.0], {
             extrapolateLeft: 'clamp',
             extrapolateRight: 'clamp',
           })}
-          rotateX={2.0}
+          rotateX={1.8}
         >
           <LightWindowFrame
             title={
               appliedT < 0.5
-                ? 'Story Logic Studio — 故事架构模版库 · 槽位填空'
-                : 'Story Logic Studio — 《迷雾灯塔》4 场 13 节点瞬间落图'
+                ? 'Story Logic Studio — ② 故事架构模版库 · 槽位填空'
+                : 'Story Logic Studio — ③ 《迷雾灯塔》全新故事骨架已生成'
             }
-            width={1164}
-            height={786}
-            sheenProgress={interpolate(frame, [106, 152], [0, 1], {
+            width={1130}
+            height={804}
+            sheenProgress={interpolate(frame, [132, 182], [0, 1], {
               extrapolateLeft: 'clamp',
               extrapolateRight: 'clamp',
             })}
@@ -272,7 +353,7 @@ const BlueprintMorphBeat: React.FC = () => {
 const CorporaAndDuelBeat: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const { opacity } = useCrispEnvelope(frame, 210, 12, 12);
+  const { opacity } = useCrispEnvelope(frame, 150, 12, 12);
 
   const headS = spring({ frame: frame - 4, fps, config: SPRING_CRISP });
   const duelS = spring({ frame: frame - 32, fps, config: SPRING_PUNCH });
@@ -543,14 +624,14 @@ const CorporaAndDuelBeat: React.FC = () => {
 };
 
 /**
- * Act 5 (58–72s, 420 frames): Blueprint Slot Morph (5A) -> 4 Corpora & Adversarial Duel (5B)
+ * Act 5 (58–72s, 420 frames): 3-Step Article-to-Template Recreation (5A: 9.0s) -> 4 Corpora & Duel (5B: 5.0s)
  */
 export const Act5BlueprintAndDuel: React.FC = () => (
   <AbsoluteFill>
-    <Sequence from={0} durationInFrames={210} name="Act5A_SlotMorph_Blueprints">
+    <Sequence from={0} durationInFrames={270} name="Act5A_ArticleToTemplate_Recreate">
       <BlueprintMorphBeat />
     </Sequence>
-    <Sequence from={210} durationInFrames={210} name="Act5B_Corpora_AdversarialDuel">
+    <Sequence from={270} durationInFrames={150} name="Act5B_Corpora_AdversarialDuel">
       <CorporaAndDuelBeat />
     </Sequence>
   </AbsoluteFill>

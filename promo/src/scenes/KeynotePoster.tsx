@@ -56,7 +56,7 @@ export const KeynotePoster: React.FC = () => {
             lineHeight: 1.65,
           }}
         >
-          融合认知计算架构、Dung 纯攻击不动点、因子图留一法与零依赖标准 MCP Server——把「AI 不脑补」做成硬工程机制。
+          融合双极论证不动点、因子图留一法与成组检验、拆书提模版再创作与零依赖标准 MCP Server——把「AI 不脑补」做成硬工程机制。
         </div>
 
         {/* Four Ultra-Clean Minimalist Hairline Pills */}

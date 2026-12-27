@@ -103,7 +103,7 @@ export const Act2DungReduction: React.FC = () => {
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <QuietEyebrow
-            text={phase2B < 0.5 ? '01 · 出身分层 × DUNG 纯攻击图自动归约' : '01 · DUNG PREFERRED 多自洽不动点切换'}
+            text={phase2B < 0.5 ? '01 · 出身分层 × 双极论证不动点' : '01 · DUNG PREFERRED 多自洽不动点切换'}
             opacity={headS}
           />
           <div
@@ -118,7 +118,7 @@ export const Act2DungReduction: React.FC = () => {
           >
             {phase2B < 0.5 ? (
               <>
-                直观标出关系，底层自动归约进 <span style={{ color: COLORS.accent }}>纯攻击不动点</span>。
+                双极论证：<span style={{ color: COLORS.accent }}>支持传递反击 + 攻击击穿证词</span>。
               </>
             ) : (
               <>
@@ -140,7 +140,7 @@ export const Act2DungReduction: React.FC = () => {
             opacity: headS,
           }}
         >
-          Dung (1995) · Kintsch (1988) · Johnson-Laird (2010)
+          Dung (1995) · Cayrol &amp; Lagasquie-Schiex (2005)
         </div>
       </div>
 

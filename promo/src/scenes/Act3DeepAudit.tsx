@@ -470,13 +470,13 @@ const FactorGraphBeat: React.FC = () => {
         }}
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <QuietEyebrow text="02 · 第三道筛 × 因子图留一法灵敏度" opacity={headS} />
+          <QuietEyebrow text="02 · 第三道筛 × 因子图留一法 + 成组检验" opacity={headS} />
           <div style={{ fontFamily: FONTS.sans, fontSize: 50, fontWeight: 800, color: COLORS.ink }}>
-            精确量化每条线索含金量，揪出 <span style={{ color: COLORS.coral }}>0 贡献伪线索</span>。
+            留一法 + 成组检验，精准揪出 <span style={{ color: COLORS.coral }}>0 贡献伪线索</span>。
           </div>
         </div>
         <div style={{ fontFamily: FONTS.mono, fontSize: 15, color: COLORS.inkMuted, paddingBottom: 6 }}>
-          Poole (1993) · FactorGraph LOO ΔlogOdds · VOC Max-Heap
+          Poole (1993) · LOO + 成组检验 · 优先级焦点队列
         </div>
       </div>
 
@@ -499,7 +499,7 @@ const FactorGraphBeat: React.FC = () => {
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <span style={{ fontFamily: FONTS.sans, fontSize: 26, fontWeight: 800, color: COLORS.ink }}>
-            FactorGraph 留一法灵敏度检验（|ΔlogOdds|）
+            FactorGraph 留一法 + 成组检验（|ΔlogOdds|）
           </span>
           <span
             style={{
@@ -619,13 +619,13 @@ const FactorGraphBeat: React.FC = () => {
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <span style={{ fontFamily: FONTS.mono, fontSize: 14, fontWeight: 700, color: COLORS.accentLight }}>
-            VOC MAX-HEAP · 资源理性调度
+            优先级焦点队列 · MAX-HEAP
           </span>
           <span style={{ fontFamily: FONTS.sans, fontSize: 32, fontWeight: 800, color: COLORS.charcoalText }}>
             每轮仅推 Top 1–3 焦点
           </span>
           <span style={{ fontFamily: FONTS.sans, fontSize: 18, color: COLORS.charcoalMuted, lineHeight: 1.5 }}>
-            14 类告警按危害度从 0.98 → 0.45 入堆，彻底告别 AI 一次甩 30 条建议的认知过载。
+            15 类缺陷按固定危害度从 0.98 → 0.45 排序入堆，彻底告别 AI 一次甩 30 条建议的认知过载。
           </span>
         </div>
 
@@ -666,7 +666,7 @@ const FactorGraphBeat: React.FC = () => {
         </div>
 
         <div style={{ fontFamily: FONTS.mono, fontSize: 14, color: COLORS.charcoalMuted }}>
-          Russell &amp; Wefald (1991) · Value of Computation
+          固定危害度分级排序 · 自动标记联合必要线索组
         </div>
       </div>
     </AbsoluteFill>
