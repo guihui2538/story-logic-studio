@@ -11,7 +11,7 @@ description: >
 
 # Story Logic Studio — 全生命周期故事与剧本逻辑工坊
 
-**Story Logic Studio** 将认知推理架构（Swanson 共性桥接 + Johnson-Laird 5 槽位场景与认知边界 + Kintsch/Dung 纯攻击图不动点 + Poole/FactorGraph 合理性灵敏度 + VOC 最大堆焦点调度）落地为一套**三轨互通**的创作与审计工作流：
+**Story Logic Studio** 将结构化叙事审计架构（Swanson 共性桥接 + 5 槽位场景与角色已知信息追踪 + 双极论证与 Dung 不动点 + Poole/FactorGraph 留一法与成组灵敏度 + 固定优先级最大堆焦点队列）落地为一套**三轨互通**的创作与审计工作流：
 
 - **轨道 1（跨平台 Agent Skill）**：通过本 Skill 执行从零搭建、原文反抓、三道筛逻辑审计、长篇增量省 Token 写作、拆书存模版与双智能体对抗审稿；
 - **轨道 2（零依赖标准 MCP Server）**：通过 `mcp_server/server.py`（stdio JSON-RPC 2.0，零第三方包）直接向 Antigravity、Claude Desktop/Code、Cursor、Windsurf、Codex、OpenClaw 暴露 **12 个原生 MCP Tools**、静态/动态语料与账本 **Resources** 及 **5 套工作流 Prompts**；
@@ -32,7 +32,7 @@ description: >
    - **`Candidate` / `Hyp`**：AI 门 A 派生灵感或门 B 修复假设，**默认永远为 `pending`，绝不静默转正为 `Fact`**；
    - **`Gap`**：原文反抓发现的因果断层、跳步或动机空白，**严禁 AI 擅自替原文圆上**。
 2. **原文反抓必须溯源**：从原文抽取的任何事实/证词/规则必须填 `source_ref`（如 `Ch03#P12`、`Ep04@00:38`、`Sc09#L14`）；原文未写的衔接一律标 `Gap`。
-3. **单轮焦点克制（VOC 认知减负）**：每轮只向作者抛出 **Top 1–3 个最高优先级问题**，严禁一次甩出十几条清单造成过载。
+3. **单轮焦点克制（防认知过载）**：每轮只向作者抛出 **Top 1–3 个最高优先级问题**，严禁一次甩出十几条清单造成过载。
 4. **多选项 +“其他”交互**：凡遇不确定情节点、冲突修复或候选转正，必须提供 **2–3 个具体可落地选项 +“其他（按你的想法自定义）”**，由作者拍板后才锁定入账。
 5. **先跑引擎再给结论**：一旦存在 `story_ledger.json`，逻辑审核必须调用 `engine/story_audit.py` 输出客观计算结果，禁止仅凭主观感觉空口点评。
 
@@ -49,9 +49,9 @@ description: >
 | **`Hyp`** | 门 B 修复假设 / 竞争反转方案 | **`pending`** | 允许并行竞争，由 Dung `Preferred` 不动点与 Mode 4 盲推淘汰 |
 | **`Gap`** | 原文反抓发现的因果跳步/黑箱 | **`open`** | **禁止脑补填平！**直接触发 `LOGIC_GAP`（0.85），若被下游 `requires` 依赖更触发 `CASCADE_FAILURE`（0.90） |
 
-### 1.2 直观语义边速查表（引擎自动归约为 Dung 纯攻击图）
+### 1.2 直观语义边速查表（引擎自动构建双极论证与 Dung 攻击图）
 
-创作者与 AI 只需使用人类直觉的 8 种语义边（方向均为 `source → target`），引擎在底层自动构造对立与前提攻击边：
+创作者与 AI 只需使用人类直觉的 8 种语义边（方向均为 `source → target`），引擎基于双极论证（支持传递反击）与 Dung (1995) 攻击图自动求解不动点：
 - `supports`（佐证/支持）｜ `attacks`（直接反驳）｜ `contradicts`（双向互斥/吃书）｜ `requires`（`source` 依赖必要前提 `target`）
 - `undermines`（击穿证词 `P_honest` 或推导前提）｜ `foreshadows`（伏笔回收指向）｜ `answers`（回答 `Question`）｜ `learns`（场景向节点揭示线索）
 
@@ -138,9 +138,9 @@ description: >
    ```
 2. **四大模块体检解读**：
    - **5 槽位时空与信息差**：优先锁定 `EPISTEMIC_LEAK`（角色未学先知，优先级 0.98）与 `SPATIOTEMPORAL_CONFLICT`（同时间分身，0.94）；
-   - **第一道筛（Dung 纯攻击图不动点）**：排查 `HARD_CONFLICT`（吃书/锁定事实被击倒）、`CASCADE_FAILURE`（前提坍塌）、`LOGIC_GAP` 与 `MULTI_INTERPRETATION_TIEBREAK`（多 Preferred 自洽分支平局）；
+   - **第一道筛（双极论证与 Dung 不动点）**：排查 `HARD_CONFLICT`（吃书/锁定事实被击倒）、`CASCADE_FAILURE`（前提坍塌）、`LOGIC_GAP`、`MULTI_INTERPRETATION_TIEBREAK`（多 Preferred 自洽分支平局）与超限时提示的 `PREFERRED_TRUNCATED`（0.48）；
    - **第二道筛（孤岛与契诃夫之枪）**：识别 `UNPAID_FORESHADOW`（遗忘伏笔）与 `ISLAND`（死水孤岛），尊重并保留 `red_herring` 与 `cold_backup`；结合 `bridges` 输出的 **Swanson ABC 共性桥接** 帮作者顺手回收旧伏笔；
-   - **第三道筛（Poole 合理性 + FactorGraph 灵敏度）**：揪出 `DEUS_EX_MACHINA_RISK`（0.80，未埋线高巧合）、`OOC_RISK`（0.79，违背动机），若含 `factor_model` 则检查单线索留一法 `ΔlogOdds` 识别 `REDUNDANT_CLUE`（0.58，`< 0.05` 伪关键线索）。
+   - **第三道筛（合理性与 FactorGraph 留一法 + 成组灵敏度）**：揪出 `DEUS_EX_MACHINA_RISK`（0.80，未埋线高巧合）、`OOC_RISK`（0.79，违背动机），若含 `factor_model` 则通过单条留一法与成组离开检验（`jointly_necessary_groups`）识别真实 `REDUNDANT_CLUE`（0.58，单条与小组 `|ΔlogOdds|` 均 `< 0.05`）。
 3. **分批修复与复检**：按 `focus_queue` 每次只带作者解决 **Top 1–3** 个问题（给出选项 A/B/C + 其他），修改账本后重跑 `audit` 验证闭环。若检测到严重的多解平局或反转合理性存疑，建议转入 Mode 4 压测。
 
 ### Mode 4 · 双智能体对抗审稿 / 诡计压测（Adversarial Review）

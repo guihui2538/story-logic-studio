@@ -1,6 +1,6 @@
 # 逻辑审计细则与多选项修复对话指南（Mode 3 · Audit）
 
-> 本文档定义 **Story Logic Studio** 三道淘汰筛、5 槽位时空/信息差审计、Swanson 共性桥接雷达与 Max-Heap 焦点队列的操作判据，以及 AI Agent 向作者反馈问题时的**多选项不脑补修复协议**。
+> 本文档定义 **Story Logic Studio** 三道淘汰筛、5 槽位时空/信息差审计、Swanson 共性桥接雷达与固定优先级最大堆焦点队列的操作判据，以及 AI Agent 向作者反馈问题时的**多选项不脑补修复协议**。
 
 ---
 
@@ -21,15 +21,15 @@
 
 ---
 
-## 2. 直观边 → Dung 纯攻击图自动归约规则
+## 2. 直观边 → 双极论证与 Dung 攻击图归约规则
 
-作者与 AI 标注时使用符合人类直觉的 8 种有向边；`engine/story_audit.py` 在底层自动将其归约为 **Dung (1995) 单边纯攻击框架 $AF=(A, R)$** 求解 Grounded（铁板底座）与 Preferred（自洽极大分支）：
+作者与 AI 标注时使用符合人类直觉的 8 种有向边；`engine/story_audit.py` 基于双极论证（Cayrol & Lagasquie-Schiex, 2005）与 Dung (1995) 攻击框架求解 Grounded（铁板底座）与 Preferred（自洽极大分支，超 `|U|>24` 或 `80,000` 步时诚实发出 `PREFERRED_TRUNCATED` 0.48 提示）：
 
-| 账本边 `kind` | 作者视角含义 | 引擎底层 Dung 纯攻击归约 |
+| 账本边 `kind` | 作者视角含义 | 引擎底层论证图归约 |
 | :--- | :--- | :--- |
 | `attacks` | `source` 直接反驳/否定 `target` | `source → target` |
 | `contradicts` | 两者不可共存（双向互斥） | `source → target` 且 `target → source` |
-| `supports` | `source` 佐证/支持 `target` | 自动建对立节点 `not_<target>`（双向互斥），并连 `source → not_<target>`（反击对立面即防御 `target`） |
+| `supports` | `source` 佐证/支持 `target` | **双极传递性支持攻击**：不注入 `not_<target>`；若 `source`（经 `supports` 传递）支持 `target` 且 `target` 直接攻击 `C`，则派生 `source → C`（支持者被击倒不会拖累无攻击的 `target`，而 `IN` 支持者能干净打破 `target ↔ C` 平局） |
 | `requires` | `source` 依赖必要前提 `target` | 引入 `not_prem_<target>`：`target → not_prem_<target>` 且 `not_prem_<target> → source`（若 `target` 是未解决的 `Gap`，直接 `missing_gap_<target> → source`） |
 | `undermines` | `source` 动摇证词诚实度或推论前提 | 若 `target` 为 `Claim`，精准攻击其 `P_honest_<target>`（配合 `P_honest → not_P_honest → target`）；否则攻击 `P_valid_<target>` |
 | `learns` | 场景（`Scene`）向节点（`Node`）揭示线索/信息 | 作画布连线与知识流补充记录，不构成逻辑攻击也不直接计入第 2 筛无向逻辑连通 |
@@ -51,7 +51,7 @@
 | **`UNRESOLVED_GOAL`** | **0.75** | `Q_goal` 主线靶心问题尚未被任何存活的 `IN` 节点通过 `answers` 回答 | A. 明确最终答案节点并补齐证据链；B. 拆解为分卷子问题（`Q_goal` 分阶段闭环）；C. 其他 |
 | **`PENDING_APPROVAL`** | **0.62** | 存在尚未被作者拍板的 `Candidate` 或 `Hyp`（`status: "pending"`） | A. 拍板转正为正式 `Fact`/`Rule`；B. 修改措辞后采纳；C. 丢弃或移入 `cold_backup`；D. 其他 |
 
-### 3.2 5 槽位时空与信息差审计（Johnson-Laird + Epistemic）
+### 3.2 5 槽位时空与角色已知信息集合审计（Epistemic & Spatiotemporal）
 
 | 问题代码 | 默认优先级 | 触发条件 | AI 多选项修复策略 |
 | :--- | :---: | :--- | :--- |
@@ -76,7 +76,7 @@
 | :--- | :---: | :--- | :--- |
 | **`DEUS_EX_MACHINA_RISK`** | **0.80** | `assumptions_cost.unseeded_assumptions >= 2` 或 `coincidence_level == "high"`（逻辑虽自洽但靠多重未埋线巧合硬圆） | 拆出其中的隐藏假设，提前 2 场以上埋入 `Foreshadow` 或改为由角色主动筹谋推动（用 `Rule` + 因果换掉巧合）。 |
 | **`OOC_RISK`** | **0.79** | `assumptions_cost.ooc_risk == true`（角色为推进剧情违背自身 `core_motivation` 强行降智/性情大变） | 补写中间情绪刺激事件改变动机，或改由符合该动机的另一角色执行动作。 |
-| **`REDUNDANT_CLUE`** | **0.58** | 若账本包含 `factor_model`，引擎计算每个证据对目标命题的留一法 **`ΔlogOdds`**；若 `\|ΔlogOdds\| < 0.05` 则判定为冗余/伪关键线索 | 往往说明该证据在概率图上已被其他硬证据 **d-分离（条件独立/冗余）**，或缺少中间隐变量承载它的证明作用（参考教学关 `K06` 案例），应检查推理链是否真的用上了这条线索，或降级为 `red_herring`！ |
+| **`REDUNDANT_CLUE`** | **0.58** | 若账本包含 `factor_model`，引擎计算单条留一法与小组离开检验（`|E|<=10` 查 2–3 元组，`|E|<=15` 查 2 元组）；**仅当单条与全部含该线索的小组 `\|ΔlogOdds\|` 均 `< 0.05`** 时判为冗余（联合互证线索标为 `joint` 并输出 `jointly_necessary_groups` 免误报） | 说明该证据在概率图上已被其他硬证据 **d-分离（条件独立/真正冗余）**，或缺少中间隐变量承载它的证明作用，应检查推理链是否真的用上了这条线索，或降级为 `red_herring`！ |
 
 ### 3.5 Swanson ABC 共性桥接机会（`BRIDGE_OPPORTUNITY`，优先级 0.45）
 
@@ -86,9 +86,9 @@
 
 ---
 
-## 4. Max-Heap 焦点调度与分批交互规则（防认知过载）
+## 4. 固定优先级最大堆调度与分批交互规则（防认知过载）
 
-审计引擎可能一次性扫出十几个问题。AI **严禁一次甩出十几道题轰炸作者**，也**严禁自己一口气全改完**！遵循元推理 VOC（计算收益 vs. 认知代价）原则：
+审计引擎可能一次性扫出十几个问题。AI **严禁一次甩出十几道题轰炸作者**，也**严禁自己一口气全改完**！按固定优先级最大堆队列（15 类告警，从 `0.98` 到 `0.45`，含 `0.48 PREFERRED_TRUNCATED` 枚举截断提示）分批收敛：
 
 1. **只取堆顶 Top 1–3**：每轮仅挑 `focus_queue` 排名前 1–3 位（优先处理 `0.90+` 致命伤：信息差穿帮 > 硬冲突 > 时空分身 > 级联坍塌）。
 2. **一题一卡、多选项 +“其他”**：每个问题严格按以下四行输出：

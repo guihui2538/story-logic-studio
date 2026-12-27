@@ -3,19 +3,20 @@
 [简体中文](README.md) | **English**
 
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](engine/story_audit.py)
-[![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero%20(Stdlib%20Only)-059669)](docs/ARCHITECTURE_PAPER.md)
+[![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero%20(Stdlib%20Only)-059669)](docs/DESIGN.md)
 [![MCP Ready](https://img.shields.io/badge/MCP-12%20Tools%20%7C%20stdio-0071E3)](mcp_server/README.md)
 [![Agent Skill](https://img.shields.io/badge/Agent%20Skill-Antigravity%20%7C%20Claude%20%7C%20Codex-6366F1)](SKILL.md)
 [![ComfyUI-Style WebUI](https://img.shields.io/badge/WebUI-Light%20%26%20Dark%20Canvas-0F172A)](#visual-story-canvas-track-3-webui)
 [![License: MIT](https://img.shields.io/badge/License-MIT-D97706)](LICENSE)
 
-> **Engineering "no silent hallucination" into a deterministic audit engine, standard MCP server, and visual node-graph studio for novels, screenplays, vertical short dramas, and mystery scripts.**
+> **Engineering "no silent hallucination" into a deterministic audit engine: deconstruct great articles into reusable story blueprints and recreate new stories from them, write paragraph-by-paragraph as your flowchart grows (saving 85%–98% context tokens), connect any Agent via zero-dependency MCP, and inspect everything on a Light/Dark visual canvas.**
 
 **Story Logic Studio** is an open-source, full-lifecycle story construction, reverse-outlining, and logic auditing workbench. All three tracks share a single source of truth (`story_ledger.json` v2.0), a reusable blueprint library (`assets/blueprints/`), and a **100% Python 3.10+ stdlib-only engine** (`engine/story_audit.py`):
 
-- **Track 1 · Cross-Platform AI Agent Skill ([`SKILL.md`](SKILL.md))**: Works with Antigravity, Claude Code, Codex, and OpenClaw across 4 modes — Guided Building, Zero-Hallucination Reverse Extraction, Three-Sieve Auditing, and Designer-vs-Detective Adversarial Review.
+- **Core Creative Loop · Deconstruct Great Articles → Save Templates → Recreate New Stories**: Paste any standout novel chapter, hit short-drama script, or reference article to strip concrete names, locations, and props into reusable `{{ROLE_1}}` / `{{LOC_1}}` / `{{PROP_1}}` slots saved to `assets/blueprints/` (via LLM or zero-API-key offline deconstruction). Next time, bind your own characters and setting to instantiate a complete structural skeleton and write from it immediately.
+- **Track 1 · Cross-Platform AI Agent Skill ([`SKILL.md`](SKILL.md))**: Works with Antigravity, Claude Code, Codex, and OpenClaw across Guided Building, Zero-Hallucination Reverse Extraction, Blueprint Extraction/Reuse, Three-Sieve Auditing, and Designer-vs-Detective Adversarial Review.
 - **Track 2 · Zero-Dependency MCP Server ([`mcp_server/server.py`](mcp_server/README.md))**: Standard JSON-RPC 2.0 over `stdio` exposing **12 logic & authoring tools**, **15+ static/dynamic resources**, and **5 workflow prompts** to any MCP-compatible Agent platform.
-- **Track 3 · ComfyUI-Style Visual Canvas (`webui/`)**: Zero Node.js and zero external CDN dependencies with **1-click Light & Dark studio themes**, **Live Write-to-Graph** (saving **85%–98% context tokens** by feeding compact graph nodes instead of full prose), a **Docked Persistent AI Sidebar**, and a **Story Blueprint Library**.
+- **Track 3 · ComfyUI-Style Visual Canvas (`webui/`)**: Zero Node.js and zero external CDN dependencies with **1-click Light & Dark studio themes**, **Live Write-to-Graph** (saving **85%–98% context tokens** by feeding compact graph nodes instead of full prose), a **Docked Persistent AI Sidebar**, and an integrated **Blueprints Library**.
 
 ---
 
@@ -24,7 +25,7 @@
 [![Story Logic Studio Video Overview](assets/showcase/keynote_poster.png)](assets/showcase/story_logic_studio_keynote.mp4)
 
 > **[▶ Watch the 86-Second Animated Overview (1920×1080 · 30fps · H.264 + Stereo Audio)](assets/showcase/story_logic_studio_keynote.mp4)**  
-> Walks through long-form writing failure modes, node provenance & live Dung Preferred branch switching, epistemic leak radar, Swanson foreshadowing bridges & FactorGraph clue sensitivity, Live Write-to-Graph (saving up to **98.2%** context tokens vs. 50k-character manuscripts), entity-invariant blueprint extraction/instantiation, 12-tool MCP connectivity, and Light/Dark theme switching. Animation source lives in `promo/`.
+> Walks through long-form writing failure modes, node provenance & bipolar argumentation fixed-point switching, epistemic leak radar, Swanson foreshadowing bridges & FactorGraph clue sensitivity, Live Write-to-Graph (saving up to **98.2%** context tokens vs. 50k-character manuscripts), **deconstructing great articles into reusable templates and recreating new stories**, 12-tool MCP connectivity, and Light/Dark theme switching. Animation source lives in `promo/`.
 
 ---
 
@@ -34,7 +35,7 @@ Start using the workbench immediately in **3 simple steps**:
 
 | Step | What You Do | What the Engine Does |
 | :-: | :--- | :--- |
-| **1. Add Story / Write Live / Apply Blueprint** | Pick the **starter tutorial**, start from a **3-card blank canvas**, write paragraph-by-paragraph in **`✍️ Write-to-Graph`**, or deconstruct/apply a saved skeleton in **`📚 Blueprints`** | Grows scenes and typed cards cleanly to the right without altering layout or fabricating missing causality — **feeding compact graph nodes instead of 50k words saves 85%–98% tokens** |
+| **1. Deconstruct & Reuse / Write Live** | Paste a great article in **`📚 Blueprints`** to save a reusable skeleton and bind your own characters, or write paragraph-by-paragraph in **`✍️ Write-to-Graph`** / pick the starter tutorial | Abstracts reference works into parameterized templates or grows typed cards cleanly to the right without fabricating causality — **compact graph nodes save 85%–98% tokens vs. full prose** |
 | **2. Wire Logic & Co-Write Side-by-Side** | Arrange cards and drag semantic wires on the canvas (**`☀️ Light` / `🌙 Dark`** toggleable) while the docked **`✦ AI Assistant`** stays open beside your graph | Externalizes plot memory into 2D space; click **`📖 Legend`** anytime for a 1-page visual reference of all colors and shortcuts |
 | **3. Audit & Fix with Plain Explanations** | Click **`▶ Run Audit`** to rank defects by severity; click any issue card to **Focus Spotlight** the affected nodes while dimming unrelated cards | Displays offline **Suggested Fix Options** right inside every card (or lets the docked AI propose pending patches), then re-audits instantly |
 
@@ -45,15 +46,15 @@ uv run python webui/server.py --port 8765 --open
 
 ---
 
-## Architecture Overview & Technical Paper
+## Architecture Overview & Design Document
 
-> **📄 For full formal definitions, five core data structures, Dung pure-attack auto-reduction rules, empirical benchmarks, engineering boundaries, and all 31 verified academic & narratology citations, read the dedicated framework paper: [`docs/ARCHITECTURE_PAPER.md`](docs/ARCHITECTURE_PAPER.md)**
+> **📄 For exact data structures, Cayrol (2005) bipolar support semantics, FactorGraph single + group leave-out formulas, known caps/limitations, and evaluation plan, read: [`docs/DESIGN.md`](docs/DESIGN.md)**
 
 ```mermaid
 flowchart LR
     subgraph CORE["Zero-Dependency Core (Python 3.10+ Stdlib)"]
         LEDGER["story_ledger.json v2.0 + assets/blueprints/ Library"]
-        ENGINE["engine/story_audit.py (5-Slot Epistemic · Dung Attack Graph · 3 Sieves · FactorGraph · VOC Heap · Compact Context)"]
+        ENGINE["engine/story_audit.py (5-Slot Epistemic · Bipolar & Dung Graph · 3 Sieves · FactorGraph · Priority Heap · Compact Context)"]
         LEDGER <--> ENGINE
     end
 
@@ -68,12 +69,12 @@ flowchart LR
     ENGINE <--> T3
 ```
 
-**Five Hard Engineering Safeguards**:
-1. **Strict Provenance Discipline**: Separates objective `Fact`, speaker-attributed `Claim` (auto-gated by attackable `P_honest`), world `Rule`, `Foreshadow`, and explicit `Gap`. AI-derived `Candidate`/`Hyp` nodes remain `pending` until explicitly promoted by the author.
-2. **Chronological Epistemic & Spatiotemporal Tracking**: Walks scenes by internal timeline `order` to catch `EPISTEMIC_LEAK` (`0.98`, character acting on information not yet learned) and `SPATIOTEMPORAL_CONFLICT` (`0.94`, same character in two locations at once).
-3. **Intuitive Edges → Pure Dung (1995) Auto-Reduction**: Authors wire intuitive `supports` / `attacks` / `contradicts` / `requires` / `undermines` edges; the engine auto-reduces them into a pure attack graph to compute unique **Grounded** truth and all competing **Preferred** self-consistent extensions.
-4. **Three Sieves & Clue Sensitivity**: Sieve 1 catches hard retcons, premise cascades, and multi-interpretation tiebreaks; Sieve 2 (with set-union multi-rule provenance) separates forgotten Chekhov's Guns from intentional `red_herring` and `cold_backup` nodes while proposing **Swanson ABC** cross-scene bridges; Sieve 3 flags Deus Ex Machina / OOC risks and runs exact FactorGraph leave-one-out `ΔlogOdds` to spot redundant "fake key clues".
-5. **Graph-Memory Compression & Entity-Invariant Blueprints**: Incremental writing passes only compact graph nodes (saving **85%–98%** tokens vs. 50k-character prose), and any great reference work can be stripped into reusable `{{ROLE_1}}` / `{{LOC_1}}` / `{{PROP_1}}` slots for future stories.
+**Five Core Engineering Mechanisms**:
+1. **Deconstruct Great Articles → Save Templates → Recreate New Stories**: Entity-invariant abstraction strips concrete characters, locations, and props from any strong chapter or script into `{{ROLE_1}}` / `{{LOC_1}}` / `{{PROP_1}}` slots saved to `assets/blueprints/`, preserving causal and epistemic topology for 1-click reuse on your next story.
+2. **Strict Provenance Discipline**: Separates objective `Fact`, speaker-attributed `Claim` (auto-gated by attackable `P_honest`), world `Rule`, `Foreshadow`, and explicit `Gap`. AI-derived `Candidate`/`Hyp` nodes remain `pending` until explicitly promoted by the author.
+3. **Chronological Knowledge Set-Union & Spatiotemporal Audit**: Walks scenes in causal `order` tracking each character's cumulative learned set to flag `EPISTEMIC_LEAK` (`0.98`) and `SPATIOTEMPORAL_CONFLICT` (`0.94`).
+4. **Bipolar Argumentation (Cayrol 2005) + Dung (1995) Fixed Points**: `supports` derives transitive supported attacks to resolve contradictions cleanly without harming unattacked targets; solves Grounded and Preferred extensions with honest truncation reporting (`PREFERRED_TRUNCATED` when `|U| > 24` or `80,000` steps).
+5. **Three Sieves, Group Clue Sensitivity & Graph-Memory Compression**: Sieve 1 catches retcons and cascades; Sieve 2 (with set-union multi-rule provenance) separates forgotten Chekhov's Guns from intentional `red_herring` / `cold_backup` nodes and surfaces **Swanson ABC** bridges; Sieve 3 flags Deus Ex Machina / OOC risks and runs **LOO + small-group leave-out** (`jointly_necessary_groups`) in `FactorGraph`; incremental writing passes only compact graph nodes (saving **85%–98%** tokens vs. 50k-character prose).
 
 ---
 
@@ -83,16 +84,16 @@ flowchart LR
 uv run python webui/server.py --port 8765 [--host 127.0.0.1] [--open]
 ```
 
+- **Top `Blueprints` Library (`assets/blueprints/` — Deconstruct & Recreate)**: Paste any strong chapter/script (AI or **1-click offline extraction**) or abstract your current canvas into reusable parameterized slots. Ships with 3 curated starter blueprints (mystery alibi reversal, 10-episode vertical short-drama hook, web-novel golden-3-chapter rules twist); fill in your new characters/setting and click **Apply Blueprint** to start writing immediately.
 - **Left Dual-Tab Pane (`Node Library` ↔ `Live Write-to-Graph`)**: Write paragraph-by-paragraph and watch nodes & edges grow to the right without disturbing existing positions. Supports **LLM incremental extraction**, **zero-API-key instant offline extraction**, a 1-click 3-paragraph live demo, auto-sync on blank line, clickable synced paragraph stream with Focus Spotlight, and full manuscript export.
 - **Right Persistent 3-Tab Pane (`AI Assistant` | `Inspector` | `Audit Radar`)**: Stays docked beside the canvas without blocking it. Displays live token-savings metrics, 1-hop focus context toggle, inspectable compact prompt preview, 5 context-aware action chips, and inline **"Add to Canvas (Pending)"** buttons on AI patch bubbles. Fully usable offline without an API key; optional OpenAI/DeepSeek/Ollama/OpenRouter keys stay strictly in browser `localStorage` and proxy via `/api/llm/proxy`.
-- **Top `Blueprints` Library (`assets/blueprints/`)**: Paste any strong chapter/script (AI or **1-click offline extraction**) or abstract your current canvas into reusable parameterized slots. Ships with 3 curated starter blueprints (mystery alibi reversal, 10-episode vertical short-drama hook, web-novel golden-3-chapter rules twist).
 - **Light & Dark Studio Themes + Guided Onboarding**: Instant flicker-free **Gallery Light** (`#f5f6f8`) / **Obsidian Dark** (`#0f1117`) switching (`sls_theme` in `localStorage`) with theme-aware SVG wires and `<canvas>` minimap; includes Welcome Launcher, 6-Step Interactive Spotlight Guided Tour, Visual Legend modal, Focus Spotlight dimming with `[Show All]`, and responsive layouts verified at both `1280×800` and `1440×900`.
 
 ---
 
 ## MCP Server Quick Setup (Track 2 · Zero-Dependency)
 
-[`mcp_server/server.py`](mcp_server/README.md) implements standard **Model Context Protocol (JSON-RPC 2.0 over `stdio`)** using **100% Python stdlib** (supports both NDJSON and `Content-Length` input framing with strict UTF-8 binary I/O). Exposes **12 Tools**, **15+ static/dynamic Resources**, and **5 Workflow Prompts** (see full reference in [`mcp_server/README.md`](mcp_server/README.md)).
+[`mcp_server/server.py`](mcp_server/README.md) implements standard **Model Context Protocol (JSON-RPC 2.0 over `stdio`)** using **100% Python stdlib** (supports both NDJSON and `Content-Length` input framing with strict UTF-8 binary I/O). Exposes **12 Tools** (including `story_extract_blueprint` and `story_apply_blueprint`), **15+ static/dynamic Resources**, and **5 Workflow Prompts** (see full reference in [`mcp_server/README.md`](mcp_server/README.md)).
 
 Replace `<PATH_TO_REPO>` with your local absolute path to this repository:
 
@@ -132,9 +133,9 @@ Agents progressively load domain-specific reference corpora on demand under `ref
 | :--- | :--- | :--- |
 | [`webnovel_patterns.md`](references/corpora/webnovel_patterns.md) | Serialized Web Novels | Golden 3 Chapters, 5-step payoff loops, 4 cliffhanger hooks, 5 genre retcon pitfalls, Swanson long-arc callback patterns |
 | [`screenplay_and_shortdrama.md`](references/corpora/screenplay_and_shortdrama.md) | Screenplays · Short Dramas · Mystery Scripts | 3-Act & Save the Cat 15-beat ledger mapping, 60–100 ep vertical short-drama paywall structures, 6 continuity blunder templates |
-| [`mystery_tricks_and_reversals.md`](references/corpora/mystery_tricks_and_reversals.md) | Mystery & Plot-Twist Fiction | 6 impossibility categories, 21 verified classic reference works, physics/psychology trick templates, 5 reversal types, anti-cliché checklists |
+| [`mystery_tricks_and_reversals.md`](references/corpora/mystery_tricks_and_reversals.md) | Mystery & Plot-Twist Fiction | 6 impossibility categories, 21 classic reference works, physics/psychology trick templates, 5 reversal types, anti-cliché checklists |
 | [`adversarial-review.md`](references/adversarial-review.md) | **Mode 4 · Designer vs. Detective** | Strictly information-isolated Mode A (6-axis flaw hunting) + Mode B (blind deduction without spoilers) + 5-axis 50-point rubric |
-| [`literature_foundations.md`](references/corpora/literature_foundations.md) | Theoretical & Academic Foundations | 23 verified cognitive/logic/neuroscience papers (with DOIs) + 8 classic narratology & screenwriting works |
+| [`literature_foundations.md`](references/corpora/literature_foundations.md) | Background References | Cognitive, argumentation, probabilistic graph, and narratology reference notes |
 
 ---
 
@@ -147,17 +148,19 @@ Copy this repository directory into your platform's Skills folder:
 
 ### 2. Run the Zero-Dependency CLI Engine (4 Built-in Examples + 3 Starter Blueprints)
 ```powershell
-# Validate and run full 5-structure logic audit
+# Validate and run full logic audit
 uv run python engine/story_audit.py validate assets/examples/example_mystery_novel.json
 uv run python engine/story_audit.py audit assets/examples/example_mystery_novel.json --top-k 5
+
+# Deconstruct a reference story/ledger into a reusable blueprint & instantiate a new story from it
+uv run python engine/story_audit.py blueprint-extract assets/examples/example_mystery_novel.json --name "Alibi Reversal Skeleton" --out my_bp.json
+uv run python engine/story_audit.py blueprint-apply assets/blueprints/bp_mystery_alibi_reversal.json --title "Fog Island Lighthouse" --bind ROLE_1=Lin --bind LOC_1=Lighthouse --out new_story.json
 
 # Build compact token-saving graph context (optional 1-hop --focus & savings estimate)
 uv run python engine/story_audit.py context assets/examples/example_mystery_novel.json --focus H_wpn_brass,H_wpn_ice --raw-chars 50000
 
-# Swanson bridges, blueprint extraction/instantiation, and Markdown outline/report export
+# Swanson bridges and Markdown outline/report export
 uv run python engine/story_audit.py bridges assets/examples/example_short_drama.json --limit 10
-uv run python engine/story_audit.py blueprint-extract assets/examples/example_mystery_novel.json --name "Alibi Reversal Skeleton" --out my_bp.json
-uv run python engine/story_audit.py blueprint-apply assets/blueprints/bp_mystery_alibi_reversal.json --title "Fog Island Lighthouse" --bind ROLE_1=Lin --bind LOC_1=Lighthouse --out new_story.json
 uv run python engine/story_audit.py outline assets/examples/example_webnovel_arc.json --out outline.md
 uv run python engine/story_audit.py report assets/examples/example_webnovel_arc.json --top-k 10 --out report.md
 ```
@@ -193,15 +196,17 @@ story-logic-studio/
 ├── LICENSE                                      # MIT License
 ├── .gitignore                                   # Git ignore rules
 ├── docs/
-│   └── ARCHITECTURE_PAPER.md                    # Dedicated Technical Paper (Formalism, Benchmarks & 31 Citations)
+│   └── DESIGN.md                                # System Design Document (Algorithms, Bipolar Semantics, Limits & Eval Plan)
 ├── engine/
 │   ├── __init__.py                              # Engine package exports
-│   └── story_audit.py                           # Zero-dependency Python 3.10+ 5-structure audit, sync, blueprint & CLI engine
+│   └── story_audit.py                           # Zero-dependency Python 3.10+ audit, incremental sync, blueprint & CLI engine
 ├── mcp_server/
 │   ├── __init__.py                              # Track 2 · MCP Server package
 │   ├── server.py                                # Zero-dependency MCP JSON-RPC 2.0 stdio server (12 Tools / 15+ Resources / 5 Prompts)
 │   ├── README.md                                # Platform setup configs & full MCP contract reference
 │   └── test_mcp.py                              # Subprocess stdio end-to-end test suite
+├── tests/
+│   └── test_review_fixes.py                     # Regression tests for bipolar support, group leave-out & truncation
 ├── webui/
 │   ├── server.py                                # Track 3 · Zero-dependency local WebUI, audit, blueprint & LLM proxy server
 │   ├── index.html                               # ComfyUI-style Light/Dark visual canvas shell
@@ -211,11 +216,11 @@ story-logic-studio/
 │   └── app.js                                   # State management, Focus Spotlight radar, Write-to-Graph & Blueprints UI
 ├── references/
 │   ├── ledger-schema.md                         # story_ledger.json v2.0 & Blueprint v1.0 specification
-│   ├── audit-rules.md                           # Three-Sieve rubric, Dung reduction & multi-option repair patterns
+│   ├── audit-rules.md                           # Three-Sieve rubric, bipolar reduction & multi-option repair patterns
 │   ├── extraction-guide.md                      # Mode 2 chunked Map-Reduce reverse-extraction protocol
 │   ├── adversarial-review.md                    # Mode 4 Designer-vs-Detective adversarial review & 50-point rubric
 │   └── corpora/
-│       ├── literature_foundations.md            # 23 verified academic papers (DOIs) + 8 narratology/screenwriting classics
+│       ├── literature_foundations.md            # Background cognitive & narratology reference notes
 │       ├── mystery_tricks_and_reversals.md      # 6 impossibility categories, 21 classic works, physics/psychology tricks & reversals
 │       ├── webnovel_patterns.md                 # Web-novel Golden 3 Chapters, payoff loops, pitfalls & foreshadow callbacks
 │       └── screenplay_and_shortdrama.md         # Screenplay 3-Act/15-Beat, 60–100 ep vertical short-drama & mystery script corpora
