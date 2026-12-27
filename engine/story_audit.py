@@ -174,6 +174,13 @@ ISSUE_PRIORITIES: Dict[str, Tuple[float, str, str, str, str]] = {
         "孤立设定 / 未连主线",
         "这张卡片目前游离在主线悬念和冲突之外，要么接回主线，要么标成烟雾弹或留作后卷冷备份。",
     ),
+    "PREFERRED_TRUNCATED": (
+        0.48,
+        "info",
+        "Preferred 枚举已截断",
+        "多解分支枚举触达上限（结果不完整）",
+        "未决冲突节点超过 24 个或回溯步数触达 80,000 上限，系统已截断搜索并回退为 Grounded 底座，可能遗漏部分自洽解释分支。",
+    ),
     "BRIDGE_OPPORTUNITY": (
         0.45,
         "info",
@@ -198,6 +205,7 @@ class AttackGraph:
         self.nodes: Set[str] = set()
         self.out_edges: Dict[str, Set[str]] = {}
         self.in_edges: Dict[str, Set[str]] = {}
+        self.last_truncation_reason: Optional[str] = None
 
     def add_node(self, nid: str) -> None:
         self.nodes.add(nid)
@@ -264,6 +272,7 @@ class AttackGraph:
         Exact preferred extensions via grounded pre-reduction + conflict-pruned backtracking.
         Returns (extensions, truncated_flag).
         """
+        self.last_truncation_reason = None
         grd = self.grounded_labeling()
         must_in = {n for n, lbl in grd.items() if lbl == "IN"}
         must_out = {n for n, lbl in grd.items() if lbl == "OUT"}
@@ -273,6 +282,10 @@ class AttackGraph:
             return [must_in], False
 
         if len(undec) > max_enum_nodes:
+            self.last_truncation_reason = (
+                f"未决节点数为 {len(undec)}，超过精确枚举上限 {max_enum_nodes}，"
+                "已回退为仅返回 Grounded 底座（Preferred 多解分支不完整）。"
+            )
             return [must_in], True
 
         admissible_sets: List[Set[str]] = []
@@ -305,6 +318,12 @@ class AttackGraph:
             backtrack(idx + 1, chosen, banned)
 
         backtrack(0, set(), must_out)
+
+        if truncated:
+            self.last_truncation_reason = (
+                f"Preferred 回溯搜索达到步数上限 {max_steps}，枚举已截断"
+                f"（未决节点数 {len(undec)}，返回结果可能遗漏部分极大自洽分支）。"
+            )
 
         if not admissible_sets:
             return [must_in], truncated
@@ -959,12 +978,21 @@ def _build_dung_graph(
     fired_rules: List[Dict[str, Any]],
 ) -> Tuple[AttackGraph, Set[str], Dict[str, str]]:
     """
-    Auto-reduce intuitive story edges into a pure Dung AttackGraph.
+    Auto-reduce intuitive story edges into a Dung AttackGraph using bipolar
+    argumentation supported-attack semantics (Cayrol & Lagasquie-Schiex 2005):
+      - `attacks` / `contradicts` / `undermines` / `requires` translate directly.
+      - `supports` does NOT inject `not_<target>`; instead, if A supports B
+        (transitively) and B directly attacks C, a derived supported attack
+        A -> C is added. Thus an unsupported or defeated supporter never turns
+        an unattacked B into UNDECIDED, while an IN supporter of B breaks a
+        B <-> C contradiction in favor of B (B=IN, C=OUT).
     Returns (attack_graph, story_arg_nodes, claim_to_phonest).
     """
     ag = AttackGraph()
     story_arg_nodes: Set[str] = set()
     claim_to_phonest: Dict[str, str] = {}
+    support_adj: Dict[str, Set[str]] = {}
+    direct_attacks: List[Tuple[str, str]] = []
 
     # Add proposition-bearing story nodes (exclude Question and Gap as standalone arguments;
     # Gap participates via missing-premise attacks when another node requires it).
@@ -981,7 +1009,7 @@ def _build_dung_graph(
             ag.add_attack(p_id, not_p)
             ag.add_attack(not_p, nid)
 
-    # Translate intuitive edges into pure attacks
+    # Phase 1: Translate direct attacks, contradictions, necessary premises, undermines, and collect supports
     for ed in edges:
         if not isinstance(ed, dict):
             continue
@@ -995,16 +1023,17 @@ def _build_dung_graph(
         if ekind == "attacks":
             if src in story_arg_nodes and (tgt in story_arg_nodes or tgt in ag.nodes):
                 ag.add_attack(src, tgt)
+                direct_attacks.append((src, tgt))
 
         elif ekind == "contradicts":
             if src in story_arg_nodes and tgt in story_arg_nodes:
                 ag.add_mutual_attack(src, tgt)
+                direct_attacks.append((src, tgt))
+                direct_attacks.append((tgt, src))
 
         elif ekind == "supports":
-            if src in story_arg_nodes and tgt in story_arg_nodes:
-                not_tgt = f"not_{tgt}"
-                ag.add_attack(src, not_tgt)
-                ag.add_mutual_attack(tgt, not_tgt)
+            if src in story_arg_nodes and tgt in story_arg_nodes and src != tgt:
+                support_adj.setdefault(src, set()).add(tgt)
 
         elif ekind == "requires":
             # src requires tgt (tgt is a necessary premise for src)
@@ -1023,14 +1052,16 @@ def _build_dung_graph(
             if src in story_arg_nodes and tgt in story_arg_nodes:
                 if tgt in claim_to_phonest:
                     ag.add_attack(src, claim_to_phonest[tgt])
+                    direct_attacks.append((src, claim_to_phonest[tgt]))
                 else:
                     p_val = f"P_valid_{tgt}"
                     not_p_val = f"not_{p_val}"
                     ag.add_attack(p_val, not_p_val)
                     ag.add_attack(not_p_val, tgt)
                     ag.add_attack(src, p_val)
+                    direct_attacks.append((src, p_val))
 
-    # Translate Gate A fired rules (disjunctive rule_path supports conclusion)
+    # Translate Gate A fired rules (rule_path_k supports conclusion via bipolar support)
     for rec in fired_rules:
         rid = rec["rule_id"]
         cid = rec["conclusion_id"]
@@ -1048,9 +1079,31 @@ def _build_dung_graph(
         exc = rec.get("exception_id")
         if exc and exc in story_arg_nodes:
             ag.add_attack(exc, rp)
-        not_c = f"not_{cid}"
-        ag.add_attack(rp, not_c)
-        ag.add_mutual_attack(cid, not_c)
+        support_adj.setdefault(rp, set()).add(cid)
+
+    # Phase 2: Bipolar supported attacks (Cayrol & Lagasquie-Schiex 2005)
+    # If A supports+ B and B directly attacks C (with C != A), derive supported attack A -> C.
+    if support_adj and direct_attacks:
+        direct_out: Dict[str, Set[str]] = {}
+        for u, v in direct_attacks:
+            direct_out.setdefault(u, set()).add(v)
+
+        for supporter in list(support_adj.keys()):
+            # Compute transitive support closure reachable from `supporter`
+            supported_set: Set[str] = set()
+            stack = list(support_adj.get(supporter, ()))
+            while stack:
+                cur = stack.pop()
+                if cur == supporter or cur in supported_set:
+                    continue
+                supported_set.add(cur)
+                for nxt in support_adj.get(cur, ()):
+                    if nxt not in supported_set and nxt != supporter:
+                        stack.append(nxt)
+            for supported_node in supported_set:
+                for atk_target in direct_out.get(supported_node, ()):
+                    if atk_target != supporter:
+                        ag.add_attack(supporter, atk_target)
 
     return ag, story_arg_nodes, claim_to_phonest
 
@@ -1261,6 +1314,7 @@ def _run_dung_audit(
         "auxiliary_grounded": aux_grounded,
         "preferred_extensions": preferred_views,
         "preferred_truncated": pref_truncated,
+        "preferred_truncation_reason": ag.last_truncation_reason,
         "claim_honesty": claim_honesty,
         "undermined_claims": undermined_claims,
         "attack_edges_count": sum(len(v) for v in ag.out_edges.values()),
@@ -1874,37 +1928,128 @@ def _run_sieve3(
     posteriors: Dict[str, float] = {}
     sensitivity: Dict[str, List[Dict[str, Any]]] = {}
     max_abs_delta_by_clue: Dict[str, float] = {k: 0.0 for k in evidence}
+    max_group_contrib_by_clue: Dict[str, float] = {k: 0.0 for k in evidence}
+    jointly_necessary_groups: List[Dict[str, Any]] = []
+
+    ev_keys = sorted(evidence.keys())
+    max_group_size = 3 if len(ev_keys) <= 10 else (2 if len(ev_keys) <= 15 else 1)
+
+    def _safe_lo(p: float) -> float:
+        pc = max(1e-9, min(1.0 - 1e-9, p))
+        return math.log(pc / (1.0 - pc))
 
     for tgt in targets:
-        posteriors[tgt] = round(fg.infer_marginal(tgt, evidence), 4)
+        base_p = fg.infer_marginal(tgt, evidence)
+        base_lo = _safe_lo(base_p)
+        posteriors[tgt] = round(base_p, 4) + 0.0
         loo = fg.leave_one_out_influence(tgt, evidence)
+
+        # Cache subset marginals (removing subset S of size 0..max_group_size) for fast exact group leave-out
+        subset_cache: Dict[Tuple[str, ...], Tuple[float, float]] = {(): (base_p, base_lo)}
+        for k_sz in range(1, max_group_size + 1):
+            for grp in itertools.combinations(ev_keys, k_sz):
+                if k_sz == 1:
+                    k_only = grp[0]
+                    p_wo = loo[k_only]["p_without"]
+                    subset_cache[grp] = (p_wo, _safe_lo(p_wo))
+                else:
+                    reduced = {ek: ev for ek, ev in evidence.items() if ek not in grp}
+                    p_wo = fg.infer_marginal(tgt, reduced)
+                    subset_cache[grp] = (p_wo, _safe_lo(p_wo))
+
+        # Per-clue conditional marginal contribution across all groups G containing clue_k (size 1..max_group_size):
+        # delta(clue_k | E \ S) = |logOdds(E \ S) - logOdds(E \ (S U {clue_k}))|
+        clue_group_max_for_tgt: Dict[str, float] = {k: abs(loo[k]["delta_log_odds"]) for k in ev_keys}
+        for k_sz in range(2, max_group_size + 1):
+            for grp in itertools.combinations(ev_keys, k_sz):
+                _, lo_wo_grp = subset_cache[grp]
+                for c_k in grp:
+                    rest = tuple(x for x in grp if x != c_k)
+                    _, lo_wo_rest = subset_cache[rest]
+                    cond_shift = abs(lo_wo_rest - lo_wo_grp)
+                    if cond_shift > clue_group_max_for_tgt[c_k]:
+                        clue_group_max_for_tgt[c_k] = cond_shift
+
+        # Identify minimal jointly-necessary groups (size 2..max_group_size):
+        # each member has LOO < 0.05, no proper subset shifts >= 0.05, and removing the full group shifts >= 0.05.
+        found_min_groups: List[Set[str]] = []
+        for k_sz in range(2, max_group_size + 1):
+            for grp in itertools.combinations(ev_keys, k_sz):
+                grp_set = set(grp)
+                if any(prev <= grp_set for prev in found_min_groups):
+                    continue
+                if not all(abs(loo[c_k]["delta_log_odds"]) < 0.05 for c_k in grp):
+                    continue
+                p_wo_grp, lo_wo_grp = subset_cache[grp]
+                grp_dlo = round(base_lo - lo_wo_grp, 4) + 0.0
+                if abs(grp_dlo) < 0.05:
+                    continue
+                # Ensure no proper non-empty subset already causes >= 0.05 shift
+                proper_already_shifts = False
+                for sub_sz in range(1, k_sz):
+                    for sub in itertools.combinations(grp, sub_sz):
+                        if abs(base_lo - subset_cache[sub][1]) >= 0.05:
+                            proper_already_shifts = True
+                            break
+                    if proper_already_shifts:
+                        break
+                if proper_already_shifts:
+                    continue
+                found_min_groups.append(grp_set)
+                jointly_necessary_groups.append({
+                    "target": tgt,
+                    "clues": list(grp),
+                    "labels": [labels.get(c_k, c_k) for c_k in grp],
+                    "p_with": round(base_p, 4) + 0.0,
+                    "p_without_group": round(p_wo_grp, 4) + 0.0,
+                    "delta_p": round(base_p - p_wo_grp, 4) + 0.0,
+                    "delta_log_odds": grp_dlo,
+                })
+
         ranked_items: List[Dict[str, Any]] = []
         for clue_k, metrics in loo.items():
             abs_dlo = abs(metrics["delta_log_odds"])
+            grp_max = round(clue_group_max_for_tgt[clue_k], 4) + 0.0
             if abs_dlo > max_abs_delta_by_clue.get(clue_k, 0.0):
                 max_abs_delta_by_clue[clue_k] = abs_dlo
-            impact = "high" if abs_dlo >= 1.0 else ("medium" if abs_dlo >= 0.2 else ("low" if abs_dlo >= 0.05 else "redundant"))
+            if grp_max > max_group_contrib_by_clue.get(clue_k, 0.0):
+                max_group_contrib_by_clue[clue_k] = grp_max
+            if abs_dlo >= 1.0:
+                impact = "high"
+            elif abs_dlo >= 0.2:
+                impact = "medium"
+            elif abs_dlo >= 0.05:
+                impact = "low"
+            elif grp_max >= 0.05:
+                impact = "joint"
+            else:
+                impact = "redundant"
             ranked_items.append({
                 "clue": clue_k,
                 "label": labels.get(clue_k, clue_k),
                 "evidence_value": evidence[clue_k],
                 "impact_level": impact,
+                "max_group_delta_log_odds": grp_max,
                 **metrics,
             })
-        ranked_items.sort(key=lambda x: (-abs(x["delta_log_odds"]), x["clue"]))
+        ranked_items.sort(key=lambda x: (-max(abs(x["delta_log_odds"]), x["max_group_delta_log_odds"]), x["clue"]))
         sensitivity[tgt] = ranked_items
 
     redundant_clues: List[Dict[str, Any]] = []
     if targets:
-        for clue_k, max_dlo in sorted(max_abs_delta_by_clue.items()):
-            if max_dlo < 0.05:
+        for clue_k in ev_keys:
+            max_dlo = max_abs_delta_by_clue.get(clue_k, 0.0)
+            max_grp = max_group_contrib_by_clue.get(clue_k, 0.0)
+            # Only flag redundant if NEITHER single LOO NOR any group (size <= max_group_size) containing it shifts >= 0.05
+            if max_dlo < 0.05 and max_grp < 0.05:
                 redundant_clues.append({
                     "clue": clue_k,
                     "label": labels.get(clue_k, clue_k),
-                    "max_abs_delta_log_odds": round(max_dlo, 4),
+                    "max_abs_delta_log_odds": round(max_dlo, 4) + 0.0,
+                    "max_group_delta_log_odds": round(max_grp, 4) + 0.0,
                     "detail": (
-                        f"线索 [{clue_k}: {labels.get(clue_k, clue_k)}] 对所有目标的留一法最大"
-                        f" |ΔlogOdds| = {max_dlo:.4f} < 0.05，存在条件独立（d-分离）或冗余“假关键线索”风险。"
+                        f"线索 [{clue_k}: {labels.get(clue_k, clue_k)}] 在单条留一法与组留出（≤{max_group_size}）中"
+                        f"最大 |ΔlogOdds| = {max(max_dlo, max_grp):.4f} < 0.05，存在条件独立（d-分离）或冗余“假关键线索”风险。"
                     ),
                 })
 
@@ -1919,6 +2064,8 @@ def _run_sieve3(
         "sensitivity": sensitivity,
         "primary_target": targets[0] if targets else None,
         "redundant_clues": redundant_clues,
+        "jointly_necessary_groups": jointly_necessary_groups,
+        "group_leave_out_max_size": max_group_size,
     }
     return sieve3_result, factor_audit
 
@@ -2347,6 +2494,26 @@ def _build_focus_queue(
             },
         )
 
+    # 12B. Preferred Enumeration Truncation Notice (0.48)
+    if dung.get("preferred_truncated"):
+        undec_sample = sorted(
+            nid for nid, lbl in (dung.get("grounded") or {}).items() if lbl == "UNDECIDED"
+        )[:10]
+        trunc_reason = dung.get("preferred_truncation_reason") or "Preferred 枚举触达上限，已回退为 Grounded 底座。"
+        push_issue(
+            issue_type="PREFERRED_TRUNCATED",
+            title="Preferred 多解分支枚举已截断（结果不完整）",
+            message=trunc_reason,
+            node_ids=undec_sample,
+            scene_ids=[],
+            question="当前未决互攻节点过多，Preferred 分支搜索已截断，是否需要收束部分冲突或拆分卷纲？",
+            suggested_options=[
+                "为关键竞争假说补充决定性 Fact 证据，减少未决节点数量至 24 个以内",
+                "将非主线支线标为 cold_backup / red_herring 以缩小逻辑图规模",
+                "按卷或按独立案件拆分账本分别审计",
+            ],
+        )
+
     # 13. Top Swanson ABC Bridge Opportunities (0.45)
     for br in bridges[:2]:
         if br["score"] >= 0.45:
@@ -2447,6 +2614,8 @@ def audit_ledger(
         "epistemic_leaks_count": len(epistemic["leaks"]),
         "spatiotemporal_conflicts_count": len(spatiotemporal["conflicts"]),
         "preferred_extensions_count": len(dung["preferred_extensions"]),
+        "preferred_truncated": bool(dung.get("preferred_truncated", False)),
+        "preferred_truncation_reason": dung.get("preferred_truncation_reason"),
         "undermined_claims_count": len(dung["undermined_claims"]),
         "pending_nodes_count": len(dung["pending_nodes"]),
         "logic_gaps_count": len(dung["logic_gaps"]),

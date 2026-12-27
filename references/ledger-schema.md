@@ -136,7 +136,7 @@
 
 | `kind` | 语义 (`source -> target`) | Dung 纯攻击图自动归约规则 | 是否参与第 2 筛连通 |
 | :--- | :--- | :--- | :---: |
-| `supports` | `source` 支持/佐证 `target` | 引入 `not_<target>`：`source → not_<target>` 且 `target ↔ not_<target>` | 是 |
+| `supports` | `source` 支持/佐证 `target` | 双极论证传递支持攻击（Cayrol & Lagasquie-Schiex 2005）：不注入 `not_<target>`；若 `source`（经支持传递闭包）支持 `B` 且 `B` 直接攻击 `C`，则派生支持攻击 `source → C` | 是 |
 | `attacks` | `source` 直接反驳/击倒 `target` | 直接攻击：`source → target` | 是 |
 | `contradicts` | `source` 与 `target` 互不相容 | 双向互攻：`source ↔ target`（若均无外力破局则产生多 Preferred 分支） | 是 |
 | `requires` | `source` 依赖必要前提 `target` | 引入 `not_prem_<target>`：`target → not_prem_<target>` 且 `not_prem_<target> → source`（若 `target` 是未解决的 `Gap`，直接攻击 `source`） | 是 |
@@ -232,4 +232,5 @@ uv run python engine/story_audit.py blueprint-apply   <blueprint.json> --title "
 | `PENDING_APPROVAL` | AI 脑洞待你拍板 | `0.62` | `medium` | `Candidate`/`Hyp` 仍处于 `pending` 状态，等待作者拍板转正或驳回 |
 | `REDUNDANT_CLUE` | 伪关键线索（删了不影响结论） | `0.58` | `low` | FactorGraph 留一法灵敏度 `|ΔlogOdds| < 0.05`（冗余/条件独立假关键线索） |
 | `ISLAND` | 孤立设定 / 未连主线 | `0.55` | `low` | 非 `red_herring`、非 `cold_backup` 的逻辑孤岛节点（第 2 筛） |
+| `PREFERRED_TRUNCATED` | 多解分支枚举触达上限（结果不完整） | `0.48` | `info` | 未决节点 `> 24` 或回溯步数达到 `80,000` 上限，返回截断结果 / Grounded 底座 |
 | `BRIDGE_OPPORTUNITY` | 跨场次伏笔联动建议 | `0.45` | `info` | Swanson ABC 发现的高价值跨场景共享锚点潜在伏笔/回调桥接 |

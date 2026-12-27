@@ -486,8 +486,8 @@
     {"id": "E07", "source": "F07", "target": "H_lie", "kind": "supports", "note": "北侧监控拍到沈砚踩红土，证实其撒谎"},
     {"id": "E08", "source": "H_lie", "target": "C01", "kind": "undermines", "note": "攻击 P_honest_C01 击穿证词，使 Cand_entered 自动平反恢复为 IN"},
     {"id": "E09", "source": "Cand_entered", "target": "Q_culprit", "kind": "answers", "note": "锁定沈砚潜入密室作案"},
-    {"id": "E10", "source": "F05", "target": "H_wpn_ice", "kind": "supports", "note": "地毯清水渍支持冰柱融化假说"},
-    {"id": "E11", "source": "F08", "target": "H_wpn_brass", "kind": "supports", "note": "旋转暗门通道支持镇纸被带离清洗假说"},
+    {"id": "E10", "source": "H_wpn_ice", "target": "F05", "kind": "requires", "note": "冰柱融化假说依托壁炉旁地毯清水渍这一必要前提"},
+    {"id": "E11", "source": "H_wpn_brass", "target": "F08", "kind": "requires", "note": "黄铜镇纸带离假说依托旋转暗门通道这一必要前提"},
     {"id": "E12", "source": "H_wpn_ice", "target": "H_wpn_brass", "kind": "contradicts", "note": "唯一致死凶器：冰柱与黄铜镇纸互相排斥，构成双 Preferred 不动点"},
     {"id": "E13", "source": "H_wpn_ice", "target": "Q_weapon", "kind": "answers", "note": "凶器候选解 A"},
     {"id": "E14", "source": "H_wpn_brass", "target": "Q_weapon", "kind": "answers", "note": "凶器候选解 B"}
