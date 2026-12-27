@@ -1,0 +1,239 @@
+# Story Logic Studio — Full-Lifecycle Narrative & Script Logic Workbench
+
+[简体中文](README.md) | **English**
+
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](engine/story_audit.py)
+[![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero%20(Stdlib%20Only)-059669)](docs/ARCHITECTURE_PAPER.md)
+[![MCP Ready](https://img.shields.io/badge/MCP-12%20Tools%20%7C%20stdio-0071E3)](mcp_server/README.md)
+[![Agent Skill](https://img.shields.io/badge/Agent%20Skill-Antigravity%20%7C%20Claude%20%7C%20Codex-6366F1)](SKILL.md)
+[![ComfyUI-Style WebUI](https://img.shields.io/badge/WebUI-Light%20%26%20Dark%20Canvas-0F172A)](#visual-story-canvas-track-3-webui)
+[![License: MIT](https://img.shields.io/badge/License-MIT-D97706)](LICENSE)
+
+> **Engineering "no silent hallucination" into a deterministic audit engine, standard MCP server, and visual node-graph studio for novels, screenplays, vertical short dramas, and mystery scripts.**
+
+**Story Logic Studio** is an open-source, full-lifecycle story construction, reverse-outlining, and logic auditing workbench. All three tracks share a single source of truth (`story_ledger.json` v2.0), a reusable blueprint library (`assets/blueprints/`), and a **100% Python 3.10+ stdlib-only engine** (`engine/story_audit.py`):
+
+- **Track 1 · Cross-Platform AI Agent Skill ([`SKILL.md`](SKILL.md))**: Works with Antigravity, Claude Code, Codex, and OpenClaw across 4 modes — Guided Building, Zero-Hallucination Reverse Extraction, Three-Sieve Auditing, and Designer-vs-Detective Adversarial Review.
+- **Track 2 · Zero-Dependency MCP Server ([`mcp_server/server.py`](mcp_server/README.md))**: Standard JSON-RPC 2.0 over `stdio` exposing **12 logic & authoring tools**, **15+ static/dynamic resources**, and **5 workflow prompts** to any MCP-compatible Agent platform.
+- **Track 3 · ComfyUI-Style Visual Canvas (`webui/`)**: Zero Node.js and zero external CDN dependencies with **1-click Light & Dark studio themes**, **Live Write-to-Graph** (saving **85%–98% context tokens** by feeding compact graph nodes instead of full prose), a **Docked Persistent AI Sidebar**, and a **Story Blueprint Library**.
+
+---
+
+## Video Overview
+
+[![Story Logic Studio Video Overview](assets/showcase/keynote_poster.png)](assets/showcase/story_logic_studio_keynote.mp4)
+
+> **[▶ Watch the 86-Second Animated Overview (1920×1080 · 30fps · H.264 + Stereo Audio)](assets/showcase/story_logic_studio_keynote.mp4)**  
+> Walks through long-form writing failure modes, node provenance & live Dung Preferred branch switching, epistemic leak radar, Swanson foreshadowing bridges & FactorGraph clue sensitivity, Live Write-to-Graph (saving up to **98.2%** context tokens vs. 50k-character manuscripts), entity-invariant blueprint extraction/instantiation, 12-tool MCP connectivity, and Light/Dark theme switching. Animation source lives in `promo/`.
+
+---
+
+## 30-Second Quick Guide
+
+Start using the workbench immediately in **3 simple steps**:
+
+| Step | What You Do | What the Engine Does |
+| :-: | :--- | :--- |
+| **1. Add Story / Write Live / Apply Blueprint** | Pick the **starter tutorial**, start from a **3-card blank canvas**, write paragraph-by-paragraph in **`✍️ Write-to-Graph`**, or deconstruct/apply a saved skeleton in **`📚 Blueprints`** | Grows scenes and typed cards cleanly to the right without altering layout or fabricating missing causality — **feeding compact graph nodes instead of 50k words saves 85%–98% tokens** |
+| **2. Wire Logic & Co-Write Side-by-Side** | Arrange cards and drag semantic wires on the canvas (**`☀️ Light` / `🌙 Dark`** toggleable) while the docked **`✦ AI Assistant`** stays open beside your graph | Externalizes plot memory into 2D space; click **`📖 Legend`** anytime for a 1-page visual reference of all colors and shortcuts |
+| **3. Audit & Fix with Plain Explanations** | Click **`▶ Run Audit`** to rank defects by severity; click any issue card to **Focus Spotlight** the affected nodes while dimming unrelated cards | Displays offline **Suggested Fix Options** right inside every card (or lets the docked AI propose pending patches), then re-audits instantly |
+
+```powershell
+# Launch the local zero-dependency studio (Python 3.10+, loads the spacious 2-scene/7-node tutorial & 6-step guided tour)
+uv run python webui/server.py --port 8765 --open
+```
+
+---
+
+## Architecture Overview & Technical Paper
+
+> **📄 For full formal definitions, five core data structures, Dung pure-attack auto-reduction rules, empirical benchmarks, engineering boundaries, and all 31 verified academic & narratology citations, read the dedicated framework paper: [`docs/ARCHITECTURE_PAPER.md`](docs/ARCHITECTURE_PAPER.md)**
+
+```mermaid
+flowchart LR
+    subgraph CORE["Zero-Dependency Core (Python 3.10+ Stdlib)"]
+        LEDGER["story_ledger.json v2.0 + assets/blueprints/ Library"]
+        ENGINE["engine/story_audit.py (5-Slot Epistemic · Dung Attack Graph · 3 Sieves · FactorGraph · VOC Heap · Compact Context)"]
+        LEDGER <--> ENGINE
+    end
+
+    subgraph TRACKS["Three Interoperable Tracks"]
+        T1["Track 1 · AI Agent Skill (SKILL.md + 4 Genre Corpora + Mode 4 Adversarial Review)"]
+        T2["Track 2 · Standard MCP Server (mcp_server/server.py · 12 Tools · 15+ Resources · 5 Prompts)"]
+        T3["Track 3 · ComfyUI Light/Dark WebUI (Live Write-to-Graph · Docked AI · Blueprints · Focus Spotlight)"]
+    end
+
+    ENGINE <--> T1
+    ENGINE <--> T2
+    ENGINE <--> T3
+```
+
+**Five Hard Engineering Safeguards**:
+1. **Strict Provenance Discipline**: Separates objective `Fact`, speaker-attributed `Claim` (auto-gated by attackable `P_honest`), world `Rule`, `Foreshadow`, and explicit `Gap`. AI-derived `Candidate`/`Hyp` nodes remain `pending` until explicitly promoted by the author.
+2. **Chronological Epistemic & Spatiotemporal Tracking**: Walks scenes by internal timeline `order` to catch `EPISTEMIC_LEAK` (`0.98`, character acting on information not yet learned) and `SPATIOTEMPORAL_CONFLICT` (`0.94`, same character in two locations at once).
+3. **Intuitive Edges → Pure Dung (1995) Auto-Reduction**: Authors wire intuitive `supports` / `attacks` / `contradicts` / `requires` / `undermines` edges; the engine auto-reduces them into a pure attack graph to compute unique **Grounded** truth and all competing **Preferred** self-consistent extensions.
+4. **Three Sieves & Clue Sensitivity**: Sieve 1 catches hard retcons, premise cascades, and multi-interpretation tiebreaks; Sieve 2 (with set-union multi-rule provenance) separates forgotten Chekhov's Guns from intentional `red_herring` and `cold_backup` nodes while proposing **Swanson ABC** cross-scene bridges; Sieve 3 flags Deus Ex Machina / OOC risks and runs exact FactorGraph leave-one-out `ΔlogOdds` to spot redundant "fake key clues".
+5. **Graph-Memory Compression & Entity-Invariant Blueprints**: Incremental writing passes only compact graph nodes (saving **85%–98%** tokens vs. 50k-character prose), and any great reference work can be stripped into reusable `{{ROLE_1}}` / `{{LOC_1}}` / `{{PROP_1}}` slots for future stories.
+
+---
+
+## Visual Story Canvas (Track 3 WebUI)
+
+```powershell
+uv run python webui/server.py --port 8765 [--host 127.0.0.1] [--open]
+```
+
+- **Left Dual-Tab Pane (`Node Library` ↔ `Live Write-to-Graph`)**: Write paragraph-by-paragraph and watch nodes & edges grow to the right without disturbing existing positions. Supports **LLM incremental extraction**, **zero-API-key instant offline extraction**, a 1-click 3-paragraph live demo, auto-sync on blank line, clickable synced paragraph stream with Focus Spotlight, and full manuscript export.
+- **Right Persistent 3-Tab Pane (`AI Assistant` | `Inspector` | `Audit Radar`)**: Stays docked beside the canvas without blocking it. Displays live token-savings metrics, 1-hop focus context toggle, inspectable compact prompt preview, 5 context-aware action chips, and inline **"Add to Canvas (Pending)"** buttons on AI patch bubbles. Fully usable offline without an API key; optional OpenAI/DeepSeek/Ollama/OpenRouter keys stay strictly in browser `localStorage` and proxy via `/api/llm/proxy`.
+- **Top `Blueprints` Library (`assets/blueprints/`)**: Paste any strong chapter/script (AI or **1-click offline extraction**) or abstract your current canvas into reusable parameterized slots. Ships with 3 curated starter blueprints (mystery alibi reversal, 10-episode vertical short-drama hook, web-novel golden-3-chapter rules twist).
+- **Light & Dark Studio Themes + Guided Onboarding**: Instant flicker-free **Gallery Light** (`#f5f6f8`) / **Obsidian Dark** (`#0f1117`) switching (`sls_theme` in `localStorage`) with theme-aware SVG wires and `<canvas>` minimap; includes Welcome Launcher, 6-Step Interactive Spotlight Guided Tour, Visual Legend modal, Focus Spotlight dimming with `[Show All]`, and responsive layouts verified at both `1280×800` and `1440×900`.
+
+---
+
+## MCP Server Quick Setup (Track 2 · Zero-Dependency)
+
+[`mcp_server/server.py`](mcp_server/README.md) implements standard **Model Context Protocol (JSON-RPC 2.0 over `stdio`)** using **100% Python stdlib** (supports both NDJSON and `Content-Length` input framing with strict UTF-8 binary I/O). Exposes **12 Tools**, **15+ static/dynamic Resources**, and **5 Workflow Prompts** (see full reference in [`mcp_server/README.md`](mcp_server/README.md)).
+
+Replace `<PATH_TO_REPO>` with your local absolute path to this repository:
+
+- **Antigravity** (`~/.gemini/antigravity/mcp_config.json`), **Claude Desktop**, **Cursor** (`.cursor/mcp.json`), **Windsurf**:
+  ```json
+  {
+    "mcpServers": {
+      "story-logic-studio": {
+        "command": "uv",
+        "args": ["run", "python", "<PATH_TO_REPO>/mcp_server/server.py"]
+      }
+    }
+  }
+  ```
+- **Claude Code (1-line CLI registration)**:
+  ```bash
+  claude mcp add story-logic-studio -- uv run python "<PATH_TO_REPO>/mcp_server/server.py"
+  ```
+- **Codex (`~/.codex/config.toml`)**:
+  ```toml
+  [mcp_servers.story-logic-studio]
+  command = "uv"
+  args = ["run", "python", "<PATH_TO_REPO>/mcp_server/server.py"]
+  ```
+- **Run full subprocess E2E test suite**:
+  ```powershell
+  uv run python mcp_server/test_mcp.py
+  ```
+
+---
+
+## Industry Corpora & Adversarial Review
+
+Agents progressively load domain-specific reference corpora on demand under `references/corpora/` and support Mode 4 dual-agent stress testing:
+
+| Reference File | Target Domain | Highlights |
+| :--- | :--- | :--- |
+| [`webnovel_patterns.md`](references/corpora/webnovel_patterns.md) | Serialized Web Novels | Golden 3 Chapters, 5-step payoff loops, 4 cliffhanger hooks, 5 genre retcon pitfalls, Swanson long-arc callback patterns |
+| [`screenplay_and_shortdrama.md`](references/corpora/screenplay_and_shortdrama.md) | Screenplays · Short Dramas · Mystery Scripts | 3-Act & Save the Cat 15-beat ledger mapping, 60–100 ep vertical short-drama paywall structures, 6 continuity blunder templates |
+| [`mystery_tricks_and_reversals.md`](references/corpora/mystery_tricks_and_reversals.md) | Mystery & Plot-Twist Fiction | 6 impossibility categories, 21 verified classic reference works, physics/psychology trick templates, 5 reversal types, anti-cliché checklists |
+| [`adversarial-review.md`](references/adversarial-review.md) | **Mode 4 · Designer vs. Detective** | Strictly information-isolated Mode A (6-axis flaw hunting) + Mode B (blind deduction without spoilers) + 5-axis 50-point rubric |
+| [`literature_foundations.md`](references/corpora/literature_foundations.md) | Theoretical & Academic Foundations | 23 verified cognitive/logic/neuroscience papers (with DOIs) + 8 classic narratology & screenwriting works |
+
+---
+
+## Quick Start (Agent Skill & CLI)
+
+### 1. Install as an AI Agent Skill (Track 1)
+Copy this repository directory into your platform's Skills folder:
+- **Antigravity**: `~/.gemini/antigravity/skills/story-logic-studio` (or workspace `.agents/skills/story-logic-studio`)
+- **Claude Code / Codex / OpenClaw**: the corresponding `skills/story-logic-studio` directory
+
+### 2. Run the Zero-Dependency CLI Engine (4 Built-in Examples + 3 Starter Blueprints)
+```powershell
+# Validate and run full 5-structure logic audit
+uv run python engine/story_audit.py validate assets/examples/example_mystery_novel.json
+uv run python engine/story_audit.py audit assets/examples/example_mystery_novel.json --top-k 5
+
+# Build compact token-saving graph context (optional 1-hop --focus & savings estimate)
+uv run python engine/story_audit.py context assets/examples/example_mystery_novel.json --focus H_wpn_brass,H_wpn_ice --raw-chars 50000
+
+# Swanson bridges, blueprint extraction/instantiation, and Markdown outline/report export
+uv run python engine/story_audit.py bridges assets/examples/example_short_drama.json --limit 10
+uv run python engine/story_audit.py blueprint-extract assets/examples/example_mystery_novel.json --name "Alibi Reversal Skeleton" --out my_bp.json
+uv run python engine/story_audit.py blueprint-apply assets/blueprints/bp_mystery_alibi_reversal.json --title "Fog Island Lighthouse" --bind ROLE_1=Lin --bind LOC_1=Lighthouse --out new_story.json
+uv run python engine/story_audit.py outline assets/examples/example_webnovel_arc.json --out outline.md
+uv run python engine/story_audit.py report assets/examples/example_webnovel_arc.json --top-k 10 --out report.md
+```
+
+<details>
+<summary>Sample Live CLI Audit Output (<code>example_mystery_novel.json</code>)</summary>
+
+```text
+=== Story Logic Studio Audit: 雪夜钟楼密室案 (mystery_script) ===
+Stats: nodes=19 edges=14 scenes=5 | epistemic_leaks=1 hard_conflicts=0 spatiotemporal=0 cascade=0 preferred_exts=2 unpaid_fs=1 islands=0 deus=0 bridges=10
+
+--- Top-5 Priority Focus Queue (Max-Heap) ---
+1. [0.98][EPISTEMIC_LEAK] Character char_lin relies on F08 in sc_02 (order=2) before learning it in sc_04 (order=4)
+2. [0.78][MULTI_INTERPRETATION_TIEBREAK] 2 competing Preferred extensions (H_wpn_brass vs H_wpn_ice)
+3. [0.68][UNPAID_FORESHADOW] Unpaid Chekhov's Gun: FS02 antique brass pocket watch engraved "1998"
+4. [0.62][PENDING_APPROVAL] Candidate node Cand_entered awaiting author promotion
+5. [0.58][REDUNDANT_CLUE] Low-sensitivity clue obs_pine_branch (|ΔlogOdds|=0.0000 < 0.05)
+
+--- FactorGraph Posteriors ---
+  P(culprit_shen=1 | evidence) = 0.9789 | P(shen_honest=1 | evidence) = 0.0938 | P(used_secret_door=1 | evidence) = 0.9996
+```
+</details>
+
+---
+
+## Project Directory Tree
+
+```text
+story-logic-studio/
+├── README.md                                    # Simplified Chinese Overview & Quick Start
+├── README.en.md                                 # English Overview & Quick Start
+├── SKILL.md                                     # Track 1 · Cross-Platform AI Agent Skill Entry
+├── LICENSE                                      # MIT License
+├── .gitignore                                   # Git ignore rules
+├── docs/
+│   └── ARCHITECTURE_PAPER.md                    # Dedicated Technical Paper (Formalism, Benchmarks & 31 Citations)
+├── engine/
+│   ├── __init__.py                              # Engine package exports
+│   └── story_audit.py                           # Zero-dependency Python 3.10+ 5-structure audit, sync, blueprint & CLI engine
+├── mcp_server/
+│   ├── __init__.py                              # Track 2 · MCP Server package
+│   ├── server.py                                # Zero-dependency MCP JSON-RPC 2.0 stdio server (12 Tools / 15+ Resources / 5 Prompts)
+│   ├── README.md                                # Platform setup configs & full MCP contract reference
+│   └── test_mcp.py                              # Subprocess stdio end-to-end test suite
+├── webui/
+│   ├── server.py                                # Track 3 · Zero-dependency local WebUI, audit, blueprint & LLM proxy server
+│   ├── index.html                               # ComfyUI-style Light/Dark visual canvas shell
+│   ├── styles.css                               # Gallery Light & Obsidian Dark studio stylesheets
+│   ├── canvas.js                                # Infinite canvas, Bezier wires, fuzzy search, auto-layout & minimap
+│   ├── llm_client.js                            # Optional OpenAI-compatible extractor/co-pilot client (with offline copy/paste)
+│   └── app.js                                   # State management, Focus Spotlight radar, Write-to-Graph & Blueprints UI
+├── references/
+│   ├── ledger-schema.md                         # story_ledger.json v2.0 & Blueprint v1.0 specification
+│   ├── audit-rules.md                           # Three-Sieve rubric, Dung reduction & multi-option repair patterns
+│   ├── extraction-guide.md                      # Mode 2 chunked Map-Reduce reverse-extraction protocol
+│   ├── adversarial-review.md                    # Mode 4 Designer-vs-Detective adversarial review & 50-point rubric
+│   └── corpora/
+│       ├── literature_foundations.md            # 23 verified academic papers (DOIs) + 8 narratology/screenwriting classics
+│       ├── mystery_tricks_and_reversals.md      # 6 impossibility categories, 21 classic works, physics/psychology tricks & reversals
+│       ├── webnovel_patterns.md                 # Web-novel Golden 3 Chapters, payoff loops, pitfalls & foreshadow callbacks
+│       └── screenplay_and_shortdrama.md         # Screenplay 3-Act/15-Beat, 60–100 ep vertical short-drama & mystery script corpora
+├── promo/                                       # Remotion 4 animated overview source & stereo audio script
+└── assets/
+    ├── story_ledger.template.json               # Blank story_ledger.json v2.0 template
+    ├── reverse_outline.template.md              # Standard Markdown reverse-outline template
+    ├── audit_report.template.md                 # Standard Markdown audit report template
+    ├── showcase/
+    │   ├── story_logic_studio_keynote.mp4       # 1920x1080 86s animated product overview (H.264 + AAC)
+    │   └── keynote_poster.png                   # 1920x1080 video cover poster
+    ├── blueprints/
+    │   ├── bp_mystery_alibi_reversal.json       # Built-in Blueprint 1: Mystery Alibi & Locked-Room Reversal
+    │   ├── bp_short_drama_10ep_hook.json        # Built-in Blueprint 2: Vertical Short-Drama 10-Ep Hook & Reveal
+    │   └── bp_webnovel_golden3_rules.json       # Built-in Blueprint 3: Web-Novel Golden 3 Chapters & Rules Twist
+    └── examples/
+        ├── example_quickstart_tutorial.json     # Starter Tutorial: The Butler's Red Mud (2 scenes, 7 nodes)
+        ├── example_mystery_novel.json           # Example 1: Clocktower Locked-Room Mystery (+ FactorGraph)
+        ├── example_short_drama.json             # Example 2: Vertical Short-Drama Revenge Arc (Ep 1–10)
+        └── example_webnovel_arc.json            # Example 3: Rules-Horror Web-Novel Arc
+```
