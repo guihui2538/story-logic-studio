@@ -1,0 +1,664 @@
+{
+  "schema_version": "2.0",
+  "meta": {
+    "title": "落日之外",
+    "format": "mystery_script",
+    "genre": "校园本格推理 · 空间诡计（四人本）",
+    "logline": "晚自习期间一名爱拍落日的学生从教学楼高处坠落，看似意外失足，但关闭的窗帘、爬山虎抓痕、高处相机碎片、两栋相邻教学楼天台与改过日期的落日照片层层反转，揭开江临川在争执致人意外坠落后的隐瞒与不在场伪造。",
+    "act_structure": "校园本格四轮搜证（第一轮建立最初假设 → 第二轮质疑意外与单人行动 → 第三轮重新观察校园空间 → 最终阶段照片与证词失效复盘）",
+    "version": "2.0",
+    "description": "真实四人校园本格推理实战案例：演示窗帘关闭击穿目击证词 P_honest、爬山虎抓痕与相机碎片双极 supports 破局、赵启明五楼红鲱鱼豁免、原稿 [!todo] 失踪长旗杆 Gap 级联预警、前一天竞赛楼未开放 vs 改日期照片 HARD_CONFLICT、两次异常声响未收伏笔+Swanson 桥接，以及 4 嫌疑人 FactorGraph 线索验真。"
+  },
+  "characters": [
+    {
+      "id": "char_lin",
+      "name": "林知夏",
+      "role": "witness",
+      "core_motivation": "还原所听所见并协助查清同学坠落真相（真诚但未察觉自身视觉盲区）",
+      "secrets": [
+        "案发时教室窗帘完全关闭，并未亲眼看到坠落瞬间却先入为主以为自己目击"
+      ],
+      "initial_knowledge": ["C_lin_saw", "FS_two_sounds"]
+    },
+    {
+      "id": "char_zhao",
+      "name": "赵启明",
+      "role": "suspect",
+      "core_motivation": "隐瞒被死者拍下的校园违纪照片，极力摆脱推人嫌疑",
+      "secrets": [
+        "案发时躲在普通教学楼五楼厕所，因违纪照曾与死者发生过口角"
+      ],
+      "initial_knowledge": ["RH_zhao_5f"]
+    },
+    {
+      "id": "char_gu",
+      "name": "顾言",
+      "role": "detective",
+      "core_motivation": "谨慎核对每一条物证、证词措辞与校园空间结构，剔除直觉错觉",
+      "secrets": [],
+      "initial_knowledge": ["F_gu_alibi"]
+    },
+    {
+      "id": "char_jiang",
+      "name": "江临川",
+      "role": "suspect",
+      "core_motivation": "保住自己与竞赛班声誉，掩盖争执致人意外坠落后的隐瞒与不在场伪造",
+      "secrets": [
+        "死者手中握有危及他与竞赛班的相机存储卡",
+        "争执导致死者意外坠落后未求救、随手扔下相机并拿走存储卡",
+        "用竞赛班当天群聊真实合照配合改过日期的落日人像照制造不在场证明"
+      ],
+      "initial_knowledge": ["F_rooftop_pair", "F_photo_prev_day", "F_sd_missing"]
+    }
+  ],
+  "scenes": [
+    {
+      "id": "sc_01",
+      "order": 1,
+      "act_or_chapter": "第一轮搜证",
+      "title": "建立最初假设",
+      "summary": "晚自习后教学楼空地发现爱拍落日的学生坠亡，尸体朝向楼内面朝下，相机碎片反而落在死者上方。林知夏称“看到他从那栋楼上面掉下来”并提到两声异响；赵启明被查出案发时在普通楼五楼厕所；顾言在教师办公室有老师作证。",
+      "source_ref": "round01:p1-p5",
+      "slots": {
+        "who": ["char_lin", "char_zhao", "char_gu", "char_jiang"],
+        "when": "晚自习后 20:10",
+        "where": "教学楼空地与普通楼五楼",
+        "what": [
+          "确认死者朝向楼内面朝下的落点姿态",
+          "发现相机碎片落在死者最终位置上方",
+          "听取林知夏“从那栋楼上面掉下来”证词与两次异常声响",
+          "查明赵启明出现在五楼厕所、顾言在教师办公室有老师作证"
+        ],
+        "epistemic": {
+          "learns": [
+            {"character": "char_gu", "info_id": "F_posture", "via": "现场观察确认死者朝向楼内、面朝下倒地"},
+            {"character": "char_gu", "info_id": "F_cam_above", "via": "勘查落点发现相机碎片位于死者身体上方"},
+            {"character": "char_gu", "info_id": "C_lin_saw", "via": "记录林知夏证词“我看到他从那栋楼上面掉下来”"},
+            {"character": "char_gu", "info_id": "RH_zhao_5f", "via": "询问得知赵启明案发时在普通教学楼五楼厕所"},
+            {"character": "char_gu", "info_id": "FS_two_sounds", "via": "林知夏补充案发前后听到两次明显异常声响"},
+            {"character": "char_lin", "info_id": "F_posture", "via": "拍摄事后现场时记下死者姿态"},
+            {"character": "char_lin", "info_id": "F_cam_above", "via": "现场看到相机碎片压在死者上方"},
+            {"character": "char_lin", "info_id": "RH_zhao_5f", "via": "众人盘问中得知赵启明当时在五楼厕所"}
+          ],
+          "requires": [
+            {"character": "char_gu", "info_id": "F_gu_alibi", "reason": "顾言有教师办公室不在场证明，作为中立复盘视角汇总第一轮线索"}
+          ],
+          "conceals": [
+            {"character": "char_jiang", "info_id": "F_rooftop_pair"},
+            {"character": "char_jiang", "info_id": "F_photo_prev_day"},
+            {"character": "char_jiang", "info_id": "F_sd_missing"}
+          ]
+        }
+      },
+      "hook_or_payoff": "钩子：众人先入为主以为是五楼失足或赵启明冲动推人，但相机碎片为何反而落在死者上方？",
+      "position": {"x": 60, "y": 60}
+    },
+    {
+      "id": "sc_02",
+      "order": 2,
+      "act_or_chapter": "第二轮搜证",
+      "title": "质疑意外与单人行动",
+      "summary": "众人转往外墙与A栋天台勘查，发现爬山虎有新鲜抓扯痕迹且校方连续两天未修剪，证实死者并非直接失足而是抓墙翻转下坠；受损相机无自拍功能却留有死者背对夕阳的正面人像照，且存储卡不翼而飞。",
+      "source_ref": "round02:p1-p6",
+      "slots": {
+        "who": ["char_gu", "char_lin", "char_zhao", "char_jiang"],
+        "when": "晚自习后 20:30",
+        "where": "教学楼外墙与A栋天台",
+        "what": [
+          "发现外墙与天台爬山虎新鲜抓扯痕迹及两天未修剪维护记录",
+          "确认相机无自拍功能却存有死者背对夕阳的正面人像照",
+          "发现相机内关键存储卡缺失"
+        ],
+        "epistemic": {
+          "learns": [
+            {"character": "char_gu", "info_id": "F_ivy_marks", "via": "勘查外墙爬山虎新鲜抓扯痕迹并核验两天未修剪维护记录"},
+            {"character": "char_gu", "info_id": "F_portrait_2nd", "via": "查验相机型号无自拍功能，却拍下了死者背对夕阳的正面人像照"},
+            {"character": "char_gu", "info_id": "F_sd_missing", "via": "打开受损相机卡槽发现关键存储卡已被拿走"},
+            {"character": "char_lin", "info_id": "F_ivy_marks", "via": "跟随勘查看到天台边缘被扯断的新鲜爬山虎"},
+            {"character": "char_lin", "info_id": "F_portrait_2nd", "via": "一同查看受损相机中残留的落日正面人像照"}
+          ],
+          "requires": [
+            {"character": "char_gu", "info_id": "F_posture", "reason": "结合面朝楼内倒地姿态与爬山虎抓痕推导出翻转下坠轨迹"}
+          ],
+          "conceals": [
+            {"character": "char_jiang", "info_id": "F_rooftop_pair"}
+          ]
+        }
+      },
+      "hook_or_payoff": "反转：单人五楼失足假说彻底崩塌——案发现场不仅发生过抓墙翻转，还明确存在第二个人！",
+      "position": {"x": 420, "y": 60}
+    },
+    {
+      "id": "sc_03",
+      "order": 3,
+      "act_or_chapter": "第三轮搜证",
+      "title": "重新观察校园空间",
+      "summary": "顾言摊开校园平面图重新审视建筑布局：普通教学楼（A栋）与竞赛教学楼（B栋）紧邻，普通楼层门窗锁闭，但两座天台入口彼此正对且相距很近；同时发现附近失踪一根长旗杆（原稿标注待补具体摆放与留痕证据）。",
+      "source_ref": "round03:p1-p5",
+      "slots": {
+        "who": ["char_gu", "char_lin", "char_jiang"],
+        "when": "晚自习后 20:50",
+        "where": "校园地图与A/B两栋天台",
+        "what": [
+          "对照校园平面图发现A/B两栋教学楼相邻",
+          "确认普通楼层门窗锁闭但两座天台入口面对面相距很近",
+          "记录失踪长旗杆可协助两侧联系（原稿待补具体操作与可验证留痕）"
+        ],
+        "epistemic": {
+          "learns": [
+            {"character": "char_gu", "info_id": "F_rooftop_pair", "via": "核对校园地图并实地登上天台确认A/B两栋天台入口正对且极近"},
+            {"character": "char_gu", "info_id": "GAP_flagpole", "via": "发现附近失踪一根长旗杆，但摆放方式与留痕细节尚未补完"},
+            {"character": "char_lin", "info_id": "F_rooftop_pair", "via": "一同查看校园地图意识到并非只能从普通楼五楼接近死者"}
+          ],
+          "requires": [
+            {"character": "char_gu", "info_id": "F_portrait_2nd", "reason": "追查能给死者拍正面照的第二人如何突破锁闭楼层抵达现场"}
+          ],
+          "conceals": [
+            {"character": "char_jiang", "info_id": "F_photo_prev_day"}
+          ]
+        }
+      },
+      "hook_or_payoff": "悬念：两栋正对天台打开了全新空间路径，但江临川握有竞赛班群聊合照与相机落日照，似乎置身事外！",
+      "position": {"x": 780, "y": 60}
+    },
+    {
+      "id": "sc_04",
+      "order": 4,
+      "act_or_chapter": "最终阶段",
+      "title": "照片与证词失效复盘",
+      "summary": "复盘室中顾言逐一拆解错觉：查明案发时林知夏教室窗帘完全关闭、她从未提过“五楼”也未亲眼目击坠落；同时比对竞赛班当天群聊真实合照与相机被调晚一天的落日人像照，却撞上“前一天竞赛楼未开放 vs 照片角度对应竞赛楼天台”的时空硬冲突！",
+      "source_ref": "round04:p1-p7",
+      "slots": {
+        "who": ["char_gu", "char_lin", "char_zhao", "char_jiang"],
+        "when": "晚自习后 21:10",
+        "where": "调查复盘室",
+        "what": [
+          "证实案发时林知夏所在教室窗帘完全关闭，击穿目击证词",
+          "比对竞赛班当天真实合照与被改日期的相机落日人像照",
+          "暴露“照片拍于前一天”与“前一天竞赛楼未开放”的硬逻辑冲突",
+          "锁定江临川争执致人意外坠落后隐瞒、扔下相机并伪造不在场证明"
+        ],
+        "epistemic": {
+          "learns": [
+            {"character": "char_gu", "info_id": "F_curtain_closed", "via": "核查值日记录与走廊画面确认案发时林知夏教室窗帘完全关闭"},
+            {"character": "char_gu", "info_id": "F_photo_prev_day", "via": "比对当天群聊真实合照光线与相机时间，识破相机日期被调晚一天"},
+            {"character": "char_gu", "info_id": "F_bldg_b_closed", "via": "查验教学楼值班登记确认前一天竞赛楼未开放"},
+            {"character": "char_lin", "info_id": "F_curtain_closed", "via": "意识到自己当时隔着拉严的窗帘仅凭声响脑补了坠落位置"},
+            {"character": "char_lin", "info_id": "F_photo_prev_day", "via": "对照群聊合照看出相机落日照并非案发当天拍摄"}
+          ],
+          "requires": [
+            {"character": "char_gu", "info_id": "C_lin_saw", "reason": "逐字复盘发现林知夏证词从未提过“五楼”，且窗帘关闭使目击失效"},
+            {"character": "char_gu", "info_id": "F_rooftop_pair", "reason": "结合两座正对天台还原江临川隐瞒意外坠落与伪造不在场全链条"}
+          ],
+          "conceals": []
+        }
+      },
+      "hook_or_payoff": "兑现：所有错觉层层瓦解，真相直指江临川——同时审计引擎精准揪出原稿“前一天竞赛楼未开放”冲突与“失踪长旗杆”待补缺口！",
+      "position": {"x": 1140, "y": 60}
+    }
+  ],
+  "nodes": [
+    {
+      "id": "F_posture",
+      "kind": "Fact",
+      "title": "死者朝向楼内、面朝下倒地",
+      "text": "现场勘查确认死者落点紧贴教学楼墙根，身体朝向楼内且面朝下，与向前探身失足的自然抛物线姿态不符。",
+      "source_ref": "round01:p1",
+      "status": "locked",
+      "scene_id": "sc_01",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {"who": ["顾言", "林知夏"], "when": "晚自习后 20:10", "where": "教学楼空地", "what": ["坠落姿态", "面朝下"], "theme": ["坠落还原"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""},
+      "position": {"x": 60, "y": 290}
+    },
+    {
+      "id": "F_cam_above",
+      "kind": "Fact",
+      "title": "相机碎片落在死者最终位置上方",
+      "text": "破碎的相机外壳与镜头残片散落在死者身体上方及表面，表明相机触地时间明显晚于死者坠地。",
+      "source_ref": "round01:p2",
+      "status": "locked",
+      "scene_id": "sc_01",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {"who": ["顾言", "江临川"], "when": "晚自习后 20:10", "where": "教学楼空地", "what": ["相机碎片", "两次坠落声"], "theme": ["坠落后扔相机"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""},
+      "position": {"x": 60, "y": 500}
+    },
+    {
+      "id": "C_lin_saw",
+      "kind": "Claim",
+      "title": "林知夏证词：看到他从那栋楼上面掉下来",
+      "text": "普通班班干部林知夏真诚陈述“我看到他从那栋楼上面掉下来”，话中从未提过“五楼”，却被众人误读为普通楼五楼意外失足。",
+      "source_ref": "round01:p3",
+      "status": "locked",
+      "scene_id": "sc_01",
+      "speaker": "char_lin",
+      "p_honest_id": "P_honest_C_lin_saw",
+      "q_type": null,
+      "anchors": {"who": ["林知夏"], "when": "晚自习后 20:10", "where": "普通教学楼教室", "what": ["目击证词", "窗帘"], "theme": ["不可靠目击"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": "真诚但不可靠的目击错觉"},
+      "position": {"x": 60, "y": 710}
+    },
+    {
+      "id": "RH_zhao_5f",
+      "kind": "Foreshadow",
+      "title": "赵启明案发时在五楼厕所（红鲱鱼）",
+      "text": "性格冲动的赵启明曾被死者拍到校园违纪照，且案发时恰好在普通教学楼五楼厕所——刻意布置的第一轮显眼误导红鲱鱼。",
+      "source_ref": "round01:p4",
+      "status": "red_herring",
+      "scene_id": "sc_01",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {"who": ["赵启明"], "when": "晚自习后 20:10", "where": "普通楼五楼厕所", "what": ["违纪照", "五楼行踪"], "theme": ["初始误导"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": "刻意红鲱鱼，第 2 筛应予豁免"},
+      "position": {"x": 60, "y": 920}
+    },
+    {
+      "id": "FS_two_sounds",
+      "kind": "Foreshadow",
+      "title": "林知夏听到的“两次异常声响”",
+      "text": "林知夏回忆案发前后共听到两次先后传来的重物落地声响；原稿尚未将其与“先人坠地、后扔相机”显式连线收束（待回收伏笔）。",
+      "source_ref": "round01:p5",
+      "status": "open",
+      "scene_id": "sc_01",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {"who": ["林知夏"], "when": "晚自习后 20:10", "where": "教学楼空地", "what": ["两次坠落声", "相机碎片"], "theme": ["坠落后扔相机"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": "呼应原稿后续待补：可与 H_cam_thrown_after 桥接回收"},
+      "position": {"x": 60, "y": 1130}
+    },
+    {
+      "id": "F_ivy_marks",
+      "kind": "Fact",
+      "title": "爬山虎新鲜抓扯痕迹与两天未修剪记录",
+      "text": "教学楼外墙与天台护栏下方爬山虎留有新鲜抓扯断茎，且校园绿化维护记录显示近两天无人修剪，锁定痕印为案发当晚死者抓墙所留。",
+      "source_ref": "round02:p1",
+      "status": "locked",
+      "scene_id": "sc_02",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {"who": ["顾言"], "when": "晚自习后 20:30", "where": "教学楼外墙与A栋天台", "what": ["爬山虎抓痕", "维护记录"], "theme": ["坠落还原"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""},
+      "position": {"x": 420, "y": 290}
+    },
+    {
+      "id": "H_accident_reach",
+      "kind": "Hyp",
+      "title": "初始假说：死者独自在五楼探身失足滑落",
+      "text": "第一轮众人基于五楼传闻形成的默认假说：死者独自在普通楼五楼探身拍落日时失足滑落，未曾抓墙翻转。",
+      "source_ref": "round01:p3",
+      "status": "open",
+      "scene_id": "sc_01",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {"who": ["赵启明"], "when": "晚自习后 20:10", "where": "普通楼五楼", "what": ["坠落姿态"], "theme": ["初始误导"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""},
+      "position": {"x": 420, "y": 500}
+    },
+    {
+      "id": "H_cam_fell_together",
+      "kind": "Hyp",
+      "title": "初始假说：相机随死者失足时一同掉落",
+      "text": "若纯属单人失足意外，手握的相机应与死者几乎同时落地，碎片不会整体压覆在死者身体上方。",
+      "source_ref": "round01:p2",
+      "status": "open",
+      "scene_id": "sc_01",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {"who": [], "when": "晚自习后 20:10", "where": "教学楼空地", "what": ["相机碎片"], "theme": ["初始误导"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""},
+      "position": {"x": 420, "y": 710}
+    },
+    {
+      "id": "F_portrait_2nd",
+      "kind": "Fact",
+      "title": "无自拍相机拍下背对夕阳正面人像照",
+      "text": "死者所用老式数码相机无翻转屏与定时自拍功能，机内缓存却存在一张死者背对夕阳的清晰正面人像照，证明拍摄现场另有第二人。",
+      "source_ref": "round02:p3",
+      "status": "locked",
+      "scene_id": "sc_02",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {"who": ["江临川"], "when": "晚自习后 20:30", "where": "A栋天台", "what": ["落日人像照", "第二人"], "theme": ["在场证明"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""},
+      "position": {"x": 420, "y": 920}
+    },
+    {
+      "id": "F_gu_alibi",
+      "kind": "Fact",
+      "title": "顾言案发时在教师办公室有老师作证",
+      "text": "顾言成绩优异且行事谨慎，晚自习案发时段全程在教师办公室核对作业，有任课老师亲口作证，排除直接作案嫌疑。",
+      "source_ref": "round01:p4",
+      "status": "locked",
+      "scene_id": "sc_01",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {"who": ["顾言"], "when": "晚自习后 20:10", "where": "教师办公室", "what": ["不在场证明"], "theme": ["在场证明"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""},
+      "position": {"x": 420, "y": 1130}
+    },
+    {
+      "id": "H_flip_fall",
+      "kind": "Hyp",
+      "title": "死者高处抓爬山虎翻转后坠落",
+      "text": "结合面朝楼内倒地姿态与外墙爬山虎新鲜抓扯痕迹，证明死者在天台边缘失衡后曾抓扯爬山虎并发生空中翻转，绝非五楼直接探身滑落。",
+      "source_ref": "round02:p2",
+      "status": "locked",
+      "scene_id": "sc_02",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {"who": ["顾言"], "when": "晚自习后 20:30", "where": "教学楼外墙与A栋天台", "what": ["爬山虎抓痕", "坠落姿态"], "theme": ["坠落还原"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""},
+      "position": {"x": 780, "y": 290}
+    },
+    {
+      "id": "H_cam_thrown_after",
+      "kind": "Hyp",
+      "title": "相机是在死者坠落后才被人从高处扔下",
+      "text": "相机碎片落在死者最终位置上方，证明案发后另有第二人在高处取走存储卡，再将相机机身从天台抛下伪装成意外连带掉落。",
+      "source_ref": "round02:p5",
+      "status": "locked",
+      "scene_id": "sc_02",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {"who": ["江临川"], "when": "晚自习后 20:30", "where": "教学楼空地", "what": ["相机碎片", "两次坠落声"], "theme": ["坠落后扔相机"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""},
+      "position": {"x": 780, "y": 500}
+    },
+    {
+      "id": "F_rooftop_pair",
+      "kind": "Fact",
+      "title": "A/B两栋教学楼天台入口面对面且极近",
+      "text": "校园地图与实地勘查显示普通楼（A栋）与竞赛楼（B栋）相邻，普通楼层门窗全部锁闭，但两座天台入口彼此面对且相距很近。",
+      "source_ref": "round03:p2",
+      "status": "locked",
+      "scene_id": "sc_03",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {"who": ["江临川", "顾言"], "when": "晚自习后 20:50", "where": "A/B两栋天台", "what": ["相邻天台", "空间诡计"], "theme": ["空间通道"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""},
+      "position": {"x": 780, "y": 710}
+    },
+    {
+      "id": "GAP_flagpole",
+      "kind": "Gap",
+      "title": "【原稿待补】失踪长旗杆如何摆放、操作与留痕",
+      "text": "对应作者原稿 [!todo]：第三轮发现的失踪长旗杆如何协助A/B两栋天台联系？由谁在何时摆放与收回？会留下哪些可供玩家公平推理的物理痕迹？",
+      "source_ref": "round03:todo",
+      "status": "open",
+      "scene_id": "sc_03",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {"who": ["江临川"], "when": "晚自习后 20:50", "where": "A/B两栋天台", "what": ["失踪长旗杆"], "theme": ["空间通道"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": "严禁 AI 擅自脑补，须由作者拍板机关细节"},
+      "position": {"x": 780, "y": 920}
+    },
+    {
+      "id": "F_sd_missing",
+      "kind": "Fact",
+      "title": "相机内关键存储卡已被拿走",
+      "text": "受损相机内部空置无卡；死者生前握有危及江临川与竞赛班声誉的敏感照片，指向作案人出于灭证动机取走存储卡。",
+      "source_ref": "round02:p6",
+      "status": "locked",
+      "scene_id": "sc_02",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {"who": ["江临川"], "when": "晚自习后 20:30", "where": "A栋天台", "what": ["缺失存储卡"], "theme": ["作案动机"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""},
+      "position": {"x": 780, "y": 1130}
+    },
+    {
+      "id": "F_curtain_closed",
+      "kind": "Fact",
+      "title": "案发时林知夏所在教室窗帘完全关闭",
+      "text": "值日核查与走廊画面证实晚自习案发时段林知夏教室窗帘完全拉严，她不可能亲眼看到坠落过程，所谓“目击”系听声后的心理补全。",
+      "source_ref": "round04:p1",
+      "status": "locked",
+      "scene_id": "sc_04",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {"who": ["林知夏", "顾言"], "when": "晚自习后 21:10", "where": "普通教学楼教室", "what": ["窗帘关闭", "目击证词"], "theme": ["不可靠目击"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""},
+      "position": {"x": 1140, "y": 290}
+    },
+    {
+      "id": "F_photo_prev_day",
+      "kind": "Fact",
+      "title": "落日人像照实拍于前一天竞赛楼天台（相机日期被调晚一天）",
+      "text": "核对竞赛班当天群聊真实合照后发现，相机中的落日人像照空间角度对应竞赛楼（B栋）天台，且拍摄时间实为前一天，被江临川调晚一天日期以制造不在场假象。",
+      "source_ref": "round04:p3",
+      "status": "locked",
+      "scene_id": "sc_04",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {"who": ["江临川", "顾言"], "when": "晚自习后 21:10", "where": "竞赛楼B栋天台", "what": ["改日期落日照", "群聊合照"], "theme": ["伪造不在场"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": "与前一天竞赛楼未开放设定存在时间/空间碰撞"},
+      "position": {"x": 1140, "y": 500}
+    },
+    {
+      "id": "F_bldg_b_closed",
+      "kind": "Fact",
+      "title": "校务记录显示前一天竞赛楼未开放",
+      "text": "原稿第6节既定条件：案发前一天竞赛楼（B栋）因整修/封闭并未对外开放——若人像照角度要求竞赛楼天台且实拍于前一天，则两项锁定事实直接打架！",
+      "source_ref": "round04:p4",
+      "status": "locked",
+      "scene_id": "sc_04",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {"who": ["江临川"], "when": "案发前一天", "where": "竞赛楼B栋天台", "what": ["竞赛楼未开放", "改日期落日照"], "theme": ["伪造不在场"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": "原稿真实时空张力，需作者选择修复方案"},
+      "position": {"x": 1140, "y": 710}
+    },
+    {
+      "id": "H_jiang_route",
+      "kind": "Hyp",
+      "title": "江临川借助两栋天台与失踪长旗杆完成跨楼联系",
+      "text": "在普通楼层门窗锁闭的前提下，江临川利用A/B两栋正对天台与失踪长旗杆建立隐蔽接触或传递，该链条目前直接依赖尚未补全的 GAP_flagpole。",
+      "source_ref": "round03:p4",
+      "status": "open",
+      "scene_id": "sc_03",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {"who": ["江临川"], "when": "晚自习后 20:50", "where": "A/B两栋天台", "what": ["相邻天台", "失踪长旗杆"], "theme": ["空间通道"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""},
+      "position": {"x": 1140, "y": 920}
+    },
+    {
+      "id": "Q_culprit",
+      "kind": "Question",
+      "title": "导致死者死亡并隐瞒真相的人是谁？",
+      "text": "核心真相问题：谁在天台与死者发生争执致其意外坠落，事后不求救、扔下相机、带走存储卡并伪造不在场证明？",
+      "source_ref": "round01:goal",
+      "status": "open",
+      "scene_id": "sc_04",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": "Q_goal",
+      "anchors": {"who": ["江临川", "赵启明", "顾言", "林知夏"], "when": "晚自习后 21:10", "where": "调查复盘室", "what": ["真凶", "隐瞒真相"], "theme": ["核心悬念"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": ""},
+      "position": {"x": 1500, "y": 60}
+    },
+    {
+      "id": "H_jiang_coverup",
+      "kind": "Hyp",
+      "title": "结论假说：江临川争执致意外坠落后隐瞒并伪造不在场",
+      "text": "江临川因危及竞赛班的存储卡与死者起争执，致死者抓爬山虎翻转坠落；其后江临川未求救、取走存储卡、从高处扔下相机，并利用竞赛班真实合照与调晚日期的落日人像照制造不在场假象。",
+      "source_ref": "round04:p7",
+      "status": "pending",
+      "scene_id": "sc_04",
+      "speaker": null,
+      "p_honest_id": null,
+      "q_type": null,
+      "anchors": {"who": ["江临川"], "when": "晚自习后 21:10", "where": "A/B两栋天台", "what": ["隐瞒真相", "缺失存储卡", "改日期落日照"], "theme": ["核心悬念"]},
+      "assumptions_cost": {"unseeded_assumptions": 0, "coincidence_level": "low", "ooc_risk": false, "note": "待作者在解决照片日期冲突与旗杆细节后拍板定稿"},
+      "position": {"x": 1500, "y": 480}
+    }
+  ],
+  "edges": [
+    {"id": "E01", "source": "F_curtain_closed", "target": "C_lin_saw", "kind": "undermines", "note": "教室窗帘完全关闭击穿 P_honest_C_lin_saw，使“亲眼目击五楼坠落”证词失效（OUT）"},
+    {"id": "E02", "source": "C_lin_saw", "target": "H_jiang_coverup", "kind": "attacks", "note": "第一轮被误读的目击证词曾将嫌疑锁在普通楼五楼，反对江临川跨楼隐瞒假说（击穿后自动平反）"},
+    {"id": "E03", "source": "H_flip_fall", "target": "H_accident_reach", "kind": "contradicts", "note": "抓墙翻转下坠与五楼独自探身失足滑落互相排斥"},
+    {"id": "E04", "source": "F_ivy_marks", "target": "H_flip_fall", "kind": "supports", "note": "双极支持（Cayrol 2005）：爬山虎新鲜抓痕+两天未修剪记录打破翻转 vs 失足平局"},
+    {"id": "E05", "source": "F_posture", "target": "H_flip_fall", "kind": "supports", "note": "面朝楼内倒地姿态共同支撑空中翻转下坠"},
+    {"id": "E06", "source": "H_cam_thrown_after", "target": "H_cam_fell_together", "kind": "contradicts", "note": "坠落后从高处扔下相机与随人一同掉落互相排斥"},
+    {"id": "E07", "source": "F_cam_above", "target": "H_cam_thrown_after", "kind": "supports", "note": "双极支持：相机碎片落在死者上方打破“一同掉落”互斥平局"},
+    {"id": "E08", "source": "H_jiang_route", "target": "GAP_flagpole", "kind": "requires", "note": "跨楼隐蔽操作依赖原稿 [!todo] 失踪长旗杆细节，触发 LOGIC_GAP + CASCADE_FAILURE"},
+    {"id": "E09", "source": "F_rooftop_pair", "target": "H_jiang_route", "kind": "supports", "note": "A/B 两栋天台入口正对且极近，为跨楼联系提供空间条件"},
+    {"id": "E10", "source": "F_photo_prev_day", "target": "F_bldg_b_closed", "kind": "contradicts", "note": "原稿第 6 节真实冲突：人像照角度要求竞赛楼天台且拍于前一天，但前一天竞赛楼未开放！"},
+    {"id": "E11", "source": "F_portrait_2nd", "target": "H_jiang_coverup", "kind": "supports", "note": "无自拍相机拍下正面人像照证实案发现场存在第二人"},
+    {"id": "E12", "source": "F_sd_missing", "target": "H_jiang_coverup", "kind": "supports", "note": "关键存储卡缺失与江临川保护竞赛班声誉的动机严密吻合"},
+    {"id": "E13", "source": "H_flip_fall", "target": "H_jiang_coverup", "kind": "supports", "note": "排除五楼简单失足，支撑高处争执引发抓墙翻转"},
+    {"id": "E14", "source": "H_cam_thrown_after", "target": "H_jiang_coverup", "kind": "supports", "note": "坠落后补扔相机指向事后毁证与隐瞒"},
+    {"id": "E15", "source": "F_rooftop_pair", "target": "H_jiang_coverup", "kind": "supports", "note": "相邻天台解释竞赛班江临川如何跨越锁闭楼层"},
+    {"id": "E16", "source": "F_photo_prev_day", "target": "H_jiang_coverup", "kind": "supports", "note": "改过日期的落日人像照揭穿不在场假象"},
+    {"id": "E17", "source": "F_gu_alibi", "target": "Q_culprit", "kind": "supports", "note": "顾言在教师办公室有老师作证，缩小真凶候选范围"},
+    {"id": "E18", "source": "H_jiang_coverup", "target": "Q_culprit", "kind": "answers", "note": "锁定江临川争执致人意外坠落后隐瞒与伪造不在场"}
+  ],
+  "rules": [
+    {
+      "id": "R01",
+      "name": "无自拍正面照 + 存储卡缺失锁定第二人隐瞒",
+      "required_premises": ["F_portrait_2nd", "F_sd_missing"],
+      "conclusion_id": "H_jiang_coverup",
+      "conclusion_title": "结论假说：江临川争执致意外坠落后隐瞒并伪造不在场",
+      "conclusion_text": "正面人像照证实第二人在场，存储卡被拿走锁定灭证隐瞒动机。",
+      "conclusion_kind": "Hyp",
+      "rule_reliability": 0.90,
+      "shared_anchor": "what:缺失存储卡",
+      "exception_id": null
+    },
+    {
+      "id": "R02",
+      "name": "爬山虎翻转 + 相机在上方锁定事后补扔相机",
+      "required_premises": ["F_ivy_marks", "F_cam_above"],
+      "conclusion_id": "H_cam_thrown_after",
+      "conclusion_title": "相机是在死者坠落后才被人从高处扔下",
+      "conclusion_text": "爬山虎抓痕排除失足同步掉落，高处落下的相机碎片压在死者上方证实事后补扔。",
+      "conclusion_kind": "Hyp",
+      "rule_reliability": 0.92,
+      "shared_anchor": "what:相机碎片",
+      "exception_id": null
+    }
+  ],
+  "factor_model": {
+    "variables": [
+      "culprit_jiang",
+      "culprit_zhao",
+      "culprit_gu",
+      "culprit_lin",
+      "lin_honest_sight",
+      "used_rooftop_trick",
+      "obs_curtain_closed",
+      "obs_cam_above",
+      "obs_ivy_flip",
+      "obs_rooftop_pair",
+      "obs_photo_date",
+      "obs_zhao_5f"
+    ],
+    "priors": {
+      "culprit_jiang": 0.25,
+      "culprit_zhao": 0.25,
+      "culprit_gu": 0.25,
+      "culprit_lin": 0.25,
+      "lin_honest_sight": 0.70,
+      "obs_zhao_5f": 0.35
+    },
+    "xor_choices": [
+      {
+        "name": "unique_culprit_4p",
+        "vars": ["culprit_jiang", "culprit_zhao", "culprit_gu", "culprit_lin"]
+      }
+    ],
+    "implications": [
+      {
+        "name": "jiang_uses_rooftop",
+        "cause": "culprit_jiang",
+        "effect": "used_rooftop_trick",
+        "p_eff_if_cause": 0.95,
+        "p_eff_if_not": 0.06
+      },
+      {
+        "name": "rooftop_cam_above",
+        "cause": "used_rooftop_trick",
+        "effect": "obs_cam_above",
+        "p_eff_if_cause": 0.90,
+        "p_eff_if_not": 0.12
+      },
+      {
+        "name": "rooftop_ivy_flip",
+        "cause": "used_rooftop_trick",
+        "effect": "obs_ivy_flip",
+        "p_eff_if_cause": 0.88,
+        "p_eff_if_not": 0.15
+      },
+      {
+        "name": "rooftop_pair_access",
+        "cause": "used_rooftop_trick",
+        "effect": "obs_rooftop_pair",
+        "p_eff_if_cause": 0.92,
+        "p_eff_if_not": 0.10
+      },
+      {
+        "name": "jiang_fakes_photo_date",
+        "cause": "culprit_jiang",
+        "effect": "obs_photo_date",
+        "p_eff_if_cause": 0.90,
+        "p_eff_if_not": 0.08
+      },
+      {
+        "name": "curtain_blocks_lin_sight",
+        "cause": "lin_honest_sight",
+        "effect": "obs_curtain_closed",
+        "p_eff_if_cause": 0.05,
+        "p_eff_if_not": 0.92
+      }
+    ],
+    "testimony_channels": [
+      {
+        "name": "lin_misread_5f_testimony",
+        "true_var": "culprit_zhao",
+        "honest_var": "lin_honest_sight",
+        "says_true_obs": 1,
+        "p_match_if_honest": 0.85,
+        "p_lie_flip": 0.50
+      }
+    ],
+    "evidence": {
+      "obs_curtain_closed": 1,
+      "obs_cam_above": 1,
+      "obs_ivy_flip": 1,
+      "obs_rooftop_pair": 1,
+      "obs_photo_date": 1,
+      "obs_zhao_5f": 1
+    },
+    "evidence_labels": {
+      "obs_curtain_closed": "F_curtain_closed 案发时林知夏教室窗帘完全关闭",
+      "obs_cam_above": "F_cam_above 相机碎片落在死者最终位置上方",
+      "obs_ivy_flip": "F_ivy_marks 外墙爬山虎新鲜抓痕与未修剪记录",
+      "obs_rooftop_pair": "F_rooftop_pair A/B两栋教学楼天台入口面对面",
+      "obs_photo_date": "F_photo_prev_day 相机落日照日期被调晚一天",
+      "obs_zhao_5f": "RH_zhao_5f 赵启明案发时在五楼厕所（红鲱鱼/条件独立）"
+    },
+    "targets": ["culprit_jiang", "culprit_zhao", "lin_honest_sight", "used_rooftop_trick"]
+  }
+}

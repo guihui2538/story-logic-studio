@@ -296,7 +296,8 @@ def main() -> int:
             corp_list = json.loads(r11["content"][0]["text"])
             assert len(corp_list["corpora"]) == 4
             assert len(corp_list["protocols"]) == 4
-            assert len(corp_list["examples"]) == 4
+            assert len(corp_list["examples"]) == 5
+            assert any(e["id"] == "example_beyond_sunset" for e in corp_list["examples"])
 
             # 14. Tool 12: story_read_corpus
             r12 = client.call_tool("story_read_corpus", {"name": "webnovel_patterns", "max_chars": 400})

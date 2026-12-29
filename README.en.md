@@ -15,21 +15,28 @@
 
 - **End-to-End Creative Loop · Idea / Deconstruct Great Articles → Flowchart Audit → Chapter Outline → 1-Click Prose**: Start from a raw idea to build and audit your flowchart, or paste any standout chapter/short-drama script to strip names, locations, and props into reusable `{{ROLE_1}}` / `{{LOC_1}}` / `{{PROP_1}}` slots saved to `assets/blueprints/` and bind your own setting. Then compile constrained chapter beat sheets (with automatic **`🚫 Do-Not-Leak` anti-spoiler locks**, required facts, foreshadow plants/payoffs, and chapter hooks) and generate novel, mystery, screenplay, or vertical short-drama prose in one click.
 - **Track 1 · Cross-Platform AI Agent Skill ([`SKILL.md`](SKILL.md))**: Works with Antigravity, Claude Code, Codex, and OpenClaw across Guided Building, Reverse Extraction, Blueprint Reuse, Flowchart-to-Prose Compilation, Three-Sieve Auditing, and Designer-vs-Detective Adversarial Review.
-- **Track 2 · Zero-Dependency MCP Server ([`mcp_server/server.py`](mcp_server/README.md))**: Standard JSON-RPC 2.0 over `stdio` exposing **14 logic & authoring tools**, **16+ static/dynamic resources**, and **6 workflow prompts** to any MCP-compatible Agent platform.
+- **Track 2 · Zero-Dependency MCP Server ([`mcp_server/server.py`](mcp_server/README.md))**: Standard JSON-RPC 2.0 over `stdio` exposing **14 logic & authoring tools**, **17+ static/dynamic resources**, and **6 workflow prompts** to any MCP-compatible Agent platform.
 - **Track 3 · ComfyUI-Style Visual Canvas (`webui/`)**: Zero Node.js and zero external CDN dependencies with **1-click Light & Dark studio themes**, a **Flowchart → Chapter Outline → Prose Studio**, **Live Write-to-Graph** (saving **85%–98% context tokens**), a **Docked Persistent AI Sidebar**, and an integrated **Blueprints Library**.
 
 ---
 
 ## Video Overview
 
-### 1. Feature Walkthrough: Idea / Template Extraction → Flowchart → Chapter Outline & Prose (80s)
+### 1. Real Case Walkthrough: *Beyond Sunset* (*《落日之外》*) — From Raw Note to Audited Script Prose (90s)
+
+[![Story Logic Studio Beyond Sunset Hands-On Walkthrough](assets/showcase/beyond_sunset_demo_poster.png)](assets/showcase/story_logic_studio_beyond_sunset_demo.mp4)
+
+> **[▶ Watch the 90-Second Real Case Walkthrough (1920×1080 · 30fps · H.264 + Stereo Audio)](assets/showcase/story_logic_studio_beyond_sunset_demo.mp4)**  
+> Built directly on a real 4-player campus mystery note (`assets/examples/example_beyond_sunset.json`): maps clues into typed cards (`Fact`, `Claim`, `Red Herring`, `Gap`) → catches 3 real draft issues on canvas (closed curtain undermining eyewitness `P_honest`, explicit `GAP_flagpole` mechanism gap, photo-date vs. closed-building `HARD_CONFLICT`) → bipolar support resolution & 4-suspect FactorGraph check → compiles 4-round chapter outlines (26 `🚫 Do-Not-Leak` locks) and Round 1 prose draft → abstracts into a reusable mystery blueprint.
+
+### 2. Feature Walkthrough: Idea / Template Extraction → Flowchart → Chapter Outline & Prose (80s)
 
 [![Story Logic Studio Idea and Template to Prose Walkthrough](assets/showcase/flow_to_prose_poster.png)](assets/showcase/story_logic_studio_flow_to_prose.mp4)
 
 > **[▶ Watch the 80-Second Feature Walkthrough (1920×1080 · 30fps · H.264 + Stereo Audio)](assets/showcase/story_logic_studio_flow_to_prose.mp4)**  
 > Demonstrates both creative starting points (building and auditing a flowchart from an idea vs. deconstructing a great article into a parameterized blueprint and binding new characters) → compiling anti-spoiler chapter beat sheets (`🚫 Do-Not-Leak`) → generating novel, screenplay, and vertical short-drama prose in 1 click.
 
-### 2. Full Platform Overview (86s)
+### 3. Full Platform Overview (86s)
 
 [![Story Logic Studio Full Platform Overview](assets/showcase/keynote_poster.png)](assets/showcase/story_logic_studio_keynote.mp4)
 
@@ -69,7 +76,7 @@ flowchart LR
 
     subgraph TRACKS["Three Interoperable Tracks"]
         T1["Track 1 · AI Agent Skill (SKILL.md + 4 Genre Corpora + Mode 4 Adversarial Review)"]
-        T2["Track 2 · Standard MCP Server (mcp_server/server.py · 14 Tools · 16+ Resources · 6 Prompts)"]
+        T2["Track 2 · Standard MCP Server (mcp_server/server.py · 14 Tools · 17+ Resources · 6 Prompts)"]
         T3["Track 3 · ComfyUI Light/Dark WebUI (Live Write-to-Graph · Docked AI · Blueprints · Prose Studio)"]
     end
 
@@ -103,7 +110,7 @@ uv run python webui/server.py --port 8765 [--host 127.0.0.1] [--open]
 
 ## MCP Server Quick Setup (Track 2 · Zero-Dependency)
 
-[`mcp_server/server.py`](mcp_server/README.md) implements standard **Model Context Protocol (JSON-RPC 2.0 over `stdio`)** using **100% Python stdlib** (supports both NDJSON and `Content-Length` input framing with strict UTF-8 binary I/O). Exposes **14 Tools** (including `story_extract_blueprint`, `story_apply_blueprint`, `story_generate_chapter_plan`, and `story_build_prose_prompt`), **16+ static/dynamic Resources**, and **6 Workflow Prompts** (see full reference in [`mcp_server/README.md`](mcp_server/README.md)).
+[`mcp_server/server.py`](mcp_server/README.md) implements standard **Model Context Protocol (JSON-RPC 2.0 over `stdio`)** using **100% Python stdlib** (supports both NDJSON and `Content-Length` input framing with strict UTF-8 binary I/O). Exposes **14 Tools** (including `story_extract_blueprint`, `story_apply_blueprint`, `story_generate_chapter_plan`, and `story_build_prose_prompt`), **17+ static/dynamic Resources**, and **6 Workflow Prompts** (see full reference in [`mcp_server/README.md`](mcp_server/README.md)).
 
 Replace `<PATH_TO_REPO>` with your local absolute path to this repository:
 
@@ -156,11 +163,11 @@ Copy this repository directory into your platform's Skills folder:
 - **Antigravity**: `~/.gemini/antigravity/skills/story-logic-studio` (or workspace `.agents/skills/story-logic-studio`)
 - **Claude Code / Codex / OpenClaw**: the corresponding `skills/story-logic-studio` directory
 
-### 2. Run the Zero-Dependency CLI Engine (4 Built-in Examples + 3 Starter Blueprints)
+### 2. Run the Zero-Dependency CLI Engine (5 Built-in Examples + 3 Starter Blueprints)
 ```powershell
-# Validate and run full logic audit
-uv run python engine/story_audit.py validate assets/examples/example_mystery_novel.json
-uv run python engine/story_audit.py audit assets/examples/example_mystery_novel.json --top-k 5
+# Validate and run full logic audit (5 examples: quickstart_tutorial / beyond_sunset / mystery_novel / short_drama / webnovel_arc)
+uv run python engine/story_audit.py validate assets/examples/example_beyond_sunset.json
+uv run python engine/story_audit.py audit assets/examples/example_beyond_sunset.json --top-k 5
 
 # Deconstruct a reference story/ledger into a reusable blueprint & instantiate a new story from it
 uv run python engine/story_audit.py blueprint-extract assets/examples/example_mystery_novel.json --name "Alibi Reversal Skeleton" --out my_bp.json
@@ -216,7 +223,7 @@ story-logic-studio/
 │   └── story_audit.py                           # Zero-dependency Python 3.10+ audit, incremental sync, blueprint & CLI engine
 ├── mcp_server/
 │   ├── __init__.py                              # Track 2 · MCP Server package
-│   ├── server.py                                # Zero-dependency MCP JSON-RPC 2.0 stdio server (14 Tools / 16+ Resources / 6 Prompts)
+│   ├── server.py                                # Zero-dependency MCP JSON-RPC 2.0 stdio server (14 Tools / 17+ Resources / 6 Prompts)
 │   ├── README.md                                # Platform setup configs & full MCP contract reference
 │   └── test_mcp.py                              # Subprocess stdio end-to-end test suite
 ├── tests/
@@ -245,17 +252,20 @@ story-logic-studio/
     ├── reverse_outline.template.md              # Standard Markdown reverse-outline template
     ├── audit_report.template.md                 # Standard Markdown audit report template
     ├── showcase/
-    │   ├── story_logic_studio_flow_to_prose.mp4 # 1920x1080 80s idea/template-to-prose walkthrough video (H.264 + AAC)
-    │   ├── flow_to_prose_poster.png             # 1920x1080 walkthrough cover poster
-    │   ├── story_logic_studio_keynote.mp4       # 1920x1080 86s full platform overview video (H.264 + AAC)
-    │   └── keynote_poster.png                   # 1920x1080 overview cover poster
+    │   ├── story_logic_studio_beyond_sunset_demo.mp4 # 1920x1080 90s Beyond Sunset real case walkthrough (H.264 + AAC)
+    │   ├── beyond_sunset_demo_poster.png             # 1920x1080 Beyond Sunset walkthrough cover poster
+    │   ├── story_logic_studio_flow_to_prose.mp4      # 1920x1080 80s idea/template-to-prose walkthrough video (H.264 + AAC)
+    │   ├── flow_to_prose_poster.png                  # 1920x1080 walkthrough cover poster
+    │   ├── story_logic_studio_keynote.mp4            # 1920x1080 86s full platform overview video (H.264 + AAC)
+    │   └── keynote_poster.png                        # 1920x1080 overview cover poster
     ├── blueprints/
-    │   ├── bp_mystery_alibi_reversal.json       # Built-in Blueprint 1: Mystery Alibi & Locked-Room Reversal
-    │   ├── bp_short_drama_10ep_hook.json        # Built-in Blueprint 2: Vertical Short-Drama 10-Ep Hook & Reveal
-    │   └── bp_webnovel_golden3_rules.json       # Built-in Blueprint 3: Web-Novel Golden 3 Chapters & Rules Twist
+    │   ├── bp_mystery_alibi_reversal.json            # Built-in Blueprint 1: Mystery Alibi & Locked-Room Reversal
+    │   ├── bp_short_drama_10ep_hook.json             # Built-in Blueprint 2: Vertical Short-Drama 10-Ep Hook & Reveal
+    │   └── bp_webnovel_golden3_rules.json            # Built-in Blueprint 3: Web-Novel Golden 3 Chapters & Rules Twist
     └── examples/
-        ├── example_quickstart_tutorial.json     # Starter Tutorial: The Butler's Red Mud (2 scenes, 7 nodes)
-        ├── example_mystery_novel.json           # Example 1: Clocktower Locked-Room Mystery (+ FactorGraph)
-        ├── example_short_drama.json             # Example 2: Vertical Short-Drama Revenge Arc (Ep 1–10)
-        └── example_webnovel_arc.json            # Example 3: Rules-Horror Web-Novel Arc
+        ├── example_quickstart_tutorial.json          # Starter Tutorial: The Butler's Red Mud (2 scenes, 7 nodes)
+        ├── example_beyond_sunset.json                # Real Case Study: Beyond Sunset (4-Player Campus Honkaku Mystery)
+        ├── example_mystery_novel.json                # Example 1: Clocktower Locked-Room Mystery (+ FactorGraph)
+        ├── example_short_drama.json                  # Example 2: Vertical Short-Drama Revenge Arc (Ep 1–10)
+        └── example_webnovel_arc.json                 # Example 3: Rules-Horror Web-Novel Arc
 ```

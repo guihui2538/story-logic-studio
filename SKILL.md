@@ -185,7 +185,7 @@ description: >
 
 ### 4.1 审计引擎 CLI（零第三方依赖，Python 3.10+）
 
-> Windows 环境推荐使用 `uv run python`（Linux/macOS 可直接用 `python3`）。内置 **4 套演练范例**位于 `assets/examples/`（入门演示《管家鞋底红泥》`example_quickstart_tutorial.json`、推理小说、竖屏短剧、网文开篇）。
+> Windows 环境推荐使用 `uv run python`（Linux/macOS 可直接用 `python3`）。内置 **5 套演练范例**位于 `assets/examples/`（入门演示《管家鞋底红泥》`example_quickstart_tutorial.json`、真实四人校园本格实战案例《落日之外》`example_beyond_sunset.json`、推理小说、竖屏短剧、网文开篇）。
 
 ```powershell
 # 0. 新手极速演练（2 场 7 节点《入门演示：管家鞋底红泥》）

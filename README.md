@@ -15,21 +15,28 @@
 
 - **端到端创作闭环 · 想法 / 扒模版 → 逻辑图推演 → 自动编章纲 → 一键生成剧情正文**：有灵感时从零推演并体检逻辑图；没灵感时粘贴优秀小说/爆款短剧一键脱敏抽成 `{{ROLE_1}}` / `{{LOC_1}}` / `{{PROP_1}}` 骨架存入模版库，填入你的新角色一键套入；随后直接基于流程图节点编译强约束章纲（自动注入**`🚫 严禁剧透锁`**、必写事实、伏笔埋收与章末钩子），一键生成小说、推理、影视剧本或竖屏短剧正文！
 - **轨道 1 · 跨平台 AI Agent Skill（[`SKILL.md`](SKILL.md)）**：兼容 Antigravity、Claude Code、Codex、OpenClaw，覆盖从零搭建、原文反抓、拆书套模版、章纲/正文编译、三道筛体检与设计者 vs 侦探对抗压测。
-- **轨道 2 · 零依赖标准 MCP Server（[`mcp_server/server.py`](mcp_server/README.md)）**：原生 JSON-RPC 2.0 over `stdio`，向主流 Agent 平台直接暴露 **14 个逻辑与创作工具**、**16+ 语料与蓝图资源**和 **6 套工作流提示词**。
+- **轨道 2 · 零依赖标准 MCP Server（[`mcp_server/server.py`](mcp_server/README.md)）**：原生 JSON-RPC 2.0 over `stdio`，向主流 Agent 平台直接暴露 **14 个逻辑与创作工具**、**17+ 语料与蓝图资源**和 **6 套工作流提示词**。
 - **轨道 3 · ComfyUI 风格明暗双主题画布（`webui/`）**：无需 Node.js、无需 API Key 即可本地离线运行，支持**流程图一键生成章纲/正文**、**边写段落边长流程图（以图代文省 85%–98% Token）**、**常驻侧边 AI 助手**与**内置模版库一键拆解/套入**。
 
 ---
 
 ## 动画介绍
 
-### 1. 专题演示：想法 / 扒模版 → 逻辑图推演 → 一键生成章纲与正文（80s）
+### 1. 实战演练：《落日之外》从点子笔记到逻辑体检与剧本正文（90s）
+
+[![Story Logic Studio 《落日之外》全流程实战演示](assets/showcase/beyond_sunset_demo_poster.png)](assets/showcase/story_logic_studio_beyond_sunset_demo.mp4)
+
+> **[▶ 点击观看《落日之外》实战演练视频（90s · 1920×1080 · 30fps · H.264 + 立体声配乐）](assets/showcase/story_logic_studio_beyond_sunset_demo.mp4)**  
+> 以真实四人校园本格推理笔记《落日之外》（`assets/examples/example_beyond_sunset.json`）为基础，完整实演：点子拆分上画布（`Fact`/`Claim`/`Red Herring`/`Gap`）→ 一键揪出原稿 3 处隐患（窗帘关闭戳穿目击、失踪旗杆待补缺口、照片前一天与竞赛楼未开放硬冲突）→ 双极支持破局与 4 嫌疑人 FactorGraph 验真 → 编译 4 轮章纲（含 26 条 `🚫 严禁剧透锁`）并生成第 1 轮正文初稿 → 脱敏存为校园推理模版。
+
+### 2. 专题演示：想法 / 扒模版 → 逻辑图推演 → 一键生成章纲与正文（80s）
 
 [![Story Logic Studio 想法与扒模版到章纲正文专题演示](assets/showcase/flow_to_prose_poster.png)](assets/showcase/story_logic_studio_flow_to_prose.mp4)
 
 > **[▶ 点击观看专题演示动画（80s · 1920×1080 · 30fps · H.264 + 立体声配乐）](assets/showcase/story_logic_studio_flow_to_prose.mp4)**  
 > 完整展示两条创作起点（有灵感从零推演逻辑图 vs 没想法拆解优秀文章提取模版并套入新设定）→ 节点自动编译带 `🚫 严禁剧透锁` 的强约束章纲 → 按小说 / 影视剧本 / 竖屏短剧格式一键生成剧情正文。
 
-### 2. 全功能总览介绍动画（86s）
+### 3. 全功能总览介绍动画（86s）
 
 [![Story Logic Studio 全功能总览介绍动画](assets/showcase/keynote_poster.png)](assets/showcase/story_logic_studio_keynote.mp4)
 
@@ -69,7 +76,7 @@ flowchart LR
 
     subgraph TRACKS["三轨互通接入层"]
         T1["轨道 1 · AI Agent Skill（SKILL.md + 4 套行业语料 + Mode 4 侦探对抗）"]
-        T2["轨道 2 · 标准 MCP Server（mcp_server/server.py · 14 Tools · 16+ Resources · 6 Prompts）"]
+        T2["轨道 2 · 标准 MCP Server（mcp_server/server.py · 14 Tools · 17+ Resources · 6 Prompts）"]
         T3["轨道 3 · ComfyUI 明暗双主题画布（边写边画 · 常驻 AI · 拆书模版库 · 章纲/正文生成）"]
     end
 
@@ -103,7 +110,7 @@ uv run python webui/server.py --port 8765 [--host 127.0.0.1] [--open]
 
 ## MCP Server 快速接入（Track 2 · 零依赖全平台直连）
 
-[`mcp_server/server.py`](mcp_server/README.md) 实现了标准 **Model Context Protocol（JSON-RPC 2.0 over `stdio`）**，**100% Python 标准库、零第三方依赖**，兼容 NDJSON 与 `Content-Length` 双帧格式与 Windows UTF-8 中文。提供 **14 个 Tools**（含 `story_extract_blueprint` 拆书存模版、`story_apply_blueprint` 套模版再创作、`story_generate_chapter_plan` 流程图编章纲与 `story_build_prose_prompt` 强约束正文生成）、**16+ 静态/动态 Resources** 与 **6 套工作流 Prompts**（完整契约见 [`mcp_server/README.md`](mcp_server/README.md)）。
+[`mcp_server/server.py`](mcp_server/README.md) 实现了标准 **Model Context Protocol（JSON-RPC 2.0 over `stdio`）**，**100% Python 标准库、零第三方依赖**，兼容 NDJSON 与 `Content-Length` 双帧格式与 Windows UTF-8 中文。提供 **14 个 Tools**（含 `story_extract_blueprint` 拆书存模版、`story_apply_blueprint` 套模版再创作、`story_generate_chapter_plan` 流程图编章纲与 `story_build_prose_prompt` 强约束正文生成）、**17+ 静态/动态 Resources** 与 **6 套工作流 Prompts**（完整契约见 [`mcp_server/README.md`](mcp_server/README.md)）。
 
 将 `<PATH_TO_REPO>` 替换为本地仓库绝对路径即可接入：
 
@@ -156,11 +163,11 @@ Agent 通过渐进披露按体裁按需加载 `references/corpora/` 中的实战
 - **Antigravity**：`~/.gemini/antigravity/skills/story-logic-studio`（或工作区 `.agents/skills/story-logic-studio`）
 - **Claude Code / Codex / OpenClaw**：各自对应的 `skills/story-logic-studio` 目录
 
-### 2. 直接运行零依赖 CLI 引擎（内置 4 套示例 + 3 套蓝图）
+### 2. 直接运行零依赖 CLI 引擎（内置 5 套示例 + 3 套蓝图）
 ```powershell
-# 校验与全量逻辑审计（内置示例：example_quickstart_tutorial / mystery_novel / short_drama / webnovel_arc）
-uv run python engine/story_audit.py validate assets/examples/example_mystery_novel.json
-uv run python engine/story_audit.py audit assets/examples/example_mystery_novel.json --top-k 5
+# 校验与全量逻辑审计（内置 5 套示例：example_quickstart_tutorial / beyond_sunset / mystery_novel / short_drama / webnovel_arc）
+uv run python engine/story_audit.py validate assets/examples/example_beyond_sunset.json
+uv run python engine/story_audit.py audit assets/examples/example_beyond_sunset.json --top-k 5
 
 # 拆解优秀文章/账本为可复用模版 & 填空套入再创作
 uv run python engine/story_audit.py blueprint-extract assets/examples/example_mystery_novel.json --name "经典密室骨架" --out my_bp.json
@@ -216,7 +223,7 @@ story-logic-studio/
 │   └── story_audit.py                           # 零依赖 Python 3.10+ 核心审计引擎、增量合并、蓝图与 CLI
 ├── mcp_server/
 │   ├── __init__.py                              # Track 2 · MCP Server 包入口
-│   ├── server.py                                # 零依赖标准 MCP JSON-RPC 2.0 stdio 服务端（14 Tools / 16+ Resources / 6 Prompts）
+│   ├── server.py                                # 零依赖标准 MCP JSON-RPC 2.0 stdio 服务端（14 Tools / 17+ Resources / 6 Prompts）
 │   ├── README.md                                # 各 Agent 平台 MCP 接入指南与完整接口表
 │   └── test_mcp.py                              # 全协议子进程端到端测试套件
 ├── tests/
@@ -245,17 +252,20 @@ story-logic-studio/
     ├── reverse_outline.template.md              # 标准化逆向大纲 Markdown 模板
     ├── audit_report.template.md                 # 标准化逻辑审计报告 Markdown 模板
     ├── showcase/
-    │   ├── story_logic_studio_flow_to_prose.mp4 # 1920×1080 80s 想法/扒模版到章纲正文专题演示动画（H.264 + AAC）
-    │   ├── flow_to_prose_poster.png             # 1920×1080 专题演示动画封面图
-    │   ├── story_logic_studio_keynote.mp4       # 1920×1080 86s 全功能总览演示动画（H.264 + AAC）
-    │   └── keynote_poster.png                   # 1920×1080 总览动画封面图
+    │   ├── story_logic_studio_beyond_sunset_demo.mp4 # 1920×1080 90s 《落日之外》全流程实战演示视频（H.264 + AAC）
+    │   ├── beyond_sunset_demo_poster.png             # 1920×1080 《落日之外》实战演示封面图
+    │   ├── story_logic_studio_flow_to_prose.mp4      # 1920×1080 80s 想法/扒模版到章纲正文专题演示动画（H.264 + AAC）
+    │   ├── flow_to_prose_poster.png                  # 1920×1080 专题演示动画封面图
+    │   ├── story_logic_studio_keynote.mp4            # 1920×1080 86s 全功能总览演示动画（H.264 + AAC）
+    │   └── keynote_poster.png                        # 1920×1080 总览动画封面图
     ├── blueprints/
-    │   ├── bp_mystery_alibi_reversal.json       # 内置骨架 1：经典密室与不在场证明戳穿骨架
-    │   ├── bp_short_drama_10ep_hook.json        # 内置骨架 2：爆款竖屏短剧前 10 集掉马反杀骨架
-    │   └── bp_webnovel_golden3_rules.json       # 内置骨架 3：网文黄金三章与规则怪谈铁律反转骨架
+    │   ├── bp_mystery_alibi_reversal.json            # 内置骨架 1：经典密室与不在场证明戳穿骨架
+    │   ├── bp_short_drama_10ep_hook.json             # 内置骨架 2：爆款竖屏短剧前 10 集掉马反杀骨架
+    │   └── bp_webnovel_golden3_rules.json            # 内置骨架 3：网文黄金三章与规则怪谈铁律反转骨架
     └── examples/
-        ├── example_quickstart_tutorial.json     # 入门演示：管家鞋底红泥（2 场 7 节点教学范例）
-        ├── example_mystery_novel.json           # 范例 1：雪夜钟楼密室案（推理剧本 + FactorGraph）
-        ├── example_short_drama.json             # 范例 2：真千金归来：百亿婚约反杀（竖屏短剧前 10 集）
-        └── example_webnovel_arc.json            # 范例 3：午夜渡鸦事务所：青灰站台卷（规则怪谈网文）
+        ├── example_quickstart_tutorial.json          # 入门演示：管家鞋底红泥（2 场 7 节点教学范例）
+        ├── example_beyond_sunset.json                # 实战案例：落日之外（四人校园本格推理 · 空间诡计）
+        ├── example_mystery_novel.json                # 范例 1：雪夜钟楼密室案（推理剧本 + FactorGraph）
+        ├── example_short_drama.json                  # 范例 2：真千金归来：百亿婚约反杀（竖屏短剧前 10 集）
+        └── example_webnovel_arc.json                 # 范例 3：午夜渡鸦事务所：青灰站台卷（规则怪谈网文）
 ```
