@@ -11,7 +11,7 @@ Protocol:
     Content-Length framed JSON-RPC messages on stdin (UTF-8 binary).
   - Emits clean UTF-8 newline-delimited JSON-RPC responses on stdout.
   - All diagnostics go strictly to stderr (never pollutes stdout).
-  - Exposes 12 Tools, static + dynamic Resources, and 5 reusable Prompts.
+  - Exposes 14 Tools, static + dynamic Resources, and 6 reusable Prompts.
 """
 
 from __future__ import annotations
@@ -260,7 +260,7 @@ def _load_blueprint_by_id(bp_id: str) -> Tuple[Dict[str, Any], Path]:
 
 
 # ---------------------------------------------------------------------------
-# 12 MCP Tool Definitions & Handlers
+# 14 MCP Tool Definitions & Handlers
 # ---------------------------------------------------------------------------
 
 def _tool_validate_ledger(args: Dict[str, Any]) -> str:
@@ -604,6 +604,87 @@ def _tool_read_corpus(args: Dict[str, Any]) -> str:
     return f"<!-- Resource: {uri} ({mime}) -->\n\n{text}"
 
 
+def _tool_generate_chapter_plan(args: Dict[str, Any]) -> str:
+    ledger, _ = _resolve_ledger_arg(args)
+    scene_ids = args.get("scene_ids")
+    if scene_ids is not None and not isinstance(scene_ids, list):
+        raise ValueError("'scene_ids' must be a list of scene ID strings.")
+    style = str(args.get("style") or "novel").strip()
+    pov = str(args.get("pov") or "").strip()
+    tone = str(args.get("tone") or "").strip()
+    word_target = int(args.get("word_target", 1500))
+
+    plan = story_audit.build_chapter_outline_plan(
+        ledger,
+        scene_ids=[str(s) for s in scene_ids] if scene_ids else None,
+        style=style,
+        pov=pov,
+        tone=tone,
+        word_target=word_target,
+    )
+
+    saved_path_str: Optional[str] = None
+    out_path = args.get("out_path")
+    if out_path:
+        dest = _resolve_output_path(str(out_path))
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(plan["full_outline_markdown"], encoding="utf-8")
+        saved_path_str = str(dest)
+
+    return json.dumps(
+        {
+            "saved_path": saved_path_str,
+            "plan": plan,
+        },
+        ensure_ascii=False,
+        indent=2,
+    )
+
+
+def _tool_build_prose_prompt(args: Dict[str, Any]) -> str:
+    ledger, _ = _resolve_ledger_arg(args)
+    scene_id = args.get("scene_id")
+    style = str(args.get("style") or "novel").strip()
+    pov = str(args.get("pov") or "").strip()
+    tone = str(args.get("tone") or "").strip()
+    word_target = int(args.get("word_target", 1500))
+    previous_ending = str(args.get("previous_ending") or "")
+    custom_beat_notes = str(args.get("custom_beat_notes") or "")
+    include_offline_draft = bool(args.get("include_offline_draft", True))
+
+    bundle = story_audit.build_prose_generation_prompt(
+        ledger,
+        scene_id=str(scene_id).strip() if scene_id else None,
+        style=style,
+        pov=pov,
+        tone=tone,
+        word_target=word_target,
+        previous_ending=previous_ending,
+        custom_beat_notes=custom_beat_notes,
+        include_offline_draft=include_offline_draft,
+    )
+
+    saved_path_str: Optional[str] = None
+    out_path = args.get("out_path")
+    if out_path:
+        dest = _resolve_output_path(str(out_path))
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        content = bundle["combined_prompt"]
+        if bundle.get("offline_draft_markdown"):
+            content += "\n\n=== OFFLINE DRAFT PREVIEW ===\n\n" + bundle["offline_draft_markdown"]
+        dest.write_text(content, encoding="utf-8")
+        saved_path_str = str(dest)
+
+    return json.dumps(
+        {
+            "saved_path": saved_path_str,
+            "prompt_bundle": bundle,
+        },
+        ensure_ascii=False,
+        indent=2,
+    )
+
+
 TOOLS_REGISTRY: List[Tuple[Dict[str, Any], Callable[[Dict[str, Any]], str]]] = [
     (
         {
@@ -802,6 +883,49 @@ TOOLS_REGISTRY: List[Tuple[Dict[str, Any], Callable[[Dict[str, Any]], str]]] = [
         },
         _tool_read_corpus,
     ),
+    (
+        {
+            "name": "story_generate_chapter_plan",
+            "description": "Compile a story_ledger.json flowchart into an ordered, constraint-aware chapter outline plan (章纲节拍表) with per-scene must-include facts, undermined-claim subtext flags, strict DO NOT LEAK anti-spoiler locklists, foreshadow plant/payoff beats, and pre-flight audit warnings.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "ledger_path": {"type": "string", "description": "Path to story_ledger.json or built-in example id."},
+                    "ledger": {"type": "object", "description": "Inline story_ledger.json v2.0 object."},
+                    "scene_ids": {"type": "array", "items": {"type": "string"}, "description": "Optional subset of scene IDs to compile (chronologically ordered)."},
+                    "style": {"type": "string", "enum": ["novel", "mystery", "screenplay", "short_drama"], "default": "novel"},
+                    "pov": {"type": "string", "description": "Optional narrative POV directive."},
+                    "tone": {"type": "string", "description": "Optional pacing/tone directive."},
+                    "word_target": {"type": "integer", "default": 1500, "minimum": 200, "maximum": 20000},
+                    "out_path": {"type": "string", "description": "Optional file path to save the compiled Markdown chapter plan."},
+                },
+            },
+        },
+        _tool_generate_chapter_plan,
+    ),
+    (
+        {
+            "name": "story_build_prose_prompt",
+            "description": "Compile a compact, logic-constrained AI prose/script generation prompt bundle (system_prompt, user_prompt, combined_prompt, constraints_checklist, context_stats) plus an optional zero-API-key deterministic offline_draft_markdown tailored to novel, mystery, screenplay, or short_drama style.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "ledger_path": {"type": "string", "description": "Path to story_ledger.json or built-in example id."},
+                    "ledger": {"type": "object", "description": "Inline story_ledger.json v2.0 object."},
+                    "scene_id": {"type": "string", "description": "Target scene ID to compile (omit to compile all scenes)."},
+                    "style": {"type": "string", "enum": ["novel", "mystery", "screenplay", "short_drama"], "default": "novel"},
+                    "pov": {"type": "string", "description": "Optional narrative POV directive."},
+                    "tone": {"type": "string", "description": "Optional pacing/tone directive."},
+                    "word_target": {"type": "integer", "default": 1500, "minimum": 200, "maximum": 20000},
+                    "previous_ending": {"type": "string", "description": "Optional last ~200 chars of the previous chapter for smooth narrative transition."},
+                    "custom_beat_notes": {"type": "string", "description": "Optional custom author emotion/beat notes."},
+                    "include_offline_draft": {"type": "boolean", "default": True, "description": "Include deterministic zero-API-key structured draft preview."},
+                    "out_path": {"type": "string", "description": "Optional file path to save the prompt bundle and draft Markdown."},
+                },
+            },
+        },
+        _tool_build_prose_prompt,
+    ),
 ]
 
 TOOL_HANDLERS: Dict[str, Callable[[Dict[str, Any]], str]] = {
@@ -810,7 +934,7 @@ TOOL_HANDLERS: Dict[str, Callable[[Dict[str, Any]], str]] = {
 
 
 # ---------------------------------------------------------------------------
-# 5 Reusable MCP Prompts
+# 6 Reusable MCP Prompts
 # ---------------------------------------------------------------------------
 
 PROMPTS_SPEC: List[Dict[str, Any]] = [
@@ -854,6 +978,16 @@ PROMPTS_SPEC: List[Dict[str, Any]] = [
             {"name": "source_work", "description": "被拆解的参考作品或文章名称", "required": False},
             {"name": "format", "description": "体裁：novel / screenplay / short_drama / mystery_script", "required": False},
             {"name": "new_premise", "description": "下次套入时想写的新题材/新主角设想（可选）", "required": False},
+        ],
+    },
+    {
+        "name": "story-generate-prose",
+        "description": "流程图编译写正文（章纲节拍编译 + 严禁剧透锁单 + 约束 Prompt 写作 + 写完回写体检闭环）",
+        "arguments": [
+            {"name": "ledger_path", "description": "源 story_ledger.json 路径或内置示例 ID", "required": False},
+            {"name": "scene_id", "description": "目标场景 ID（留空则编译全部场景）", "required": False},
+            {"name": "style", "description": "风格：novel / mystery / screenplay / short_drama", "required": False},
+            {"name": "word_target", "description": "目标字数（默认 1500）", "required": False},
         ],
     },
 ]
@@ -943,6 +1077,25 @@ def _render_prompt(name: str, arguments: Dict[str, Any]) -> Dict[str, Any]:
         )
         return {
             "description": "Entity-invariant article deconstruction, save, and blueprint instantiation prompt",
+            "messages": [{"role": "user", "content": {"type": "text", "text": text}}],
+        }
+
+    if name == "story-generate-prose":
+        lpath = args.get("ledger_path") or "example_mystery_novel"
+        sc_id = args.get("scene_id") or "sc_01"
+        style = args.get("style") or "novel"
+        wtarget = args.get("word_target") or "1500"
+        text = (
+            f"你正在使用 **Story Logic Studio · 流程图自动写章纲与受约束正文编译工作流** 为账本 `{lpath}` 撰写剧情"
+            f"（目标场景：`{sc_id}`，风格：`{style}`，目标字数：约 {wtarget} 字）。\n\n"
+            "请严格执行以下闭环步骤：\n"
+            f"1. 调用 `story_generate_chapter_plan(ledger_path=\"{lpath}\", scene_ids=[\"{sc_id}\"], style=\"{style}\", word_target={wtarget})` 编译结构化章纲、必写硬事实、角色潜台词与**严禁提前剧透锁单（DO NOT LEAK）**。\n"
+            f"2. 调用 `story_build_prose_prompt(ledger_path=\"{lpath}\", scene_id=\"{sc_id}\", style=\"{style}\", word_target={wtarget})` 获取 1-hop 紧凑图谱上下文、完整约束指令与离线草稿参考。\n"
+            "3. 严格依据 `must_include_facts`、`character_claims`（对 `is_undermined_later=True` 的证词自然演出、绝不提前露馅）、`foreshadow_plant`/`payoff` 与 `do_not_leak` 红线，写出可直接阅读的高质量成品正文/脚本。\n"
+            "4. 成稿后，将新增正文回传给 `story_sync_paragraph` 并复跑 `story_audit_ledger`，验证零信息差穿帮与零设定冲突，完成【流程图 → 章纲 → 正文 → 回写体检】全闭环！"
+        )
+        return {
+            "description": "Flowchart-to-chapter-outline & constrained prose compilation workflow prompt",
             "messages": [{"role": "user", "content": {"type": "text", "text": text}}],
         }
 

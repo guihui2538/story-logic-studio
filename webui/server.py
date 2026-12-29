@@ -369,6 +369,14 @@ class StoryStudioHandler(BaseHTTPRequestHandler):
             self._handle_blueprint_apply(body)
             return
 
+        if path == "/api/generate/chapter-plan":
+            self._handle_generate_chapter_plan(body)
+            return
+
+        if path == "/api/generate/prose-prompt":
+            self._handle_generate_prose_prompt(body)
+            return
+
         if path == "/api/export/outline":
             self._handle_export_outline(body)
             return
@@ -625,6 +633,77 @@ class StoryStudioHandler(BaseHTTPRequestHandler):
             })
         except Exception as exc:
             self._send_json({"error": f"Blueprint apply failed: {exc}"}, HTTPStatus.INTERNAL_SERVER_ERROR)
+
+    def _handle_generate_chapter_plan(self, body: Dict[str, Any]) -> None:
+        try:
+            ledger = _extract_ledger_from_body(body)
+            scene_ids = body.get("scene_ids")
+            if isinstance(scene_ids, list):
+                scene_ids = [str(x).strip() for x in scene_ids if str(x).strip()] or None
+            else:
+                scene_ids = None
+            style = str(body.get("style") or "novel").strip() or "novel"
+            pov = str(body.get("pov") or "").strip()
+            tone = str(body.get("tone") or "").strip()
+            word_target = int(body.get("word_target") or 1500)
+
+            plan = story_audit.build_chapter_outline_plan(
+                ledger,
+                scene_ids=scene_ids,
+                style=style,
+                pov=pov,
+                tone=tone,
+                word_target=word_target,
+            )
+            audit = story_audit.audit_ledger(ledger, top_k=10)
+            audit_summary = {
+                "stats": audit.get("stats", {}),
+                "top_issues": (audit.get("focus_queue") or [])[:5],
+            }
+            self._send_json({
+                "plan": plan,
+                "audit_summary": audit_summary,
+            })
+        except Exception as exc:
+            self._send_json({"error": f"Chapter plan generation failed: {exc}"}, HTTPStatus.INTERNAL_SERVER_ERROR)
+
+    def _handle_generate_prose_prompt(self, body: Dict[str, Any]) -> None:
+        try:
+            ledger = _extract_ledger_from_body(body)
+            scene_id = body.get("scene_id")
+            scene_id = str(scene_id).strip() if scene_id is not None and str(scene_id).strip() else None
+            chapter_plan = body.get("chapter_plan") if isinstance(body.get("chapter_plan"), dict) else None
+            style = str(body.get("style") or "novel").strip() or "novel"
+            pov = str(body.get("pov") or "").strip()
+            tone = str(body.get("tone") or "").strip()
+            word_target = int(body.get("word_target") or 1500)
+            previous_ending = str(body.get("previous_ending") or "")
+            custom_beat_notes = str(body.get("custom_beat_notes") or "")
+            include_offline_draft = bool(body.get("include_offline_draft", True))
+
+            prompt_bundle = story_audit.build_prose_generation_prompt(
+                ledger,
+                scene_id=scene_id,
+                chapter_plan=chapter_plan,
+                style=style,
+                pov=pov,
+                tone=tone,
+                word_target=word_target,
+                previous_ending=previous_ending,
+                custom_beat_notes=custom_beat_notes,
+                include_offline_draft=include_offline_draft,
+            )
+            context_stats = prompt_bundle.get("context_stats")
+            if not isinstance(context_stats, dict):
+                focus_ids = [scene_id] if scene_id else None
+                ctx = story_audit.build_compact_graph_context(ledger, focus_node_ids=focus_ids)
+                context_stats = ctx.get("stats", {})
+            self._send_json({
+                "prompt_bundle": prompt_bundle,
+                "context_stats": context_stats,
+            })
+        except Exception as exc:
+            self._send_json({"error": f"Prose prompt generation failed: {exc}"}, HTTPStatus.INTERNAL_SERVER_ERROR)
 
     def _handle_export_outline(self, body: Dict[str, Any]) -> None:
         try:

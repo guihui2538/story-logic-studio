@@ -53,8 +53,8 @@ flowchart TD
         CTX["以图代文 1-hop 紧凑上下文与实体脱敏蓝图模版（§3.9）"]
 
         T1["轨道 1 · AI Agent Skill（含 Mode 4 设计者 vs 侦探对抗）"]
-        T2["轨道 2 · 零依赖 MCP Server（12 Tools / 15+ Resources / 5 Prompts）"]
-        T3["轨道 3 · ComfyUI 明暗双主题画布（边写边画 · 常驻 AI · 模版库）"]
+        T2["轨道 2 · 零依赖 MCP Server（14 Tools / 16+ Resources / 6 Prompts）"]
+        T3["轨道 3 · ComfyUI 明暗双主题画布（边写边画 · 常驻 AI · 模版库 · 章纲/正文生成）"]
         LEDGER["唯一事实源：story_ledger.json v2.0 + assets/blueprints/"]
 
         F1 --> F3
@@ -221,6 +221,23 @@ $$K_a^{(0)} = \text{initial\_knowledge}(a), \qquad K_a^{(t)} = K_a^{(t-1)} \cup 
 
    增量合并器 `merge_incremental_patch` 保持既有节点坐标不变，将新段节点顺延排在 `max_x + 310` 右侧列，同时对中文职业前缀角色做规范化去重。
 2. **拆解优秀文章 → 提取模版 → 按模版再创作（Blueprint v1.0）**：`abstract_ledger_to_blueprint`（以及零 Key 离线文章拆解器 `extract_article_to_blueprint_offline`）将任意作品账本中的至多 6 个角色、4 个地点与 4 个道具（优先 `Foreshadow`）按长度降序、词界/双字守卫单遍替换为 `{{ROLE_1}}` / `{{LOC_1}}` / `{{PROP_1}}` 并存入 `assets/blueprints/`；`instantiate_blueprint` 再通过单遍无反引 lambda 正则把新实体绑定回填为全新 `story_ledger.json`，保持原有场景顺序、认知索引对与论证图拓扑完全不变。
+
+---
+
+### 3.10 流程图到章纲与强约束正文编译器（`build_chapter_outline_plan` & `build_prose_generation_prompt`）
+
+为打通“推演完逻辑图 / 套完蓝图模版 → 产出章节大纲与剧情正文”的最后一公里，引擎提供两阶段确定性编译接口（对应 CLI `chapter-plan`/`prose-prompt` 与 MCP `story_generate_chapter_plan`/`story_build_prose_prompt`）：
+
+1. **章纲与防剧透锁编译（`build_chapter_outline_plan`）**：沿场景因果时间序 `order` 遍历（0 场景账本自动回退为单个合成场景 `sc_auto_01`），对每一场 $s_t$ 确定性汇总：
+   - 必写事实 `must_include_facts`（本场关联的锁定 `Fact` 与激活 `Rule`）、伏笔埋设 `foreshadow_plant`、由 `foreshadows` 边指向本场的伏笔回收 `foreshadow_payoff` 与章末钩子 `ending_hook`；
+   - 角色台词 `character_claims`，并标注 `is_undermined_later`（若该 `Claim` 在完整论证图中已被 `undermines` 击穿，提示正文仅写表面台词与微妙潜台词而不在本场提前拆穿）；
+   - **严禁剧透锁（`do_not_leak`）**：基于 §3.3 的角色认知时间线，对本场登场角色 $a \in W_t$ 自动计算其“未来才获知但本场尚不知晓”的信息集合：
+
+     $$D(s_t, a) = \big\{ i \in K_a^{(\text{final})} \setminus K_a^{(t)} \;\big|\; t^*(a, i) > t \big\}$$
+
+     将 $D(s_t, a)$ 注入章纲与写作约束，防止模型在生成前期正文时因“上帝视角”提前泄露后续反转或线索；同时附带本场未解决的审计预警 `audit_warnings`，提醒作者先修硬伤再出稿。
+2. **强约束正文 Prompt 编译与离线初稿器（`build_prose_generation_prompt` & `draft_prose_offline`）**：面向 4 种体裁风格（`novel` / `mystery` / `screenplay` / `short_drama`），仅拼装当前场景的 1-hop 紧凑图谱（§3.9）+ 本章编译约束 + 上一章末尾衔接段落 `previous_ending` + 作者微调备注 `custom_beat_notes`，生成 `system_prompt`、`user_prompt` 与 `combined_prompt`；当 `include_offline_draft=True` 时，额外调用确定性模板草稿器 `draft_prose_offline` 直接输出对应体裁的结构化正文/剧本骨架及 `<!-- 严禁剧透检查表 -->`，保证零 API Key 环境下仍可完整跑通闭环。
+3. **诚实边界说明**：`do_not_leak` 与 `must_include_facts` 是在**提示词与章纲编译层**施加的前置约束，而非对大模型已生成自然语言正文的后验语义验证；若需校验生成的最终正文是否真的零穿帮，仍需经 Mode 2 反抓或 `✍️ 边写边画` 增量回写账本后由确定性审计引擎复检。
 
 ---
 

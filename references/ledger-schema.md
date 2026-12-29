@@ -199,6 +199,9 @@
 | `instantiate_blueprint(blueprint, bindings=None, new_title="", new_logline="")` | `dict` | 将已保存的 `Blueprint v1.0` 按新槽位绑定实例化为干净合规的 `story_ledger.json` v2.0 |
 | `generate_outline_markdown(ledger, audit_result=None)` | `str` | 生成逆向大纲 Markdown（场景时间线 + 角色信息差表 + 伏笔回收矩阵） |
 | `generate_report_markdown(ledger, audit_result=None, top_k=10)` | `str` | 生成完整逻辑审计报告 Markdown |
+| `build_chapter_outline_plan(ledger, scene_ids=None, style="novel", pov="", tone="", word_target=1500)` | `dict` | 将流程图账本编译为按场景排序的章纲节拍表（含必写事实、证词潜台词、`do_not_leak` 严禁剧透锁单、伏笔埋设/回收与前置预警） |
+| `build_prose_generation_prompt(ledger, scene_id=None, chapter_plan=None, style="novel", pov="", tone="", word_target=1500, previous_ending="", custom_beat_notes="", include_offline_draft=True)` | `dict` | 编译受约束 AI 正文生成 Prompt 套件（`system_prompt`/`user_prompt`/`combined_prompt`/`constraints_checklist`/`context_stats`）及离线结构化草稿 |
+| `draft_prose_offline(ledger, chapter_item, style="novel", ...)` | `str` | 零 API Key 确定性草稿生成器（支持 `novel` / `mystery` / `screenplay` / `short_drama` 四种体裁） |
 
 ### 3.2 CLI 子命令（零第三方依赖）
 
@@ -211,6 +214,8 @@ uv run python engine/story_audit.py outline           <ledger.json> [--out rever
 uv run python engine/story_audit.py report            <ledger.json> [--top-k 10] [--out audit_report.md]
 uv run python engine/story_audit.py blueprint-extract <ledger.json> --name "模版名" [--source "参考作品"] [--out assets/blueprints/bp_custom.json]
 uv run python engine/story_audit.py blueprint-apply   <blueprint.json> --title "新故事名" [--bind ROLE_1=林雾 --bind LOC_1=旧灯塔] [--out new_story.json]
+uv run python engine/story_audit.py chapter-plan      <ledger.json> [--scene-ids sc_01,sc_02] [--style novel|mystery|screenplay|short_drama] [--word-target 1500] [--out plan.md] [--json]
+uv run python engine/story_audit.py prose-prompt      <ledger.json> [--scene sc_01] [--style novel|mystery|screenplay|short_drama] [--word-target 1500] [--previous-ending "..."] [--notes "..."] [--out draft.md] [--json]
 ```
 
 ### 3.3 最大堆焦点队列优先级规范（`focus_queue`）

@@ -75,6 +75,10 @@
             <span>✍️ 新建空白起步故事 (3节点模板)</span>
             <span class="badge-ext">NEW</span>
           </button>
+          <button class="dropdown-item" data-file-action="prose_studio">
+            <span>✨ 流程图 → 章纲 → 剧情正文工作台</span>
+            <span class="badge-ext">PROSE</span>
+          </button>
           <button class="dropdown-item" data-file-action="import">
             <span>📂 导入故事账本 JSON</span>
             <span class="badge-ext">.json</span>
@@ -158,10 +162,15 @@
             <div class="token-hud-sub">每次只需传「现有节点摘要 + 当前这一段」，写长篇不爆上下文、不遗忘伏笔。</div>
           </div>
 
-          <!-- One-Click Interactive Live Demo -->
-          <button id="btn-writer-demo" class="btn btn-writer-demo" title="零 API Key 一键试玩：逐段写入 3 段悬疑故事，实时观看画布生长节点与体检">
-            <span>▶ 试玩：逐段写故事看图生长（免 Key）</span>
-          </button>
+          <!-- One-Click Interactive Live Demo + Flow-to-Prose Studio CTA -->
+          <div class="writer-quick-ctas">
+            <button id="btn-writer-demo" class="btn btn-writer-demo" title="零 API Key 一键试玩：逐段写入 3 段悬疑故事，实时观看画布生长节点与体检">
+              <span>▶ 试玩：逐段看图生长</span>
+            </button>
+            <button id="btn-writer-open-prose" class="btn btn-prose-launch" title="根据当前流程图节点自动编排章纲、注入反剧透锁并生成剧情正文">
+              <span>✨ 生成章纲/正文</span>
+            </button>
+          </div>
 
           <!-- Live Paragraph Writing Box -->
           <div class="writer-compose-box">
@@ -352,6 +361,7 @@
 
           <!-- One-Click Smart Action Chips -->
           <div class="ai-chips-row">
+            <button class="ai-chip" data-ai-action="open_prose">✨ 生成章纲/正文</button>
             <button class="ai-chip" data-ai-action="next_beat">💡 构思下一段（门 A）</button>
             <button class="ai-chip" data-ai-action="fix_top_issue">🔧 修最高优穿帮</button>
             <button class="ai-chip" data-ai-action="payoff_foreshadow">🎯 回收未收伏笔</button>
@@ -644,6 +654,122 @@
                 <input id="bp-cur-name" class="field-input" style="flex:1" placeholder="输入模版名称（留空则自动用当前故事标题）" />
                 <button id="btn-bp-save-current" class="btn btn-warn">📐 将当前画布脱敏存为模版</button>
               </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== FLOWCHART -> CHAPTER OUTLINE -> PROSE STUDIO MODAL ===================== -->
+  <div id="prose-studio-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="流程图自动编排章纲与生成剧情正文工作台">
+    <div class="modal-card prose-studio-card">
+      <div class="modal-header prose-studio-header">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0;flex-wrap:wrap">
+          <strong style="font-size:15px">✨ 流程图 → 章纲 → 剧情正文工作台</strong>
+          <span class="prose-header-pill">🚫 自动注入严禁剧透锁 · ⚡ 以图代文省 Token · 免 Key 可出初稿</span>
+        </div>
+        <button id="btn-close-prose-modal" class="btn btn-ghost btn-xs">✕</button>
+      </div>
+
+      <!-- Compact Top Settings Strip -->
+      <div class="prose-settings-bar">
+        <label class="prose-setting-field">
+          <span>体裁风格</span>
+          <select id="prose-style" class="field-select">
+            <option value="novel">📖 网文小说 (novel)</option>
+            <option value="mystery">🔍 悬疑推理 (mystery)</option>
+            <option value="screenplay">🎬 影视剧本 (screenplay)</option>
+            <option value="short_drama">📱 竖屏短剧 (short_drama)</option>
+          </select>
+        </label>
+        <label class="prose-setting-field">
+          <span>叙事视角</span>
+          <select id="prose-pov" class="field-select">
+            <option value="第三人称限知视角">第三人称限知</option>
+            <option value="第一人称视角">第一人称</option>
+            <option value="多视角群像切换">多视角群像</option>
+            <option value="镜头客观视角（剧本）">客观镜头视角</option>
+          </select>
+        </label>
+        <label class="prose-setting-field">
+          <span>文风基调</span>
+          <select id="prose-tone" class="field-select">
+            <option value="冷峻克制、强画面感">冷峻克制</option>
+            <option value="强爽快节奏、高密度冲突">强爽快节奏</option>
+            <option value="电影镜头感、注重潜台词">电影画面感</option>
+            <option value="古典本格推理、线索公平严谨">古典本格严谨</option>
+          </select>
+        </label>
+        <label class="prose-setting-field prose-setting-sm">
+          <span>单章字数</span>
+          <select id="prose-word-target" class="field-select">
+            <option value="800">800 字</option>
+            <option value="1500" selected>1500 字</option>
+            <option value="2500">2500 字</option>
+            <option value="4000">4000 字</option>
+          </select>
+        </label>
+        <button id="btn-compile-chapter-plan" class="btn btn-audit-primary prose-compile-btn">
+          <span>📋 1. 从流程图编排章纲</span>
+        </button>
+      </div>
+
+      <!-- 2-Column Studio Body -->
+      <div class="prose-studio-body">
+        <!-- Left Column: Compiled Beat Sheet Cards -->
+        <div class="prose-left-col">
+          <div class="prose-col-head">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              <strong>📋 智能章纲列表</strong>
+              <span id="prose-plan-summary-pills" class="prose-summary-pills"></span>
+            </div>
+            <button id="btn-export-chapter-plan" class="btn btn-ghost btn-xs" title="导出全部章节智能章纲 Markdown">⬇ 导出章纲</button>
+          </div>
+          <div id="prose-chapter-list" class="prose-chapter-list">
+            <div class="empty-state-box">正在从当前流程图编译章节大纲与反剧透护栏...</div>
+          </div>
+        </div>
+
+        <!-- Right Column: Constrained Prose Generation & Editor -->
+        <div class="prose-right-col">
+          <div class="prose-action-bar">
+            <button id="btn-prose-gen-ai" class="btn btn-ai btn-sm" title="调用配置的 LLM 基于紧凑图谱与反剧透锁生成本章正文">✦ AI 生成本章正文</button>
+            <button id="btn-prose-gen-all" class="btn btn-blueprint btn-sm" title="按时间顺序依次生成全部章节，自动衔接上章结尾 200 字">⚡ 顺序生成全章</button>
+            <button id="btn-prose-gen-offline" class="btn btn-promote btn-sm" title="零 API Key 即时生成带约束标记的结构化正文/剧本初稿">🧩 离线生成正文初稿</button>
+            <button id="btn-prose-copy-prompt" class="btn btn-sm" title="复制含紧凑图谱与严禁剧透锁的强约束 Prompt 给任意外部 AI">📋 复制强约束 Prompt</button>
+          </div>
+
+          <!-- Active Chapter Constraint Verification Strip -->
+          <div id="prose-constraints-strip" class="prose-constraints-strip">
+            <span class="prose-c-chip">⚡ 等待编译章纲...</span>
+          </div>
+
+          <!-- Output View Switcher & Editor -->
+          <div class="prose-output-wrap">
+            <div class="prose-output-head">
+              <span id="prose-active-ch-label" style="font-weight:700;font-size:12.5px">尚未选择章节</span>
+              <div style="display:flex;gap:4px;align-items:center">
+                <span id="prose-gen-status" class="prose-gen-status"></span>
+                <button id="btn-prose-view-preview" class="btn btn-xs btn-promote">阅读视图</button>
+                <button id="btn-prose-view-edit" class="btn btn-xs">编辑正文</button>
+              </div>
+            </div>
+            <div id="prose-output-preview" class="prose-output-preview md-preview">
+              <div class="empty-state-box" style="margin:24px auto;max-width:440px">
+                <div style="font-size:26px">✍️</div>
+                <div style="font-weight:700;color:var(--text-primary)">点击上方按钮，一键由章纲生成正文</div>
+                <div style="font-size:12px">已配置 API Key 可点 <strong>✦ AI 生成本章正文</strong> 或 <strong>⚡ 顺序生成全章</strong>；未配置 Key 也可点 <strong>🧩 离线生成正文初稿</strong> 立即查看带反剧透护栏的完整脚本骨架，或点 <strong>📋 复制强约束 Prompt</strong> 粘贴给任意外部大模型！</div>
+              </div>
+            </div>
+            <textarea id="prose-output-editor" class="prose-output-editor" style="display:none" placeholder="生成的章节正文将显示在这里，你可以直接自由精修..."></textarea>
+          </div>
+
+          <div class="prose-footer-bar">
+            <span id="prose-word-stats" class="prose-word-stats">本章 0 字 · 已生成 0 / 0 章</span>
+            <div style="display:flex;gap:7px">
+              <button id="btn-prose-import-writer" class="btn btn-writer btn-sm">📥 导入到左侧写作台</button>
+              <button id="btn-prose-export-all" class="btn btn-audit-primary btn-sm">⬇ 导出章纲 + 正文 (.md)</button>
             </div>
           </div>
         </div>

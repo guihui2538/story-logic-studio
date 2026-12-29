@@ -3,7 +3,7 @@
 `mcp_server/server.py` 是 **Story Logic Studio** 的标准 **Model Context Protocol (MCP)** 服务端（JSON-RPC 2.0 over `stdio`）。  
 **100% Python 3.10+ 标准库实现（零第三方依赖）**，同时兼容换行分隔 JSON-RPC（NDJSON，MCP `2024-11-05` / `2025-03-26` 标准）与 `Content-Length` 帧格式，原生强制 UTF-8 二进制读写（Windows 中文零乱码）。
 
-接入后，**Antigravity、Claude Desktop、Claude Code、Cursor、Windsurf、Codex、OpenClaw** 等任意支持 MCP 的 Agent 平台，都可以直接调用 Story Logic Studio 的 **12 个逻辑审计与写作工具**、**静态/动态资源库**与 **5 套工作流提示词模板**。
+接入后，**Antigravity、Claude Desktop、Claude Code、Cursor、Windsurf、Codex、OpenClaw** 等任意支持 MCP 的 Agent 平台，都可以直接调用 Story Logic Studio 的 **14 个逻辑审计与写作工具**、**静态/动态资源库**与 **6 套工作流提示词模板**。
 
 ---
 
@@ -71,7 +71,7 @@ args = ["run", "python", "<PATH_TO_REPO>/mcp_server/server.py"]
 
 ---
 
-## 2. 提供的 12 个 MCP Tools
+## 2. 提供的 14 个 MCP Tools
 
 所有接受账本的工具均支持传入 `ledger_path`（文件路径或内置示例 ID，如 `"example_mystery_novel"`）**或**直接传入内联 `ledger` JSON 对象。
 
@@ -89,6 +89,8 @@ args = ["run", "python", "<PATH_TO_REPO>/mcp_server/server.py"]
 | 10 | `story_apply_blueprint` | 按新角色/地点/道具 `bindings` 一键套入模版生成全新合规 `story_ledger.json` 并自动体检 | `blueprint_id` / `blueprint_path` / `blueprint`, `bindings`, `new_title`, `out_path` |
 | 11 | `story_list_corpora` | 列出 4 套实战叙事语料库、4 份协议规范与 4 套内置范例 | 无 |
 | 12 | `story_read_corpus` | 按名称或 `story://` URI 动态读取语料库、协议文档或示例账本 | `name`, `max_chars` |
+| 13 | `story_generate_chapter_plan` | 将逻辑流程图直接编译为按场景排序的章纲节拍表（含必写事实、证词潜台词、严禁提前剧透锁单 `do_not_leak`、伏笔埋设/回收与前置预警） | `ledger_path` / `ledger`, `scene_ids`, `style`, `pov`, `tone`, `word_target`, `out_path` |
+| 14 | `story_build_prose_prompt` | 基于流程图 + 1-hop 紧凑图谱上下文编译受约束正文 Prompt 套件（`system_prompt`/`user_prompt`/`combined_prompt`/`constraints_checklist`）及零 API Key 离线结构化草稿 | `ledger_path` / `ledger`, `scene_id`, `style`, `pov`, `tone`, `word_target`, `previous_ending`, `custom_beat_notes`, `include_offline_draft`, `out_path` |
 
 ---
 
@@ -109,7 +111,7 @@ args = ["run", "python", "<PATH_TO_REPO>/mcp_server/server.py"]
 
 ---
 
-## 4. 提供的 5 套 MCP Prompts
+## 4. 提供的 6 套 MCP Prompts
 
 | Prompt 名称 | 用途 | 可选参数 |
 | :--- | :--- | :--- |
@@ -118,12 +120,13 @@ args = ["run", "python", "<PATH_TO_REPO>/mcp_server/server.py"]
 | `story-audit` | Mode 3 · 全流程逻辑体检与高优焦点分批修复 | `ledger_path`, `top_k` |
 | `story-adversarial-review` | Mode 4 · 双智能体对抗审稿（Mode A 找茬 + Mode B 盲推） | `ledger_path`, `mode` |
 | `story-blueprint-deconstruct` | 好文章拆解存模版 → 下次创作填空一键套入 | `source_work`, `format`, `new_premise` |
+| `story-generate-prose` | 流程图自动编译章纲 → 严禁剧透约束写正文 → 回写图谱验错闭环 | `ledger_path`, `scene_id`, `style`, `word_target` |
 
 ---
 
 ## 5. 本地自测
 
-运行完整端到端子进程测试套件（覆盖 `initialize`、`ping`、`tools/list`、全部 12 个 `tools/call`、`resources/list` + `read`、`prompts/list` + `get`、`Content-Length` 与 NDJSON 双帧格式以及异常输入防护）：
+运行完整端到端子进程测试套件（覆盖 `initialize`、`ping`、`tools/list`、全部 14 个 `tools/call`、`resources/list` + `read`、`prompts/list` + `get`、`Content-Length` 与 NDJSON 双帧格式以及异常输入防护）：
 
 ```bash
 uv run python mcp_server/test_mcp.py

@@ -4902,6 +4902,1145 @@ def instantiate_blueprint(
 
 
 # ---------------------------------------------------------------------------
+# 11D. Flowchart-to-Chapter-Outline & Constrained Prose Compiler
+# ---------------------------------------------------------------------------
+
+VALID_PROSE_STYLES = {"novel", "mystery", "screenplay", "short_drama"}
+
+_PROSE_STYLE_META: Dict[str, Dict[str, str]] = {
+    "novel": {
+        "label": "小说 / 网文正文",
+        "format_rules": (
+            "采用成熟商业小说/网文叙事笔法：以具体感官动作与对话推进冲突，避免干瘪流水账；"
+            "保持节奏张力与情绪递进，章尾严格落在本场悬念钩子上。"
+        ),
+        "default_pov": "第三人称有限视角",
+        "default_tone": "紧凑悬念、画面感强、情绪递进",
+    },
+    "mystery": {
+        "label": "推理 / 悬疑正文",
+        "format_rules": (
+            "严格遵循本格/公平推理叙事原则：精确呈现时间、空间与物证细节，所有关键线索公平展示给读者；"
+            "人物台词保留潜台词与信息差克制，绝不替未获知信息的角色提前开天眼或暴露后续反转。"
+        ),
+        "default_pov": "侦探 / 核心调查者有限视角",
+        "default_tone": "冷静克制、细节精准、层层逼近",
+    },
+    "screenplay": {
+        "label": "标准影视剧本",
+        "format_rules": (
+            "采用标准影视剧本格式：使用 `INT./EXT. 地点 - 时间` 场号标题，动作描述只写镜头可见、麦克风可听的外部行为，"
+            "避免大段不可视内心独白；角色台词凝练有潜台词，关键伏笔用【特写】提示。"
+        ),
+        "default_pov": "客观镜头视角",
+        "default_tone": "画面剪辑感强、潜台词克制、场尾留切点",
+    },
+    "short_drama": {
+        "label": "爆款竖屏短剧脚本",
+        "format_rules": (
+            "采用 60–120 秒爆款竖屏短剧脚本格式（含时间轴节拍）："
+            "前 3 秒必须抛出强冲突/强钩子画面，台词短平快、情绪直给、信息密度高，"
+            "中段埋入特写伏笔或反手打脸反转，集尾定格强付费卡点悬念。"
+        ),
+        "default_pov": "高张力双人特写与正反打镜头视角",
+        "default_tone": "高能强反转、情绪直给、3秒留人、集尾卡点",
+    },
+}
+
+_EXTERIOR_PLACE_CUES = (
+    "街道", "广场", "花圃", "花园", "院子", "后院", "天台", "悬崖", "海崖",
+    "码头", "甲板", "月台", "站台", "铁轨", "雪地", "窗外", "盘山路", "森林", "屋顶",
+)
+
+_CHAPTER_WARNING_TYPES = {
+    "EPISTEMIC_LEAK",
+    "HARD_CONFLICT",
+    "SPATIOTEMPORAL_CONFLICT",
+    "LOGIC_GAP",
+    "CASCADE_FAILURE",
+    "DEUS_EX_MACHINA_RISK",
+    "OOC_RISK",
+}
+
+
+def _normalize_prose_style(style: str, fallback_format: str = "novel") -> str:
+    s = str(style or "").strip().lower()
+    if s in VALID_PROSE_STYLES:
+        return s
+    if s == "mystery_script":
+        return "mystery"
+    if not s:
+        if fallback_format == "mystery_script":
+            return "mystery"
+        if fallback_format in VALID_PROSE_STYLES:
+            return fallback_format
+    return "novel"
+
+
+def _render_chapter_beat_markdown(
+    chapter: Dict[str, Any],
+    style_label: str,
+    pov: str,
+    tone: str,
+    word_target: int,
+) -> str:
+    lines: List[str] = []
+    act_prefix = f"{chapter['act_or_chapter']} · " if chapter.get("act_or_chapter") else ""
+    lines.append(f"## 第 {chapter['chapter_index']} 章｜{act_prefix}{chapter['title']} (`{chapter['scene_id']}`)")
+    lines.append("")
+    who_desc = "、".join(
+        f"{w['name']}({w['role']})" if w.get("role") else w["name"]
+        for w in chapter.get("who", [])
+    ) or "—"
+    lines.append(
+        f"- **时空人物**：`When={chapter.get('when') or '—'}` ｜ `Where={chapter.get('where') or '—'}` ｜ `Who={who_desc}`"
+    )
+    lines.append(
+        f"- **成文配置**：风格 `{style_label}` ｜ 视角 `{pov}` ｜ 基调 `{tone}` ｜ 目标字数约 `{word_target}` 字"
+    )
+    if chapter.get("summary"):
+        lines.append(f"- **剧情摘要**：{chapter['summary']}")
+    if chapter.get("what"):
+        lines.append(f"- **核心动作节拍**：{' → '.join(chapter['what'])}")
+    lines.append("")
+
+    # Must-include facts
+    lines.append("### 1. 必写硬事实与世界规则（Must Include）")
+    facts = chapter.get("must_include_facts") or []
+    if facts:
+        for f in facts:
+            rel_tag = "前置依赖" if f.get("relation") == "required_premise" else "本场锁定"
+            st_tag = f" / `{f['status']}`" if f.get("status") not in ("locked", "") else ""
+            lines.append(f"- **`{f['id']}`** [{f['kind']}{st_tag} · {rel_tag}] **{f['title']}**：{f['text']}")
+    else:
+        lines.append("- （本场暂无显式锁定的 Fact/Rule 节点，按场景摘要推进）")
+    lines.append("")
+
+    # Character claims
+    claims = chapter.get("character_claims") or []
+    if claims:
+        lines.append("### 2. 角色证词与台词潜台词（Claims）")
+        for cl in claims:
+            subtext_note = (
+                f" ⚠️ **后续将被 `{', '.join(cl['undermined_by'])}` 戳穿：本场须演得自然可信，严禁提前露馅！**"
+                if cl.get("is_undermined_later")
+                else ""
+            )
+            lines.append(
+                f"- **`{cl['id']}`** 发言人 **{cl['speaker_name']}**：{cl['title']} —— 「{cl['text']}」{subtext_note}"
+            )
+        lines.append("")
+
+    # Epistemic learns
+    learns = chapter.get("epistemic_learns") or []
+    if learns:
+        lines.append("### 3. 本场新获知信息（Epistemic Learns）")
+        for lr in learns:
+            lines.append(
+                f"- **{lr['character_name']}** 获知 `{lr['info_id']}`（{lr['info_title']}）← 途径：{lr['via']}"
+            )
+        lines.append("")
+
+    # Anti-spoiler locklist (DO NOT LEAK)
+    dnl = chapter.get("do_not_leak") or []
+    lines.append("### 4. 严禁提前剧透锁单（DO NOT LEAK）")
+    if dnl:
+        for item in dnl:
+            lines.append(
+                f"- 🚫 **{item['character_name']}** 此时**尚未得知** `{item['info_id']}`（{item['title']}）"
+                f"—— 直到后续场景 `{item['learned_in_scene_id']}`（order={item['learned_in_order']}）才首次获知，严禁在本章言行或心理活动中提前泄露！"
+            )
+    else:
+        lines.append("- ✅ 本场出场角色无待屏蔽的后续获知信息。")
+    lines.append("")
+
+    # Foreshadow plant & payoff
+    fs_plant = chapter.get("foreshadow_plant") or []
+    fs_payoff = chapter.get("foreshadow_payoff") or []
+    if fs_plant or fs_payoff:
+        lines.append("### 5. 伏笔埋设与回收（Foreshadowing）")
+        for fp in fs_plant:
+            unpaid_note = "（⚠️ 当前尚未连接下游回收节点）" if fp.get("is_unpaid") else ""
+            lines.append(f"- **【埋设】`{fp['id']}` {fp['title']}**：{fp['text']}{unpaid_note}")
+        for po in fs_payoff:
+            lines.append(
+                f"- **【回收】`{po['id']}` {po['title']}**（埋于 `{po.get('planted_in_scene_id') or '前文'}`）"
+                f" —`{po['edge_kind']}`→ `{po['target_node_id']}` {po['target_title']}"
+                + (f"：{po['note']}" if po.get("note") else "")
+            )
+        lines.append("")
+
+    # Open questions & ending hook
+    open_qs = chapter.get("open_questions") or []
+    hook = chapter.get("ending_hook") or ""
+    if open_qs or hook:
+        lines.append("### 6. 核心悬念与章尾钩子")
+        for q in open_qs:
+            lines.append(f"- **悬念 `{q['id']}` ({q.get('q_type') or 'Question'})**：{q['title']}")
+        if hook:
+            lines.append(f"- **章尾钩子 / 兑现**：{hook}")
+        lines.append("")
+
+    # Audit warnings
+    warns = chapter.get("audit_warnings") or []
+    if warns:
+        lines.append("### 7. 逻辑体检前置预警（写作前须避坑或修复）")
+        for w in warns:
+            lines.append(f"- ⚠️ **[{w['plain_category']} / `{w['type']}`]** {w['title']}：{w['message']}")
+        lines.append("")
+
+    return "\n".join(lines).strip()
+
+
+def build_chapter_outline_plan(
+    ledger: Dict[str, Any],
+    scene_ids: Optional[List[str]] = None,
+    style: str = "novel",
+    pov: str = "",
+    tone: str = "",
+    word_target: int = 1500,
+) -> Dict[str, Any]:
+    """
+    Compile a story_ledger.json v2.0 flowchart into an ordered, constraint-aware
+    chapter outline plan (章纲节拍表) with per-scene facts, claim subtext flags,
+    strict anti-spoiler DO NOT LEAK guardrails, foreshadow plant/payoff beats,
+    and pre-flight audit warnings.
+    """
+    if not isinstance(ledger, dict):
+        raise ValueError("Ledger must be a JSON object.")
+
+    meta = ledger.get("meta") if isinstance(ledger.get("meta"), dict) else {}
+    resolved_style = _normalize_prose_style(style, str(meta.get("format") or "novel"))
+    style_cfg = _PROSE_STYLE_META[resolved_style]
+    clean_pov = str(pov or "").strip() or style_cfg["default_pov"]
+    clean_tone = str(tone or "").strip() or style_cfg["default_tone"]
+    clean_word_target = max(200, min(20000, _safe_int(word_target, 1500)))
+
+    audit = audit_ledger(ledger, top_k=50, bridge_limit=5)
+    node_map = _normalize_nodes(ledger)
+    edges = [e for e in _safe_list(ledger.get("edges")) if isinstance(e, dict)]
+
+    # Character resolution maps
+    char_by_id: Dict[str, Dict[str, Any]] = {}
+    name_to_id: Dict[str, str] = {}
+    for ch in _safe_list(ledger.get("characters")):
+        if not isinstance(ch, dict) or not ch.get("id"):
+            continue
+        cid = str(ch["id"])
+        char_by_id[cid] = ch
+        if ch.get("name"):
+            name_to_id[str(ch["name"]).strip()] = cid
+
+    def resolve_char_id(ref: str) -> str:
+        r = str(ref or "").strip()
+        if r in char_by_id:
+            return r
+        if r in name_to_id:
+            return name_to_id[r]
+        return r
+
+    def char_info(cid: str) -> Dict[str, str]:
+        ch = char_by_id.get(cid)
+        if ch:
+            return {
+                "id": cid,
+                "name": str(ch.get("name") or cid),
+                "role": str(ch.get("role") or "character"),
+            }
+        return {"id": cid, "name": cid, "role": "character"}
+
+    def char_name(cid: str) -> str:
+        ch = char_by_id.get(cid)
+        return str(ch.get("name") or cid) if ch else cid
+
+    # Build chronological scene list (with graceful 0-scene fallback)
+    raw_scenes = sorted(
+        [s for s in _safe_list(ledger.get("scenes")) if isinstance(s, dict) and s.get("id")],
+        key=lambda s: (_safe_float(s.get("order"), 0.0), str(s.get("id"))),
+    )
+    synthetic_mode = len(raw_scenes) == 0
+    if synthetic_mode:
+        all_scenes: List[Dict[str, Any]] = [
+            {
+                "id": "sc_auto_01",
+                "order": 1,
+                "act_or_chapter": "第1章",
+                "title": str(meta.get("title") or "主线开篇"),
+                "summary": str(meta.get("logline") or "根据当前节点图谱自动汇总生成的单章骨架。"),
+                "slots": {
+                    "who": list(char_by_id.keys()),
+                    "when": "开篇",
+                    "where": "主场景",
+                    "what": [],
+                    "epistemic": {"learns": [], "requires": [], "conceals": []},
+                },
+                "hook_or_payoff": "",
+                "_synthetic": True,
+            }
+        ]
+    else:
+        all_scenes = raw_scenes
+
+    scene_order_map: Dict[str, float] = {
+        str(sc["id"]): _safe_float(sc.get("order"), 0.0) for sc in all_scenes
+    }
+
+    # Index epistemic timeline across ALL scenes to compute exact future-learn lockouts
+    timeline_by_scene: Dict[str, Dict[str, Any]] = {}
+    first_learned: Dict[Tuple[str, str], Tuple[float, str, str]] = {}
+    initial_known: Dict[str, Set[str]] = {
+        cid: {str(i) for i in (ch.get("initial_knowledge") or []) if str(i)}
+        for cid, ch in char_by_id.items()
+    }
+    for row in audit["epistemic"]["timeline"]:
+        sid = str(row["scene_id"])
+        timeline_by_scene[sid] = row
+        r_order = _safe_float(row.get("order"), 0.0)
+        r_title = str(row.get("title") or sid)
+        for lr in row.get("learns", []) or []:
+            cid = str(lr.get("character") or "")
+            iid = str(lr.get("info_id") or "")
+            if not cid or not iid:
+                continue
+            if iid in initial_known.get(cid, set()):
+                continue
+            if (cid, iid) not in first_learned:
+                first_learned[(cid, iid)] = (r_order, sid, r_title)
+
+    # Filter target scenes while preserving chronological order
+    requested_ids = [str(s).strip() for s in _safe_str_list(scene_ids) if str(s).strip()]
+    if requested_ids and not synthetic_mode:
+        req_set = set(requested_ids)
+        selected_scenes = [sc for sc in all_scenes if str(sc["id"]) in req_set]
+        if not selected_scenes:
+            raise ValueError(f"None of the requested scene_ids exist in ledger: {requested_ids}")
+    else:
+        selected_scenes = all_scenes
+
+    # Pre-index undermined claims & unpaid foreshadows
+    undermined_by_claim: Dict[str, Dict[str, Any]] = {
+        str(uc["claim_id"]): uc for uc in audit["dung"].get("undermined_claims", [])
+    }
+    unpaid_fs_ids: Set[str] = {
+        str(u["node_id"]) for u in audit["sieve2"].get("unpaid_foreshadows", [])
+    }
+
+    chapters: List[Dict[str, Any]] = []
+    total_facts = 0
+    total_claims = 0
+    total_guardrails = 0
+    total_fs_plant = 0
+    total_fs_payoff = 0
+    total_warnings = 0
+
+    for ch_idx, sc in enumerate(selected_scenes, start=1):
+        sid = str(sc["id"])
+        cur_order = _safe_float(sc.get("order"), float(ch_idx))
+        slots = sc.get("slots") if isinstance(sc.get("slots"), dict) else {}
+        who_ids = [resolve_char_id(w) for w in _safe_str_list(slots.get("who"))]
+        # Deduplicate while preserving order
+        seen_who: Set[str] = set()
+        who_resolved: List[Dict[str, str]] = []
+        for cid in who_ids:
+            if cid and cid not in seen_who:
+                seen_who.add(cid)
+                who_resolved.append(char_info(cid))
+
+        # Nodes owned by this scene (all nodes if synthetic 0-scene mode)
+        scene_nodes = [
+            nd
+            for nd in sorted(node_map.values(), key=lambda x: x["id"])
+            if synthetic_mode or nd.get("scene_id") == sid
+        ]
+        scene_node_ids = {nd["id"] for nd in scene_nodes}
+
+        # 1. Must-include Facts & Rules (in-scene + direct required premises)
+        must_include_facts: List[Dict[str, Any]] = []
+        included_fact_ids: Set[str] = set()
+        for nd in scene_nodes:
+            if nd["kind"] in ("Fact", "Rule"):
+                included_fact_ids.add(nd["id"])
+                must_include_facts.append({
+                    "id": nd["id"],
+                    "kind": nd["kind"],
+                    "title": nd["title"],
+                    "text": nd["text"],
+                    "status": nd["status"],
+                    "relation": "in_scene",
+                    "source_ref": nd.get("source_ref") or "",
+                })
+        for ed in edges:
+            src = str(ed.get("source") or "")
+            tgt = str(ed.get("target") or "")
+            ekind = str(ed.get("kind") or "")
+            if ekind == "requires" and src in scene_node_ids and tgt in node_map and tgt not in included_fact_ids:
+                prem = node_map[tgt]
+                if prem["kind"] in ("Fact", "Rule"):
+                    included_fact_ids.add(tgt)
+                    must_include_facts.append({
+                        "id": prem["id"],
+                        "kind": prem["kind"],
+                        "title": prem["title"],
+                        "text": prem["text"],
+                        "status": prem["status"],
+                        "relation": "required_premise",
+                        "source_ref": prem.get("source_ref") or "",
+                    })
+
+        # 2. Character Claims (with undermined-later subtext flag)
+        character_claims: List[Dict[str, Any]] = []
+        for nd in scene_nodes:
+            if nd["kind"] == "Claim":
+                spk_raw = str(nd.get("speaker") or "")
+                spk_id = resolve_char_id(spk_raw) if spk_raw else ""
+                uc_info = undermined_by_claim.get(nd["id"])
+                character_claims.append({
+                    "id": nd["id"],
+                    "title": nd["title"],
+                    "text": nd["text"],
+                    "speaker": spk_id,
+                    "speaker_name": char_name(spk_id) if spk_id else "未知角色",
+                    "p_honest_id": str(nd.get("p_honest_id") or f"P_honest_{nd['id']}"),
+                    "is_undermined_later": uc_info is not None,
+                    "undermined_by": list(uc_info["undermined_by"]) if uc_info else [],
+                    "status": nd["status"],
+                })
+
+        # 3. Epistemic learns in this scene
+        t_row = timeline_by_scene.get(sid)
+        epistemic_learns: List[Dict[str, Any]] = []
+        if t_row:
+            for lr in t_row.get("learns", []) or []:
+                iid = str(lr.get("info_id") or "")
+                cid = str(lr.get("character") or "")
+                epistemic_learns.append({
+                    "character": cid,
+                    "character_name": char_name(cid),
+                    "info_id": iid,
+                    "info_title": node_map[iid]["title"] if iid in node_map else iid,
+                    "via": str(lr.get("via") or "场景内得知"),
+                })
+
+        # 4. Strict Anti-Spoiler Locklist (DO NOT LEAK):
+        # For every character in `who`, lock every info_id they ONLY learn in a strictly later scene (order > cur_order)
+        # and do NOT already know at this scene's cumulative snapshot.
+        cum_snap = (t_row or {}).get("cumulative_snapshot") or {}
+        do_not_leak: List[Dict[str, Any]] = []
+        for w_entry in who_resolved:
+            cid = w_entry["id"]
+            known_now = set(cum_snap.get(cid, [])) | initial_known.get(cid, set())
+            future_items: List[Tuple[float, str, str, str]] = []
+            for (fk_cid, fk_iid), (f_order, f_sid, f_stitle) in first_learned.items():
+                if fk_cid == cid and f_order > cur_order and fk_iid not in known_now:
+                    future_items.append((f_order, fk_iid, f_sid, f_stitle))
+            future_items.sort(key=lambda x: (x[0], x[1]))
+            for f_order, fk_iid, f_sid, f_stitle in future_items:
+                do_not_leak.append({
+                    "character": cid,
+                    "character_name": w_entry["name"],
+                    "info_id": fk_iid,
+                    "title": node_map[fk_iid]["title"] if fk_iid in node_map else fk_iid,
+                    "learned_in_scene_id": f_sid,
+                    "learned_in_order": f_order,
+                    "learned_in_scene_title": f_stitle,
+                })
+
+        # 5. Foreshadow Plant & Payoff
+        foreshadow_plant: List[Dict[str, Any]] = []
+        for nd in scene_nodes:
+            if nd["kind"] == "Foreshadow":
+                payoff_targets = [
+                    str(e.get("target") or "")
+                    for e in edges
+                    if str(e.get("source") or "") == nd["id"]
+                    and str(e.get("kind") or "") in ("foreshadows", "supports", "attacks", "answers", "undermines")
+                    and str(e.get("target") or "") in node_map
+                ]
+                foreshadow_plant.append({
+                    "id": nd["id"],
+                    "title": nd["title"],
+                    "text": nd["text"],
+                    "status": nd["status"],
+                    "is_unpaid": nd["id"] in unpaid_fs_ids,
+                    "payoff_targets": payoff_targets,
+                })
+
+        foreshadow_payoff: List[Dict[str, Any]] = []
+        seen_payoff_pairs: Set[Tuple[str, str]] = set()
+        for ed in edges:
+            src = str(ed.get("source") or "")
+            tgt = str(ed.get("target") or "")
+            ekind = str(ed.get("kind") or "")
+            fs_id: Optional[str] = None
+            target_id: Optional[str] = None
+            if (
+                ekind in ("foreshadows", "supports", "attacks", "answers", "undermines")
+                and src in node_map
+                and node_map[src]["kind"] == "Foreshadow"
+                and tgt in scene_node_ids
+            ):
+                fs_id, target_id = src, tgt
+            elif (
+                ekind == "requires"
+                and src in scene_node_ids
+                and tgt in node_map
+                and node_map[tgt]["kind"] == "Foreshadow"
+            ):
+                fs_id, target_id = tgt, src
+            if fs_id and target_id:
+                fs_nd = node_map[fs_id]
+                fs_scene = fs_nd.get("scene_id")
+                fs_order = scene_order_map.get(str(fs_scene), float("-inf")) if fs_scene else float("-inf")
+                if (synthetic_mode or (fs_scene != sid and fs_order <= cur_order)) and (fs_id, target_id) not in seen_payoff_pairs:
+                    seen_payoff_pairs.add((fs_id, target_id))
+                    foreshadow_payoff.append({
+                        "id": fs_id,
+                        "title": fs_nd["title"],
+                        "text": fs_nd["text"],
+                        "planted_in_scene_id": fs_scene,
+                        "target_node_id": target_id,
+                        "target_title": node_map[target_id]["title"],
+                        "edge_kind": ekind,
+                        "note": str(ed.get("note") or ""),
+                    })
+
+        # 6. Open Questions (in-scene or directly linked from this scene's nodes)
+        open_questions: List[Dict[str, Any]] = []
+        seen_q_ids: Set[str] = set()
+        for nd in scene_nodes:
+            if nd["kind"] == "Question":
+                seen_q_ids.add(nd["id"])
+                open_questions.append({
+                    "id": nd["id"],
+                    "title": nd["title"],
+                    "text": nd["text"],
+                    "q_type": nd.get("q_type") or "Q_goal",
+                    "status": nd["status"],
+                    "relation": "in_scene",
+                })
+        for ed in edges:
+            src = str(ed.get("source") or "")
+            tgt = str(ed.get("target") or "")
+            if src in scene_node_ids and tgt in node_map and node_map[tgt]["kind"] == "Question" and tgt not in seen_q_ids:
+                qnd = node_map[tgt]
+                seen_q_ids.add(tgt)
+                open_questions.append({
+                    "id": qnd["id"],
+                    "title": qnd["title"],
+                    "text": qnd["text"],
+                    "q_type": qnd.get("q_type") or "Q_goal",
+                    "status": qnd["status"],
+                    "relation": f"linked_via_{ed.get('kind') or 'edge'}",
+                })
+
+        # 7. Audit warnings touching this scene or its nodes
+        audit_warnings: List[Dict[str, Any]] = []
+        for iss in audit["all_issues"]:
+            if iss["type"] not in _CHAPTER_WARNING_TYPES:
+                continue
+            touches_scene = sid in (iss.get("scene_ids") or [])
+            touches_node = any(nid in scene_node_ids for nid in (iss.get("node_ids") or []))
+            if touches_scene or touches_node:
+                audit_warnings.append({
+                    "id": iss["id"],
+                    "type": iss["type"],
+                    "severity": iss["severity"],
+                    "plain_category": iss["plain_category"],
+                    "title": iss["title"],
+                    "message": iss["message"],
+                    "node_ids": iss["node_ids"],
+                    "scene_ids": iss["scene_ids"],
+                })
+
+        chapter_item: Dict[str, Any] = {
+            "chapter_index": ch_idx,
+            "scene_id": sid,
+            "order": cur_order,
+            "act_or_chapter": str(sc.get("act_or_chapter") or f"第{ch_idx}章"),
+            "title": str(sc.get("title") or sid),
+            "summary": str(sc.get("summary") or ""),
+            "when": str(slots.get("when") or ""),
+            "where": str(slots.get("where") or ""),
+            "who": who_resolved,
+            "what": _safe_str_list(slots.get("what")),
+            "must_include_facts": must_include_facts,
+            "character_claims": character_claims,
+            "epistemic_learns": epistemic_learns,
+            "do_not_leak": do_not_leak,
+            "foreshadow_plant": foreshadow_plant,
+            "foreshadow_payoff": foreshadow_payoff,
+            "open_questions": open_questions,
+            "ending_hook": str(sc.get("hook_or_payoff") or "").strip(),
+            "audit_warnings": audit_warnings,
+            "scene_node_ids": sorted(scene_node_ids),
+        }
+        chapter_item["beat_outline_markdown"] = _render_chapter_beat_markdown(
+            chapter_item,
+            style_label=style_cfg["label"],
+            pov=clean_pov,
+            tone=clean_tone,
+            word_target=clean_word_target,
+        )
+        chapters.append(chapter_item)
+
+        total_facts += len(must_include_facts)
+        total_claims += len(character_claims)
+        total_guardrails += len(do_not_leak)
+        total_fs_plant += len(foreshadow_plant)
+        total_fs_payoff += len(foreshadow_payoff)
+        total_warnings += len(audit_warnings)
+
+    # Assemble full_outline_markdown
+    title_str = str(meta.get("title") or "未命名作品")
+    md_parts: List[str] = [
+        f"# 流程图编译章纲：{title_str}",
+        "",
+        f"> 写作风格：`{style_cfg['label']}` (`{resolved_style}`) ｜ 视角：{clean_pov} ｜ 基调：{clean_tone} ｜ 单章目标约 {clean_word_target} 字",
+        f"> 覆盖章节：{len(chapters)} 场 ｜ 必写事实/规则：{total_facts} ｜ 严禁剧透护栏：{total_guardrails} ｜ 伏笔埋设/回收：{total_fs_plant}/{total_fs_payoff} ｜ 前置预警：{total_warnings}",
+        "",
+    ]
+    if meta.get("logline"):
+        md_parts.append(f"**故事梗概**：{meta['logline']}")
+        md_parts.append("")
+    for ch_item in chapters:
+        md_parts.append(ch_item["beat_outline_markdown"])
+        md_parts.append("")
+        md_parts.append("---")
+        md_parts.append("")
+    full_outline_markdown = "\n".join(md_parts).strip()
+
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "meta": {
+            "title": title_str,
+            "format": str(meta.get("format") or "novel"),
+            "genre": str(meta.get("genre") or ""),
+            "logline": str(meta.get("logline") or ""),
+        },
+        "options": {
+            "style": resolved_style,
+            "style_label": style_cfg["label"],
+            "pov": clean_pov,
+            "tone": clean_tone,
+            "word_target": clean_word_target,
+            "scene_ids": [c["scene_id"] for c in chapters],
+        },
+        "chapters": chapters,
+        "full_outline_markdown": full_outline_markdown,
+        "summary": {
+            "chapters_count": len(chapters),
+            "total_facts": total_facts,
+            "total_claims": total_claims,
+            "total_guardrails": total_guardrails,
+            "total_foreshadow_plants": total_fs_plant,
+            "total_foreshadow_payoffs": total_fs_payoff,
+            "total_warnings": total_warnings,
+            "estimated_prompt_tokens": _estimate_tokens(full_outline_markdown),
+        },
+    }
+
+
+_HTML_COMMENT_RE = re.compile(r"<!--[\s\S]*?-->")
+
+
+def _clean_previous_ending(previous_ending: str, max_chars: int = 240) -> str:
+    """Strip HTML comment blocks (e.g. DO NOT LEAK checklists) before taking trailing continuity slice."""
+    cleaned = _HTML_COMMENT_RE.sub("", str(previous_ending or ""))
+    # Also collapse multi-line whitespace so inline continuity lines stay single-paragraph & tidy
+    cleaned = re.sub(r"\s+", " ", cleaned).strip()
+    if len(cleaned) <= max_chars:
+        return cleaned
+    return cleaned[-max_chars:].lstrip()
+
+
+def _build_do_not_leak_comment_block(chapter_item: Dict[str, Any]) -> str:
+    dnl = chapter_item.get("do_not_leak") or []
+    if not dnl:
+        return "<!-- 严禁剧透检查表：本场出场角色无须屏蔽的后续获知信息 -->"
+    lines = ["<!-- 严禁剧透检查表 (DO NOT LEAK) — 成稿终审请逐条核验："]
+    for item in dnl:
+        lines.append(
+            f"  - [ ] {item['character_name']} 严禁提前知晓或暗示 {item['info_id']}「{item['title']}」"
+            f"（首次获知于 {item['learned_in_scene_id']} / order={item['learned_in_order']}）"
+        )
+    lines.append("-->")
+    return "\n".join(lines)
+
+
+def draft_prose_offline(
+    ledger: Dict[str, Any],
+    chapter_item: Dict[str, Any],
+    style: str = "novel",
+    pov: str = "",
+    tone: str = "",
+    word_target: int = 1500,
+    previous_ending: str = "",
+    custom_beat_notes: str = "",
+) -> str:
+    """
+    Deterministic zero-API-key structured draft generator (novel / mystery /
+    screenplay / short_drama). Produces a clean, immediately editable beat-woven
+    draft with embedded anti-spoiler guardrails so users can preview & polish
+    even without an external LLM API key.
+    """
+    meta = ledger.get("meta") if isinstance(ledger.get("meta"), dict) else {}
+    resolved_style = _normalize_prose_style(style, str(meta.get("format") or "novel"))
+    style_cfg = _PROSE_STYLE_META[resolved_style]
+    clean_pov = str(pov or "").strip() or style_cfg["default_pov"]
+    clean_tone = str(tone or "").strip() or style_cfg["default_tone"]
+    clean_words = max(200, min(20000, _safe_int(word_target, 1500)))
+    prev_tail = _clean_previous_ending(previous_ending, 240)
+    extra_notes = str(custom_beat_notes or "").strip()
+
+    ch_idx = chapter_item.get("chapter_index", 1)
+    act_lbl = str(chapter_item.get("act_or_chapter") or f"第{ch_idx}章")
+    title = str(chapter_item.get("title") or chapter_item.get("scene_id") or "未命名章节")
+    when_s = str(chapter_item.get("when") or "未指定时间")
+    where_s = str(chapter_item.get("where") or "主场景")
+    who_list = chapter_item.get("who") or []
+    who_names = [w["name"] for w in who_list if isinstance(w, dict) and w.get("name")]
+    who_joined = "、".join(who_names) or "在场众人"
+    lead_char = who_names[0] if who_names else "主角"
+
+    summary = str(chapter_item.get("summary") or "").strip()
+    what_beats = chapter_item.get("what") or []
+    facts = chapter_item.get("must_include_facts") or []
+    claims = chapter_item.get("character_claims") or []
+    learns = chapter_item.get("epistemic_learns") or []
+    fs_plant = chapter_item.get("foreshadow_plant") or []
+    fs_payoff = chapter_item.get("foreshadow_payoff") or []
+    open_qs = chapter_item.get("open_questions") or []
+    hook = str(chapter_item.get("ending_hook") or "").strip()
+    warns = chapter_item.get("audit_warnings") or []
+
+    lines: List[str] = []
+
+    if resolved_style == "screenplay":
+        int_ext = "EXT." if any(cue in where_s for cue in _EXTERIOR_PLACE_CUES) else "INT."
+        lines.append(f"# 场次 {ch_idx}：{act_lbl} · {title}（影视剧本草稿）")
+        lines.append("")
+        lines.append(f"> 视角：{clean_pov} ｜ 基调：{clean_tone} ｜ 预计篇幅：约 {clean_words} 字（离线结构化草稿，可直接精修或交由 AI 扩写）")
+        lines.append("")
+        if prev_tail:
+            lines.append(f"【承接上场尾镜】{prev_tail}")
+            lines.append("")
+        lines.append(f"**{int_ext} {where_s} - {when_s}**")
+        lines.append("")
+        lines.append(f"△ 镜头推入{where_s}。{who_joined}在场。{summary or '气氛骤然收紧。'}")
+        if what_beats:
+            lines.append(f"△ 场内动作依次推进：{'；'.join(what_beats)}。")
+        lines.append("")
+        for f in facts:
+            tag = "【铁律提示】" if f["kind"] == "Rule" else "【动作/物证】"
+            lines.append(f"△ {tag}（{f['id']}·{f['title']}）{f['text']}")
+        if facts:
+            lines.append("")
+        for cl in claims:
+            paren = "（神色镇定，滴水不漏；表演潜台词：此处后续将被戳穿，切忌心虚露馅）" if cl.get("is_undermined_later") else "（正色陈述）"
+            lines.append(f"**{cl['speaker_name']}**")
+            lines.append(paren)
+            lines.append(f"“{cl['text']}”")
+            lines.append("")
+        for fp in fs_plant:
+            lines.append(f"△ 【镜头特写 · 伏笔 {fp['id']}】画面定格于「{fp['title']}」—— {fp['text']}")
+        for po in fs_payoff:
+            lines.append(
+                f"△ 【前情呼应 · 回收 {po['id']}】镜头闪回/对应早先埋下的「{po['title']}」，直接触发「{po['target_title']}」。"
+            )
+        for lr in learns:
+            lines.append(f"△ 【信息揭露】{lr['character_name']}经由「{lr['via']}」当场确认了「{lr['info_title']}」（{lr['info_id']}）。")
+        if extra_notes:
+            lines.append(f"△ 【导演/作者补充节拍】{extra_notes}")
+        lines.append("")
+        if hook:
+            lines.append(f"△ 【场尾切点】{hook}")
+        elif open_qs:
+            lines.append(f"△ 【场尾悬念】镜头停在{lead_char}凝重的特写上——{open_qs[0]['title']}")
+        lines.append("")
+        lines.append("**CUT TO.**")
+    elif resolved_style == "short_drama":
+        lines.append(f"# 【第{ch_idx}集】{title}（竖屏短剧脚本 · 约 90 秒）")
+        lines.append("")
+        lines.append(f"> 场景：{where_s} ｜ 时间：{when_s} ｜ 出场：{who_joined} ｜ 节奏基调：{clean_tone} ｜ 目标字数约 {clean_words} 字")
+        lines.append("")
+        if prev_tail:
+            lines.append(f"【前情快剪】{prev_tail}")
+            lines.append("")
+        lines.append("## 【00:00–00:03 黄金 3 秒钩子】")
+        first_fact = facts[0]["title"] if facts else title
+        lines.append(f"【急推近景】{where_s}，气氛瞬间引爆！聚焦「{first_fact}」，{who_joined}正面交锋。")
+        if summary:
+            lines.append(f"【开场强冲突】{summary}")
+        lines.append("")
+        lines.append("## 【00:04–00:38 冲突加码与强台词对撞】")
+        for f in facts:
+            lines.append(f"【画面/硬事实 `{f['id']}`】{f['title']} —— {f['text']}")
+        for cl in claims:
+            sub_hint = "（冷笑笃定，绝不露怯；潜台词：后续被打脸反转）" if cl.get("is_undermined_later") else "（情绪直给）"
+            lines.append(f"**{cl['speaker_name']}**{sub_hint}：“{cl['text']}”")
+        if not claims and what_beats:
+            lines.append(f"【快切节拍】{' → '.join(what_beats)}。")
+        lines.append("")
+        lines.append("## 【00:39–01:12 伏笔特写与信息反转】")
+        for fp in fs_plant:
+            lines.append(f"【大特写 · 埋钩 `{fp['id']}`】镜头猛切「{fp['title']}」：{fp['text']}")
+        for po in fs_payoff:
+            lines.append(f"【爽点回收 `{po['id']}`】此前埋下的「{po['title']}」此刻彻底击发，直指「{po['target_title']}」！")
+        for lr in learns:
+            lines.append(f"【瞳孔震动】{lr['character_name']}通过「{lr['via']}」当场摸清「{lr['info_title']}」（{lr['info_id']}）！")
+        if extra_notes:
+            lines.append(f"【补充卡点节拍】{extra_notes}")
+        lines.append("")
+        lines.append("## 【01:13–01:30 集尾卡点 / 强悬念】")
+        if hook:
+            lines.append(f"【定格卡点】{hook}")
+        elif open_qs:
+            lines.append(f"【定格卡点】字幕弹出核心悬念：{open_qs[0]['title']}")
+        else:
+            lines.append(f"【定格卡点】{lead_char}抬眼冷笑，画面骤黑，留足下一集追更张力。")
+        lines.append("【画面骤黑 · 下集预告钩子】")
+    elif resolved_style == "mystery":
+        lines.append(f"# {act_lbl}：{title}（推理正文草稿）")
+        lines.append("")
+        lines.append(f"> 叙事视角：{clean_pov} ｜ 文风基调：{clean_tone} ｜ 目标字数：约 {clean_words} 字（离线骨架草稿）")
+        lines.append("")
+        if prev_tail:
+            lines.append(f"承接上文：「{prev_tail}」")
+            lines.append("")
+        lines.append(f"{when_s}，{where_s}。{who_joined}齐聚于此。{summary or '空气中弥漫着难以忽视的异样气息。'}")
+        lines.append("")
+        if facts:
+            lines.append("现场依次浮现出不容置疑的物理事实与条件约束：")
+            for f in facts:
+                lines.append(f"- **【物证/设定 `{f['id']}` · {f['title']}】** {f['text']}")
+            lines.append("")
+        if claims:
+            for cl in claims:
+                lines.append(f"{cl['speaker_name']}迎上众人目光，语气平稳地陈述道：“{cl['text']}”")
+                if cl.get("is_undermined_later"):
+                    lines.append(
+                        f"> *[公平推理表演提示：`{cl['id']}` 证词将在后文被 `{', '.join(cl['undermined_by'])}` 戳穿；"
+                        "此处须保持发言人镇定自然，只留极细微的观察余地，切勿提前揭破。]*"
+                    )
+            lines.append("")
+        if fs_plant or fs_payoff:
+            for fp in fs_plant:
+                lines.append(f"目光掠过角落时，一个看似不起眼的细节被悄然记入视野——**{fp['title']}**：{fp['text']}")
+            for po in fs_payoff:
+                lines.append(
+                    f"这一瞬间，早先在 `{po.get('planted_in_scene_id') or '前文'}` 留下的细节「{po['title']}」骤然与眼前的「{po['target_title']}」咬合在一起。"
+                )
+            lines.append("")
+        if learns:
+            for lr in learns:
+                lines.append(f"经过细致核对，{lr['character_name']}凭借「{lr['via']}」，首次坐实了关键信息：**{lr['info_title']}**（`{lr['info_id']}`）。")
+            lines.append("")
+        if extra_notes:
+            lines.append(f"【补充推理节拍】{extra_notes}")
+            lines.append("")
+        if hook:
+            lines.append(f"**{hook}**")
+        elif open_qs:
+            lines.append(f"所有线索暂时停驻在同一道死结前——{open_qs[0]['title']}")
+    else:
+        # Standard novel / webnovel prose draft
+        lines.append(f"# {act_lbl} {title}")
+        lines.append("")
+        lines.append(f"> 视角：{clean_pov} ｜ 基调：{clean_tone} ｜ 目标字数：约 {clean_words} 字（离线结构化草稿，可直接精修或交由 AI 扩写）")
+        lines.append("")
+        if prev_tail:
+            lines.append(f"（承接上文尾韵：{prev_tail}）")
+            lines.append("")
+        lines.append(f"{when_s}，{where_s}。{who_joined}先后现身。{summary or '一场暗流涌动的交锋就此拉开序幕。'}")
+        if what_beats:
+            lines.append(f"局势顺着几道关键节拍迅速推进：{'；'.join(what_beats)}。")
+        lines.append("")
+        if facts:
+            for f in facts:
+                prefix = "铁律在前，" if f["kind"] == "Rule" else ""
+                lines.append(f"{prefix}**{f['title']}**——{f['text']}")
+            lines.append("")
+        if claims:
+            for cl in claims:
+                lines.append(f"{cl['speaker_name']}开口表态：“{cl['text']}”")
+                if cl.get("is_undermined_later"):
+                    lines.append(
+                        f"> *[潜台词提示：`{cl['id']}` 将在后文被戳穿，本段保持自然克制，不提前露馅。]*"
+                    )
+            lines.append("")
+        if fs_plant:
+            for fp in fs_plant:
+                lines.append(f"没人立刻察觉，一处细微的伏笔已悄然落下——{fp['title']}：{fp['text']}")
+            lines.append("")
+        if fs_payoff:
+            for po in fs_payoff:
+                lines.append(f"早先埋下的「{po['title']}」终于在此刻回响，直接引爆「{po['target_title']}」。")
+            lines.append("")
+        if learns:
+            for lr in learns:
+                lines.append(f"{lr['character_name']}借由「{lr['via']}」，终于掌握了「{lr['info_title']}」（`{lr['info_id']}`）。")
+            lines.append("")
+        if extra_notes:
+            lines.append(f"【自定义补充节拍】{extra_notes}")
+            lines.append("")
+        if hook:
+            lines.append(f"**{hook}**")
+        elif open_qs:
+            lines.append(f"暗夜未歇，真正悬而未决的仍是那个问题：{open_qs[0]['title']}")
+
+    if warns:
+        lines.append("")
+        lines.append("<!-- 逻辑体检前置预警（定稿前请确认修复）：")
+        for w in warns:
+            lines.append(f"  - [{w['type']}] {w['title']} — {w['message']}")
+        lines.append("-->")
+
+    lines.append("")
+    lines.append(_build_do_not_leak_comment_block(chapter_item))
+    return "\n".join(lines).strip()
+
+
+def build_prose_generation_prompt(
+    ledger: Dict[str, Any],
+    scene_id: Optional[str] = None,
+    chapter_plan: Optional[Dict[str, Any]] = None,
+    style: str = "novel",
+    pov: str = "",
+    tone: str = "",
+    word_target: int = 1500,
+    previous_ending: str = "",
+    custom_beat_notes: str = "",
+    include_offline_draft: bool = True,
+) -> Dict[str, Any]:
+    """
+    Compile a compact, logic-constrained AI prose/script generation prompt bundle
+    directly from the flowchart ledger + chapter beat plan (with strict anti-spoiler
+    DO NOT LEAK guardrails, claim subtext instructions, and optional offline draft).
+    """
+    if not isinstance(ledger, dict):
+        raise ValueError("Ledger must be a JSON object.")
+
+    meta = ledger.get("meta") if isinstance(ledger.get("meta"), dict) else {}
+    resolved_style = _normalize_prose_style(style, str(meta.get("format") or "novel"))
+    style_cfg = _PROSE_STYLE_META[resolved_style]
+    clean_pov = str(pov or "").strip() or style_cfg["default_pov"]
+    clean_tone = str(tone or "").strip() or style_cfg["default_tone"]
+    clean_word_target = max(200, min(20000, _safe_int(word_target, 1500)))
+    clean_scene_id = str(scene_id or "").strip() or None
+    prev_tail = _clean_previous_ending(previous_ending, 240)
+    extra_notes = str(custom_beat_notes or "").strip()
+
+    # Resolve target chapters (reuse provided chapter_plan when compatible)
+    target_chapters: List[Dict[str, Any]] = []
+    if isinstance(chapter_plan, dict):
+        if isinstance(chapter_plan.get("chapters"), list) and chapter_plan["chapters"]:
+            if clean_scene_id:
+                target_chapters = [
+                    c for c in chapter_plan["chapters"]
+                    if isinstance(c, dict) and str(c.get("scene_id") or "") == clean_scene_id
+                ]
+            else:
+                target_chapters = [c for c in chapter_plan["chapters"] if isinstance(c, dict)]
+        elif chapter_plan.get("scene_id"):
+            if not clean_scene_id or str(chapter_plan["scene_id"]) == clean_scene_id:
+                target_chapters = [chapter_plan]
+
+    if not target_chapters:
+        compiled = build_chapter_outline_plan(
+            ledger,
+            scene_ids=[clean_scene_id] if clean_scene_id else None,
+            style=resolved_style,
+            pov=clean_pov,
+            tone=clean_tone,
+            word_target=clean_word_target,
+        )
+        target_chapters = compiled["chapters"]
+
+    # Narrow compact graph context to target scene(s) + their nodes (1-hop neighborhood)
+    existing_scene_ids = {
+        str(s["id"])
+        for s in _safe_list(ledger.get("scenes"))
+        if isinstance(s, dict) and s.get("id")
+    }
+    focus_ids: List[str] = []
+    seen_focus: Set[str] = set()
+    for ch in target_chapters:
+        sid = str(ch.get("scene_id") or "")
+        if sid in existing_scene_ids and sid not in seen_focus:
+            seen_focus.add(sid)
+            focus_ids.append(sid)
+        for nid in ch.get("scene_node_ids") or []:
+            ns = str(nid)
+            if ns and ns not in seen_focus:
+                seen_focus.add(ns)
+                focus_ids.append(ns)
+        for bucket in ("must_include_facts", "character_claims", "foreshadow_plant", "open_questions"):
+            for item in ch.get(bucket) or []:
+                nid = str(item.get("id") or "") if isinstance(item, dict) else ""
+                if nid and nid not in seen_focus:
+                    seen_focus.add(nid)
+                    focus_ids.append(nid)
+
+    ctx = build_compact_graph_context(ledger, focus_node_ids=focus_ids or None)
+
+    # Build System Prompt
+    system_prompt = "\n".join([
+        f"你是 Story Logic Studio 的【受约束剧情编译器】与资深{style_cfg['label']}主笔。",
+        "你的唯一职责：严格按照给定的故事逻辑流程图节拍表、角色认知边界与体裁规范，生成高质量、可直接阅读的成品正文或脚本。",
+        "",
+        "【五条铁律（绝对不可违背）】",
+        f"1. 体裁与文风：{style_cfg['format_rules']}",
+        "2. 严禁认知穿帮（DO NOT LEAK）：绝对不允许任何角色在言行、推理或心理活动中提前泄露其“严禁剧透锁单”中的信息。",
+        "3. 尊重硬事实与世界规则：所有标注为 Fact/Rule 的节点必须完整、无矛盾地融入情节；绝不擅自吃书。",
+        "4. 证词潜台词克制：凡标注 `is_undermined_later=True` 的角色证词，本章必须演得自然可信，只可留极轻微潜台词，严禁提前戳穿或让角色主动露馅。",
+        "5. 禁止凭空机械降神：不要擅自新增破坏既有因果的新人物/新神物；若确需细节润滑，须控制在合理生活逻辑内，供写完后通过 `story_sync_paragraph` 回写图谱校验。",
+    ])
+
+    # Build User Prompt
+    u_lines: List[str] = [
+        f"# 写作任务：{meta.get('title', '未命名作品')}（{style_cfg['label']}）",
+        "",
+        "## 一、写作参数",
+        f"- **风格**：`{resolved_style}`（{style_cfg['label']}）",
+        f"- **叙事视角（POV）**：{clean_pov}",
+        f"- **基调与节奏（Tone）**：{clean_tone}",
+        f"- **单章目标字数**：约 {clean_word_target} 字（中文字符）",
+    ]
+    if extra_notes:
+        u_lines.append(f"- **作者补充节拍与情绪指令**：{extra_notes}")
+    u_lines.append("")
+
+    if prev_tail:
+        u_lines.append("## 二、上文尾段衔接（仅保留末尾约 200 字，无需重复前文）")
+        u_lines.append(f"> {prev_tail}")
+        u_lines.append("")
+
+    u_lines.append("## 三、紧凑故事图谱上下文（以图代文 · 1-hop 邻域）")
+    u_lines.append("```text")
+    u_lines.append(ctx["prompt_context"])
+    u_lines.append("```")
+    u_lines.append("")
+
+    u_lines.append("## 四、待写章节结构化节拍与逻辑硬约束")
+    u_lines.append("")
+
+    constraints_checklist: List[Dict[str, Any]] = []
+    for ch in target_chapters:
+        u_lines.append(ch.get("beat_outline_markdown") or _render_chapter_beat_markdown(
+            ch,
+            style_label=style_cfg["label"],
+            pov=clean_pov,
+            tone=clean_tone,
+            word_target=clean_word_target,
+        ))
+        u_lines.append("")
+
+        sid = str(ch.get("scene_id") or "")
+        for f in ch.get("must_include_facts") or []:
+            constraints_checklist.append({
+                "scene_id": sid,
+                "category": "must_include_fact",
+                "id": f["id"],
+                "label": f"必写 [{f['id']}] {f['title']}",
+            })
+        for cl in ch.get("character_claims") or []:
+            constraints_checklist.append({
+                "scene_id": sid,
+                "category": "claim_subtext",
+                "id": cl["id"],
+                "is_undermined_later": bool(cl.get("is_undermined_later")),
+                "label": (
+                    f"台词潜台词 [{cl['id']}] {cl['speaker_name']}（后续将被戳穿，勿提前露馅）"
+                    if cl.get("is_undermined_later")
+                    else f"台词陈述 [{cl['id']}] {cl['speaker_name']}：{cl['title']}"
+                ),
+            })
+        for dnl in ch.get("do_not_leak") or []:
+            constraints_checklist.append({
+                "scene_id": sid,
+                "category": "do_not_leak",
+                "character": dnl["character"],
+                "info_id": dnl["info_id"],
+                "label": f"严禁剧透：{dnl['character_name']} 不可提前知晓 {dnl['info_id']}「{dnl['title']}」",
+            })
+        for fp in ch.get("foreshadow_plant") or []:
+            constraints_checklist.append({
+                "scene_id": sid,
+                "category": "foreshadow_plant",
+                "id": fp["id"],
+                "label": f"埋设伏笔 [{fp['id']}] {fp['title']}",
+            })
+        for po in ch.get("foreshadow_payoff") or []:
+            constraints_checklist.append({
+                "scene_id": sid,
+                "category": "foreshadow_payoff",
+                "id": po["id"],
+                "label": f"回收伏笔 [{po['id']}] → {po['target_node_id']}",
+            })
+        for w in ch.get("audit_warnings") or []:
+            constraints_checklist.append({
+                "scene_id": sid,
+                "category": "audit_warning",
+                "type": w["type"],
+                "label": f"前置预警 [{w['type']}] {w['title']}",
+            })
+
+    u_lines.append("## 五、成稿输出要求")
+    u_lines.append(
+        f"1. 直接输出完整、流畅的 **{style_cfg['label']}** 正文/脚本（目标约 {clean_word_target} 字），不要输出元解释或复述大纲条目。"
+    )
+    u_lines.append("2. 逐条覆盖上述 `Must Include` 事实与规则、自然植入伏笔/回收，并以章尾钩子收束。")
+    u_lines.append("3. 若上方存在【逻辑体检前置预警】（尤其是 `EPISTEMIC_LEAK` / `HARD_CONFLICT`），写作时请主动规避穿帮，绝不复现逻辑漏洞。")
+    u_lines.append("4. 成稿后请将新增正文送入 `story_sync_paragraph` 回写图谱并复跑 `story_audit_ledger` 闭环验错。")
+
+    user_prompt = "\n".join(u_lines).strip()
+    combined_prompt = f"=== SYSTEM PROMPT ===\n{system_prompt}\n\n=== USER PROMPT ===\n{user_prompt}"
+
+    offline_draft_markdown = ""
+    if include_offline_draft:
+        drafts: List[str] = []
+        for idx, ch in enumerate(target_chapters):
+            drafts.append(
+                draft_prose_offline(
+                    ledger=ledger,
+                    chapter_item=ch,
+                    style=resolved_style,
+                    pov=clean_pov,
+                    tone=clean_tone,
+                    word_target=clean_word_target,
+                    previous_ending=prev_tail if idx == 0 else "",
+                    custom_beat_notes=extra_notes,
+                )
+            )
+        offline_draft_markdown = "\n\n---\n\n".join(drafts)
+
+    context_stats = {
+        **ctx["stats"],
+        "combined_prompt_tokens": _estimate_tokens(combined_prompt),
+        "constraints_count": len(constraints_checklist),
+    }
+
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "style": resolved_style,
+        "style_label": style_cfg["label"],
+        "scene_id": target_chapters[0]["scene_id"] if len(target_chapters) == 1 else clean_scene_id,
+        "scene_ids": [c["scene_id"] for c in target_chapters],
+        "pov": clean_pov,
+        "tone": clean_tone,
+        "word_target": clean_word_target,
+        "system_prompt": system_prompt,
+        "user_prompt": user_prompt,
+        "combined_prompt": combined_prompt,
+        "offline_draft_markdown": offline_draft_markdown,
+        "context_stats": context_stats,
+        "constraints_checklist": constraints_checklist,
+        "chapter_plan": target_chapters[0] if len(target_chapters) == 1 else target_chapters,
+        "chapters": target_chapters,
+    }
+
+
+# ---------------------------------------------------------------------------
 # 12. CLI Entrypoint
 # ---------------------------------------------------------------------------
 
@@ -5019,6 +6158,29 @@ def main(argv: Optional[List[str]] = None) -> int:
     p_bpa.add_argument("--bind", action="append", default=[], help="Slot binding KEY=VALUE (repeatable, e.g. --bind ROLE_1=林雾)")
     p_bpa.add_argument("--out", type=str, default=None, help="Optional output path for instantiated story_ledger.json")
 
+    p_cp = sub.add_parser("chapter-plan", help="Compile flowchart ledger into constraint-aware chapter outline beats")
+    p_cp.add_argument("ledger", help="Path to story_ledger.json")
+    p_cp.add_argument("--scene-ids", type=str, default=None, help="Comma-separated scene IDs to compile (default: all scenes)")
+    p_cp.add_argument("--style", type=str, default="novel", choices=["novel", "mystery", "screenplay", "short_drama"], help="Target prose/script style")
+    p_cp.add_argument("--pov", type=str, default="", help="Narrative POV (e.g. 林深第三人称有限视角)")
+    p_cp.add_argument("--tone", type=str, default="", help="Tone / pacing directives")
+    p_cp.add_argument("--word-target", type=int, default=1500, help="Target word count per chapter")
+    p_cp.add_argument("--out", type=str, default=None, help="Optional file path to write compiled chapter plan Markdown (or JSON with --json)")
+    p_cp.add_argument("--json", action="store_true", help="Output machine-readable JSON")
+
+    p_pp = sub.add_parser("prose-prompt", help="Build constrained AI prose prompt bundle + offline structured draft from flowchart")
+    p_pp.add_argument("ledger", help="Path to story_ledger.json")
+    p_pp.add_argument("--scene", type=str, default=None, help="Target scene ID (default: all scenes)")
+    p_pp.add_argument("--style", type=str, default="novel", choices=["novel", "mystery", "screenplay", "short_drama"], help="Target prose/script style")
+    p_pp.add_argument("--pov", type=str, default="", help="Narrative POV")
+    p_pp.add_argument("--tone", type=str, default="", help="Tone / pacing directives")
+    p_pp.add_argument("--word-target", type=int, default=1500, help="Target word count")
+    p_pp.add_argument("--previous-ending", type=str, default="", help="Optional last ~200 chars of previous chapter for smooth transition")
+    p_pp.add_argument("--notes", type=str, default="", help="Optional custom author beat/emotion notes")
+    p_pp.add_argument("--no-offline-draft", action="store_true", help="Skip generating offline structured draft")
+    p_pp.add_argument("--out", type=str, default=None, help="Optional file path to write output Markdown (or JSON with --json)")
+    p_pp.add_argument("--json", action="store_true", help="Output machine-readable JSON")
+
     args = parser.parse_args(argv)
 
     if args.command == "blueprint-apply":
@@ -5120,6 +6282,56 @@ def main(argv: Optional[List[str]] = None) -> int:
             print(f"Audit report written to: {args.out}")
         else:
             print(md)
+        return 0
+
+    if args.command == "chapter-plan":
+        s_ids = (
+            [x.strip() for x in args.scene_ids.split(",") if x.strip()]
+            if args.scene_ids
+            else None
+        )
+        plan = build_chapter_outline_plan(
+            ledger,
+            scene_ids=s_ids,
+            style=args.style,
+            pov=args.pov,
+            tone=args.tone,
+            word_target=args.word_target,
+        )
+        payload = json.dumps(plan, ensure_ascii=False, indent=2) if args.json else plan["full_outline_markdown"]
+        if args.out:
+            Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+            Path(args.out).write_text(payload, encoding="utf-8")
+            print(f"Chapter plan written to: {args.out}")
+        else:
+            print(payload)
+        return 0
+
+    if args.command == "prose-prompt":
+        bundle = build_prose_generation_prompt(
+            ledger,
+            scene_id=args.scene,
+            style=args.style,
+            pov=args.pov,
+            tone=args.tone,
+            word_target=args.word_target,
+            previous_ending=args.previous_ending,
+            custom_beat_notes=args.notes,
+            include_offline_draft=not args.no_offline_draft,
+        )
+        if args.json:
+            payload = json.dumps(bundle, ensure_ascii=False, indent=2)
+        else:
+            parts = [bundle["combined_prompt"]]
+            if bundle.get("offline_draft_markdown"):
+                parts.append("\n\n=== OFFLINE DRAFT PREVIEW ===\n\n" + bundle["offline_draft_markdown"])
+            payload = "".join(parts)
+        if args.out:
+            Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+            Path(args.out).write_text(payload, encoding="utf-8")
+            print(f"Prose prompt bundle written to: {args.out}")
+        else:
+            print(payload)
         return 0
 
     return 0

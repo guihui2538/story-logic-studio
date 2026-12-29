@@ -57,6 +57,7 @@
     PENDING_APPROVAL: 'AI / 推论草稿待你拍板',
     REDUNDANT_CLUE: '伪关键线索（删了不影响结论）',
     ISLAND: '孤立设定 / 未连主线',
+    PREFERRED_TRUNCATED: '解释分支过多已截断（部分展示）',
     BRIDGE_OPPORTUNITY: '跨场次伏笔联动建议',
   };
 
@@ -105,6 +106,18 @@
       list: [],
       selectedId: null,
       selectedFull: null,
+    },
+    proseStudio: {
+      plan: null,
+      auditSummary: null,
+      activeSceneId: null,
+      customNotesByScene: {},
+      draftsByScene: {},
+      promptBundleByScene: {},
+      contextStatsByScene: {},
+      viewMode: 'preview', // 'preview' | 'edit'
+      generating: false,
+      styleTouched: false,
     },
     undoStack: [],
     redoStack: [],
@@ -544,6 +557,7 @@
   function startBlankStory() {
     pushHistory();
     exitSpotlight(true);
+    resetProseStudioState();
     state.ledger = createStarterBlankLedger();
     state.currentExample = '';
     const sel = document.getElementById('example-switcher');
@@ -825,6 +839,7 @@
       state.writer.paragraphs = [];
       state.writer.totalChars = 0;
       state.writer.activeSceneId = (ledger.scenes && ledger.scenes.length) ? ledger.scenes[ledger.scenes.length - 1].id : null;
+      resetProseStudioState();
       renderWriterParagraphList();
       syncHistoryButtons();
       syncTopbarMeta();
@@ -3304,6 +3319,7 @@
 
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button id="btn-bp-apply-now" class="btn btn-audit-primary" style="flex:1">✨ 套入模版生成画布</button>
+        <button id="btn-bp-apply-prose" class="btn btn-prose-launch" title="套入模版生成画布后，直接打开流程图→章纲→正文工作台">✨ 套入并生成章纲/正文</button>
         <button id="btn-bp-apply-ai" class="btn btn-ai" title="先套入结构骨架，再调用配置的 LLM 按新题材改写剧情细节">✦ 套入并让 AI 按新题材改写</button>
       </div>
     `;
@@ -3317,7 +3333,7 @@
       return bindings;
     };
 
-    const doApply = async (adaptWithAi = false) => {
+    const doApply = async (adaptWithAi = false, openProseAfter = false) => {
       const bindings = collectBindings();
       const newTitle = document.getElementById('bp-apply-title').value.trim();
       const newLogline = document.getElementById('bp-apply-logline').value.trim();
@@ -3326,7 +3342,9 @@
         return;
       }
 
-      const btn = document.getElementById(adaptWithAi ? 'btn-bp-apply-ai' : 'btn-bp-apply-now');
+      const btnId = adaptWithAi ? 'btn-bp-apply-ai' : (openProseAfter ? 'btn-bp-apply-prose' : 'btn-bp-apply-now');
+      const btn = document.getElementById(btnId);
+      const origLabel = btn ? btn.textContent : '';
       if (btn) { btn.disabled = true; btn.textContent = adaptWithAi ? '⏳ 套入并 AI 改写中...' : '⏳ 正在套入模版...'; }
       try {
         const res = await fetch('/api/blueprints/apply', {
@@ -3363,6 +3381,7 @@
         state.selectedEdgeId = null;
         state.writer.paragraphs = [];
         state.writer.totalChars = 0;
+        resetProseStudioState();
         renderWriterParagraphList();
         syncTopbarMeta();
         if (data.audit && !adaptWithAi) {
@@ -3371,26 +3390,632 @@
         closeBlueprintModal();
         refreshAllViews(true);
         if (adaptWithAi) await runAudit(true);
-        showToast(`✨ 已套入模版「${bp.name}」生成新画布！你可点顶部「✍️ 边写边画」直接顺着骨架开写。`, 'success', 4200);
+        if (openProseAfter) {
+          showToast(`✨ 已套入模版「${bp.name}」，正在自动编译章节大纲与反剧透护栏...`, 'success', 3200);
+          openProseStudioModal(true);
+        } else {
+          showToast(`✨ 已套入模版「${bp.name}」生成画布！点击左侧「✨ 生成章纲/正文」可直接一键出稿。`, 'success', 4200);
+        }
       } catch (err) {
         showToast(`套入模版失败: ${err.message}`, 'error');
       } finally {
         if (btn) {
           btn.disabled = false;
-          btn.textContent = adaptWithAi ? '✦ 套入并让 AI 按新题材改写' : '✨ 套入模版生成画布';
+          btn.textContent = origLabel;
         }
       }
     };
 
-    root.querySelector('#btn-bp-apply-now').addEventListener('click', () => doApply(false));
-    root.querySelector('#btn-bp-apply-ai').addEventListener('click', () => doApply(true));
+    root.querySelector('#btn-bp-apply-now').addEventListener('click', () => doApply(false, false));
+    root.querySelector('#btn-bp-apply-prose').addEventListener('click', () => doApply(false, true));
+    root.querySelector('#btn-bp-apply-ai').addEventListener('click', () => doApply(true, false));
+  }
+
+  // =========================================================================
+  // Flowchart -> Chapter Outline -> Constrained Prose Generator Studio
+  // =========================================================================
+  function resetProseStudioState() {
+    state.proseStudio.plan = null;
+    state.proseStudio.auditSummary = null;
+    state.proseStudio.activeSceneId = null;
+    state.proseStudio.customNotesByScene = {};
+    state.proseStudio.draftsByScene = {};
+    state.proseStudio.promptBundleByScene = {};
+    state.proseStudio.contextStatsByScene = {};
+    state.proseStudio.styleTouched = false;
+  }
+
+  function mapLedgerFormatToProseStyle(fmt) {
+    if (fmt === 'mystery_script') return 'mystery';
+    if (fmt === 'short_drama') return 'short_drama';
+    if (fmt === 'screenplay') return 'screenplay';
+    return 'novel';
+  }
+
+  function getProseSettings() {
+    return {
+      style: document.getElementById('prose-style')?.value || 'novel',
+      pov: document.getElementById('prose-pov')?.value || '第三人称限知视角',
+      tone: document.getElementById('prose-tone')?.value || '冷峻克制、强画面感',
+      word_target: Number(document.getElementById('prose-word-target')?.value || 1500),
+    };
+  }
+
+  function openProseStudioModal(autoCompile = true) {
+    const modal = document.getElementById('prose-studio-modal');
+    if (!modal) return;
+    if (!state.proseStudio.styleTouched) {
+      const styleSel = document.getElementById('prose-style');
+      if (styleSel) styleSel.value = mapLedgerFormatToProseStyle(state.ledger.meta?.format);
+    }
+    modal.classList.add('open');
+    if (autoCompile) {
+      compileChapterPlan();
+    } else {
+      renderProseChapterList();
+      renderProseConstraintsStrip();
+      renderProseOutput();
+    }
+  }
+
+  function closeProseStudioModal() {
+    document.getElementById('prose-studio-modal')?.classList.remove('open');
+  }
+
+  function getActiveProseChapter() {
+    const chapters = state.proseStudio.plan?.chapters || [];
+    if (!chapters.length) return null;
+    return chapters.find(c => c.scene_id === state.proseStudio.activeSceneId) || chapters[0];
+  }
+
+  function formatProseItemText(item, fallbackKey = 'title') {
+    if (typeof item === 'string') return item;
+    if (!item || typeof item !== 'object') return '';
+    return item[fallbackKey] || item.title || item.text || item.name || item.detail || item.info_id || item.id || '';
+  }
+
+  async function compileChapterPlan() {
+    const btn = document.getElementById('btn-compile-chapter-plan');
+    const listEl = document.getElementById('prose-chapter-list');
+    const origLabel = btn ? btn.innerHTML : '';
+    if (btn) { btn.disabled = true; btn.innerHTML = '<span>⏳ 正在编译章纲与护栏...</span>'; }
+    if (listEl && !state.proseStudio.plan) {
+      listEl.innerHTML = '<div class="empty-state-box">⏳ 正在扫描流程图 5 槽位场景、伏笔链与信息差边界...</div>';
+    }
+
+    try {
+      const cfg = getProseSettings();
+      const res = await fetch('/api/generate/chapter-plan', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ledger: state.ledger,
+          style: cfg.style,
+          pov: cfg.pov,
+          tone: cfg.tone,
+          word_target: cfg.word_target,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+
+      state.proseStudio.plan = data.plan || { chapters: [], summary: {} };
+      state.proseStudio.auditSummary = data.audit_summary || null;
+      // Clear stale cached prompt bundles when settings/plan recompiled
+      state.proseStudio.promptBundleByScene = {};
+      state.proseStudio.contextStatsByScene = {};
+
+      const chapters = state.proseStudio.plan.chapters || [];
+      if (!chapters.some(c => c.scene_id === state.proseStudio.activeSceneId)) {
+        state.proseStudio.activeSceneId = chapters[0]?.scene_id || null;
+      }
+
+      renderProsePlanSummary();
+      renderProseChapterList();
+      renderProseConstraintsStrip();
+      renderProseOutput();
+
+      if (state.proseStudio.activeSceneId) {
+        // Pre-fetch compact context stats for the selected chapter quietly
+        fetchChapterPromptBundle(state.proseStudio.activeSceneId, false).catch(() => {});
+      }
+    } catch (err) {
+      if (listEl) {
+        listEl.innerHTML = `<div class="empty-state-box"><span class="text-err-msg">编译章纲失败：${escHtml(err.message)}</span></div>`;
+      }
+      showToast(`章纲编译失败: ${err.message}`, 'error', 3600);
+    } finally {
+      if (btn) { btn.disabled = false; btn.innerHTML = origLabel || '<span>📋 1. 从流程图编排章纲</span>'; }
+    }
+  }
+
+  function renderProsePlanSummary() {
+    const pillsEl = document.getElementById('prose-plan-summary-pills');
+    if (!pillsEl) return;
+    const plan = state.proseStudio.plan;
+    if (!plan) { pillsEl.innerHTML = ''; return; }
+    const chapters = plan.chapters || [];
+    const sum = plan.summary || {};
+    const guardCnt = sum.total_guardrails ?? chapters.reduce((acc, c) => acc + (c.do_not_leak?.length || 0), 0);
+    const warnCnt = sum.total_warnings ?? chapters.reduce((acc, c) => acc + (c.audit_warnings?.length || 0), 0);
+    pillsEl.innerHTML = `
+      <span class="prose-sum-pill">${chapters.length} 章</span>
+      ${guardCnt > 0 ? `<span class="prose-sum-pill lock">🚫 ${guardCnt} 剧透锁</span>` : ''}
+      ${warnCnt > 0 ? `<span class="prose-sum-pill warn">⚠ ${warnCnt} 预警</span>` : ''}
+    `;
+  }
+
+  function renderProseChapterList() {
+    const listEl = document.getElementById('prose-chapter-list');
+    if (!listEl) return;
+    const chapters = state.proseStudio.plan?.chapters || [];
+    if (!chapters.length) {
+      listEl.innerHTML = '<div class="empty-state-box">当前流程图暂无可编排的节点或场景，请先在画布添加卡片或加载范例。</div>';
+      return;
+    }
+
+    listEl.innerHTML = chapters.map((ch) => {
+      const sid = ch.scene_id;
+      const isActive = sid === state.proseStudio.activeSceneId;
+      const hasDraft = Boolean(state.proseStudio.draftsByScene[sid] && state.proseStudio.draftsByScene[sid].trim());
+      const facts = ch.must_include_facts || [];
+      const claims = ch.character_claims || [];
+      const locks = ch.do_not_leak || [];
+      const fsPlant = ch.foreshadow_plant || [];
+      const fsPayoff = ch.foreshadow_payoff || [];
+      const warns = ch.audit_warnings || [];
+      const whoList = (ch.who || []).map(w => (typeof w === 'string' ? w : (w.name || w.display || w.id || ''))).filter(Boolean);
+      const customNote = state.proseStudio.customNotesByScene[sid] || '';
+
+      const lockRowsHtml = locks.length ? `
+        <details class="prose-beat-locks" ${isActive ? 'open' : ''}>
+          <summary>🚫 严禁剧透锁（本场必须屏蔽 ${locks.length} 条后续机密）</summary>
+          <ul>
+            ${locks.map(lk => {
+              if (typeof lk === 'string') return `<li>${escHtml(lk)}</li>`;
+              const who = lk.character_name || lk.character_display || lk.character || '角色';
+              const info = lk.title || lk.info_title || lk.info_id || '后续机密';
+              const laterLabel = lk.learned_in_scene_title
+                ? `（直到「${lk.learned_in_scene_title}」才获知）`
+                : (lk.learned_in_scene_id ? `（直到 ${lk.learned_in_scene_id} 才获知）` : '');
+              return `<li><strong>${escHtml(who)}</strong> 尚不知晓「${escHtml(info)}」${escHtml(laterLabel)}</li>`;
+            }).join('')}
+          </ul>
+        </details>
+      ` : '';
+
+      const claimsPreview = claims.length ? `
+        <details class="prose-beat-details">
+          <summary>💬 角色台词与潜台词暗线 (${claims.length})</summary>
+          <ul>${claims.map(cl => {
+            const spk = cl.speaker_name || cl.speaker || '角色';
+            const sub = cl.is_undermined_later ? ' <strong class="text-warn-msg">[后文戳穿·埋潜台词]</strong>' : '';
+            return `<li><code>${escHtml(cl.id || 'Claim')}</code> <strong>${escHtml(spk)}</strong>：${escHtml(formatProseItemText(cl))}${sub}</li>`;
+          }).join('')}</ul>
+        </details>
+      ` : '';
+
+      const factsPreview = facts.length ? `
+        <details class="prose-beat-details">
+          <summary>✓ 必写事实与设定明细 (${facts.length})</summary>
+          <ul>${facts.map(f => `<li><code>${escHtml(f.id || f.kind || 'Fact')}</code> ${escHtml(formatProseItemText(f))}</li>`).join('')}</ul>
+        </details>
+      ` : '';
+
+      const warnHtml = warns.length ? `
+        <div class="prose-beat-warn">
+          ⚠ 体检预警：${warns.map(w => escHtml(typeof w === 'string' ? w : (w.title || w.message || w.type))).join('；')}
+        </div>
+      ` : '';
+
+      return `
+        <div class="prose-beat-card ${isActive ? 'active' : ''}" data-prose-sid="${escHtml(sid)}">
+          <div class="prose-beat-head">
+            <div class="prose-beat-title">
+              <span class="prose-beat-idx">第${ch.chapter_index || ''}章</span>
+              <span>${escHtml(ch.title || ch.act_or_chapter || sid)}</span>
+            </div>
+            <span class="prose-draft-pill ${hasDraft ? 'done' : ''}">${hasDraft ? '✓ 已出稿' : escHtml(sid)}</span>
+          </div>
+          <div class="prose-beat-meta">
+            ${ch.when ? `<span>🕒 ${escHtml(ch.when)}</span>` : ''}
+            ${ch.where ? `<span>📍 ${escHtml(ch.where)}</span>` : ''}
+            ${whoList.length ? `<span>👥 ${escHtml(whoList.slice(0, 4).join('、'))}</span>` : ''}
+          </div>
+          <div class="prose-beat-badges">
+            <span class="prose-b-chip fact">✓ 必写事实 ${facts.length}</span>
+            ${claims.length ? `<span class="prose-b-chip claim">💬 台词/暗线 ${claims.length}</span>` : ''}
+            ${locks.length ? `<span class="prose-b-chip lock">🚫 严禁剧透锁 ${locks.length}</span>` : ''}
+            ${(fsPlant.length || fsPayoff.length) ? `<span class="prose-b-chip fs">🎯 伏笔 埋${fsPlant.length}/收${fsPayoff.length}</span>` : ''}
+            ${warns.length ? `<span class="prose-b-chip warn">⚠ 预警 ${warns.length}</span>` : ''}
+          </div>
+          ${ch.ending_hook ? `<div class="prose-beat-hook">🪝 <strong>章末钩子：</strong>${escHtml(ch.ending_hook)}</div>` : ''}
+          ${lockRowsHtml}
+          ${claimsPreview}
+          ${factsPreview}
+          ${warnHtml}
+          <div class="prose-beat-note-wrap">
+            <label>补充本场写作要求 / 调整章纲（可选）</label>
+            <textarea class="prose-beat-note-input" data-note-sid="${escHtml(sid)}" placeholder="例：重点描写雨夜推门的窒息感，对白再冷峻简短些...">${escHtml(customNote)}</textarea>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    listEl.querySelectorAll('.prose-beat-card').forEach(card => {
+      card.addEventListener('click', (e) => {
+        if (e.target.closest('textarea') || e.target.closest('summary') || e.target.closest('details')) return;
+        selectProseChapter(card.dataset.proseSid);
+      });
+    });
+
+    listEl.querySelectorAll('.prose-beat-note-input').forEach(ta => {
+      ta.addEventListener('focus', () => {
+        if (state.proseStudio.activeSceneId !== ta.dataset.noteSid) {
+          selectProseChapter(ta.dataset.noteSid, false);
+        }
+      });
+      ta.addEventListener('input', () => {
+        const sid = ta.dataset.noteSid;
+        state.proseStudio.customNotesByScene[sid] = ta.value;
+        delete state.proseStudio.promptBundleByScene[sid];
+      });
+    });
+  }
+
+  function selectProseChapter(sceneId, rerenderList = true) {
+    state.proseStudio.activeSceneId = sceneId;
+    if (rerenderList) {
+      renderProseChapterList();
+    } else {
+      document.querySelectorAll('.prose-beat-card').forEach(c => {
+        c.classList.toggle('active', c.dataset.proseSid === sceneId);
+      });
+    }
+    renderProseConstraintsStrip();
+    renderProseOutput();
+    if (!state.proseStudio.promptBundleByScene[sceneId]) {
+      fetchChapterPromptBundle(sceneId, false).catch(() => {});
+    }
+  }
+
+  function getPreviousChapterEnding(sceneId) {
+    const chapters = state.proseStudio.plan?.chapters || [];
+    const idx = chapters.findIndex(c => c.scene_id === sceneId);
+    if (idx <= 0) return '';
+    const prevSid = chapters[idx - 1].scene_id;
+    const rawDraft = String(state.proseStudio.draftsByScene[prevSid] || '');
+    const cleanDraft = rawDraft
+      .replace(/<!--[\s\S]*?-->/g, '')
+      .replace(/<!--[\s\S]*$/g, '')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+    if (!cleanDraft) return '';
+    return cleanDraft.slice(-200).trim();
+  }
+
+  async function fetchChapterPromptBundle(sceneId, includeOfflineDraft = true) {
+    const cfg = getProseSettings();
+    const prevEnding = getPreviousChapterEnding(sceneId);
+    const customNote = (state.proseStudio.customNotesByScene[sceneId] || '').trim();
+    const res = await fetch('/api/generate/prose-prompt', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        ledger: state.ledger,
+        scene_id: sceneId,
+        chapter_plan: state.proseStudio.plan || undefined,
+        style: cfg.style,
+        pov: cfg.pov,
+        tone: cfg.tone,
+        word_target: cfg.word_target,
+        previous_ending: prevEnding,
+        custom_beat_notes: customNote,
+        include_offline_draft: includeOfflineDraft,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+    if (data.prompt_bundle) {
+      state.proseStudio.promptBundleByScene[sceneId] = data.prompt_bundle;
+    }
+    if (data.context_stats) {
+      state.proseStudio.contextStatsByScene[sceneId] = data.context_stats;
+    }
+    if (sceneId === state.proseStudio.activeSceneId) {
+      renderProseConstraintsStrip();
+    }
+    return data;
+  }
+
+  function renderProseConstraintsStrip() {
+    const strip = document.getElementById('prose-constraints-strip');
+    if (!strip) return;
+    const ch = getActiveProseChapter();
+    if (!ch) {
+      strip.innerHTML = '<span class="prose-c-chip">⚡ 等待编译章纲...</span>';
+      return;
+    }
+    const sid = ch.scene_id;
+    const stats = state.proseStudio.contextStatsByScene[sid] || state.aiChat.contextStats || null;
+    const savedPct = stats ? (stats.baseline_50k_novel_saved_pct ?? stats.saved_pct ?? 95) : 95;
+    const graphTok = stats?.estimated_graph_tokens;
+    const factsCnt = (ch.must_include_facts || []).length;
+    const lockCnt = (ch.do_not_leak || []).length;
+    const fsCnt = (ch.foreshadow_plant || []).length + (ch.foreshadow_payoff || []).length;
+    const hasHook = Boolean(ch.ending_hook);
+    const prevEnding = getPreviousChapterEnding(sid);
+
+    strip.innerHTML = `
+      <span class="prose-c-chip ok">⚡ 已传紧凑图谱${graphTok ? ` (~${graphTok} tok)` : ''} · 省 ${savedPct}% Token</span>
+      <span class="prose-c-chip ok">✓ 必写事实 ${factsCnt} 条</span>
+      <span class="prose-c-chip ${lockCnt > 0 ? 'lock' : 'ok'}">🚫 ${lockCnt > 0 ? `已注入 ${lockCnt} 条严禁剧透锁` : '无跨场剧透风险'}</span>
+      ${fsCnt > 0 ? `<span class="prose-c-chip hook">🎯 伏笔联动 ${fsCnt} 条</span>` : ''}
+      ${hasHook ? `<span class="prose-c-chip hook">🪝 已绑定章末钩子</span>` : ''}
+      ${prevEnding ? `<span class="prose-c-chip ok">🔗 已自动衔接上章结尾</span>` : ''}
+    `;
+  }
+
+  function setProseViewMode(mode) {
+    state.proseStudio.viewMode = mode === 'edit' ? 'edit' : 'preview';
+    const prevEl = document.getElementById('prose-output-preview');
+    const editEl = document.getElementById('prose-output-editor');
+    const bPrev = document.getElementById('btn-prose-view-preview');
+    const bEdit = document.getElementById('btn-prose-view-edit');
+    if (prevEl) prevEl.style.display = state.proseStudio.viewMode === 'preview' ? 'block' : 'none';
+    if (editEl) editEl.style.display = state.proseStudio.viewMode === 'edit' ? 'block' : 'none';
+    if (bPrev) bPrev.classList.toggle('btn-promote', state.proseStudio.viewMode === 'preview');
+    if (bEdit) bEdit.classList.toggle('btn-promote', state.proseStudio.viewMode === 'edit');
+    renderProseOutput();
+  }
+
+  function renderProseOutput() {
+    const ch = getActiveProseChapter();
+    const labelEl = document.getElementById('prose-active-ch-label');
+    const prevEl = document.getElementById('prose-output-preview');
+    const editEl = document.getElementById('prose-output-editor');
+    const statsEl = document.getElementById('prose-word-stats');
+
+    const chapters = state.proseStudio.plan?.chapters || [];
+    const doneCnt = chapters.filter(c => (state.proseStudio.draftsByScene[c.scene_id] || '').trim().length > 0).length;
+
+    if (!ch) {
+      if (labelEl) labelEl.textContent = '尚未选择章节';
+      if (statsEl) statsEl.textContent = '本章 0 字 · 已生成 0 / 0 章';
+      return;
+    }
+
+    const sid = ch.scene_id;
+    const text = state.proseStudio.draftsByScene[sid] || '';
+    const charLen = text.replace(/\s+/g, '').length;
+    if (labelEl) {
+      labelEl.textContent = `第 ${ch.chapter_index || ''} 章 · ${ch.title || sid}`;
+    }
+    if (statsEl) {
+      statsEl.textContent = `本章 ${charLen} 字 · 已生成 ${doneCnt} / ${chapters.length} 章`;
+    }
+    if (editEl && document.activeElement !== editEl) {
+      editEl.value = text;
+    }
+    if (prevEl) {
+      if (text.trim()) {
+        prevEl.innerHTML = simpleMarkdownToHtml(text);
+      } else {
+        const beatMd = ch.beat_outline_markdown || '';
+        prevEl.innerHTML = `
+          <div class="empty-state-box" style="margin:12px auto 16px;max-width:500px">
+            <div style="font-size:24px">✍️</div>
+            <div style="font-weight:700;color:var(--text-primary)">第 ${ch.chapter_index || ''} 章「${escHtml(ch.title || sid)}」待生成正文</div>
+            <div style="font-size:12px">点击上方 <strong>✦ AI 生成本章正文</strong>、<strong>⚡ 顺序生成全章</strong>、<strong>🧩 离线生成正文初稿</strong>（免 Key），或 <strong>📋 复制强约束 Prompt</strong> 给任意大模型！</div>
+          </div>
+          ${beatMd ? `<div style="border-top:1px dashed var(--border-subtle);padding-top:12px">${simpleMarkdownToHtml(beatMd)}</div>` : ''}
+        `;
+      }
+    }
+  }
+
+  function setProseGeneratingUI(busy, statusText = '') {
+    state.proseStudio.generating = busy;
+    const statusEl = document.getElementById('prose-gen-status');
+    if (statusEl) statusEl.textContent = statusText;
+    ['btn-prose-gen-ai', 'btn-prose-gen-all', 'btn-prose-gen-offline', 'btn-prose-copy-prompt'].forEach(id => {
+      const b = document.getElementById(id);
+      if (b) b.disabled = busy;
+    });
+  }
+
+  async function generateChapterProse(mode = 'offline', targetSceneId = null) {
+    if (!state.proseStudio.plan) await compileChapterPlan();
+    const ch = targetSceneId
+      ? (state.proseStudio.plan?.chapters || []).find(c => c.scene_id === targetSceneId)
+      : getActiveProseChapter();
+    if (!ch) {
+      showToast('没有可生成的章节，请先编译章纲', 'warn');
+      return false;
+    }
+
+    const sid = ch.scene_id;
+    state.proseStudio.activeSceneId = sid;
+
+    if (mode === 'ai' && !LLM.isConfigured()) {
+      showToast('未配置 API Key：已为你展示「🧩 离线生成正文初稿」或可点「📋 复制强约束 Prompt」给外部 AI！也可先在右侧 AI 助手点「⚙ API」配置。', 'warn', 4200);
+      return await generateChapterProse('offline', sid);
+    }
+
+    setProseGeneratingUI(true, mode === 'ai' ? `✦ AI 正在撰写第 ${ch.chapter_index} 章...` : `⏳ 正在生成第 ${ch.chapter_index} 章...`);
+    try {
+      const data = await fetchChapterPromptBundle(sid, true);
+      const bundle = data.prompt_bundle || {};
+
+      if (mode === 'copy') {
+        const promptText = bundle.combined_prompt || `【SYSTEM】\n${bundle.system_prompt || ''}\n\n【USER】\n${bundle.user_prompt || ''}`;
+        await navigator.clipboard?.writeText(promptText).catch(() => {});
+        showToast(`已复制第 ${ch.chapter_index} 章强约束写作 Prompt（含紧凑图谱 + 严禁剧透锁）！`, 'success', 3800);
+        return true;
+      }
+
+      if (mode === 'offline') {
+        const draft = bundle.offline_draft_markdown || ch.beat_outline_markdown || '';
+        state.proseStudio.draftsByScene[sid] = draft;
+        renderProseChapterList();
+        renderProseConstraintsStrip();
+        renderProseOutput();
+        showToast(`🧩 已离线生成第 ${ch.chapter_index} 章结构化正文初稿（含反剧透检查表）`, 'success', 2600);
+        return true;
+      }
+
+      // mode === 'ai'
+      const msgs = [
+        { role: 'system', content: bundle.system_prompt || '' },
+        { role: 'user', content: bundle.user_prompt || '' },
+      ];
+      const reply = await LLM.callChatCompletion(msgs);
+      state.proseStudio.draftsByScene[sid] = String(reply || '').trim();
+      renderProseChapterList();
+      renderProseConstraintsStrip();
+      renderProseOutput();
+      showToast(`✦ AI 已完成第 ${ch.chapter_index} 章正文生成！`, 'success', 2800);
+      return true;
+    } catch (err) {
+      showToast(`生成正文失败: ${err.message}`, 'error', 4000);
+      return false;
+    } finally {
+      setProseGeneratingUI(false, '');
+    }
+  }
+
+  async function generateAllChaptersSequentially() {
+    if (!state.proseStudio.plan) await compileChapterPlan();
+    const chapters = state.proseStudio.plan?.chapters || [];
+    if (!chapters.length) {
+      showToast('当前没有可顺序生成的章节', 'warn');
+      return;
+    }
+    const useAi = LLM.isConfigured();
+    const mode = useAi ? 'ai' : 'offline';
+    if (!useAi) {
+      showToast('未配置 API Key，已自动使用「🧩 离线结构化初稿」顺序生成全章并衔接上下文！', 'info', 3400);
+    }
+
+    setProseGeneratingUI(true, `⚡ 准备顺序生成 1 / ${chapters.length} 章...`);
+    let okCount = 0;
+    try {
+      for (let i = 0; i < chapters.length; i++) {
+        const ch = chapters[i];
+        const sid = ch.scene_id;
+        state.proseStudio.activeSceneId = sid;
+        setProseGeneratingUI(true, `⚡ 正在生成第 ${i + 1} / ${chapters.length} 章：${ch.title || sid}...`);
+        const data = await fetchChapterPromptBundle(sid, true);
+        const bundle = data.prompt_bundle || {};
+        if (mode === 'ai') {
+          const reply = await LLM.callChatCompletion([
+            { role: 'system', content: bundle.system_prompt || '' },
+            { role: 'user', content: bundle.user_prompt || '' },
+          ]);
+          state.proseStudio.draftsByScene[sid] = String(reply || '').trim();
+        } else {
+          state.proseStudio.draftsByScene[sid] = bundle.offline_draft_markdown || ch.beat_outline_markdown || '';
+        }
+        okCount += 1;
+        renderProseChapterList();
+        renderProseConstraintsStrip();
+        renderProseOutput();
+      }
+      showToast(`⚡ 已按时间线顺序完成全部 ${okCount} 章生成！可点击右下角导入左侧写作台或导出 Markdown。`, 'success', 4200);
+    } catch (err) {
+      showToast(`顺序生成中断（已完成 ${okCount}/${chapters.length} 章）: ${err.message}`, 'error', 4200);
+    } finally {
+      setProseGeneratingUI(false, '');
+    }
+  }
+
+  function exportChapterPlanMarkdown() {
+    const plan = state.proseStudio.plan;
+    if (!plan) return showToast('请先编排章纲', 'warn');
+    const md = plan.full_outline_markdown || (plan.chapters || []).map(c => c.beat_outline_markdown || '').join('\n\n---\n\n');
+    const slug = (state.ledger.meta?.title || 'story').replace(/[\\/:*?"<>|\s]+/g, '_');
+    openExportModal('智能章节大纲 (.md)', `${slug}_chapter_plan.md`, md);
+  }
+
+  function exportProseAndPlanMarkdown() {
+    const plan = state.proseStudio.plan;
+    if (!plan || !(plan.chapters || []).length) return showToast('请先编排章纲或生成正文', 'warn');
+    const title = state.ledger.meta?.title || '未命名作品';
+    const chapters = plan.chapters || [];
+    const sections = [
+      `# ${title} — 章纲与剧情正文`,
+      '',
+      `> 由 Story Logic Studio「流程图 → 章纲 → 剧情正文」强约束工作台生成（共 ${chapters.length} 章）。`,
+      '',
+      '## 一、流程图编译智能章纲',
+      '',
+      plan.full_outline_markdown || chapters.map(c => c.beat_outline_markdown || '').join('\n\n'),
+      '',
+      '---',
+      '',
+      '## 二、剧情正文稿',
+      '',
+    ];
+    let hasAnyDraft = false;
+    for (const ch of chapters) {
+      const draft = (state.proseStudio.draftsByScene[ch.scene_id] || '').trim();
+      if (draft) {
+        hasAnyDraft = true;
+        sections.push(draft, '', '---', '');
+      } else {
+        sections.push(`### 第 ${ch.chapter_index} 章 · ${ch.title || ch.scene_id}`, '', '> （本章尚未生成正文，请回到工作台点击生成）', '');
+      }
+    }
+    if (!hasAnyDraft) {
+      showToast('提示：当前仅包含章纲，生成正文后此处会自动附带完整正文稿', 'info', 3000);
+    }
+    const slug = title.replace(/[\\/:*?"<>|\s]+/g, '_');
+    openExportModal('章纲 + 剧情正文 (.md)', `${slug}_outline_and_prose.md`, sections.join('\n'));
+  }
+
+  function importProseToWriter() {
+    const chapters = state.proseStudio.plan?.chapters || [];
+    const drafted = chapters
+      .map(ch => ({ ch, text: (state.proseStudio.draftsByScene[ch.scene_id] || '').trim() }))
+      .filter(x => x.text.length > 0);
+    if (!drafted.length) {
+      showToast('请先生成至少一章正文（点击「🧩 离线生成正文初稿」或「✦ AI 生成本章正文」）后再导入写作台', 'warn', 3400);
+      return;
+    }
+
+    let added = 0;
+    for (const { ch, text } of drafted) {
+      const nextIdx = state.writer.paragraphs.length + 1;
+      const pid = `CH${String(ch.chapter_index || nextIdx).padStart(2, '0')}`;
+      state.writer.paragraphs.push({
+        id: pid,
+        text,
+        chars: text.length,
+        spawnedIds: [ch.scene_id].filter(Boolean),
+        edgeCount: (ch.must_include_facts || []).length,
+        issuesCount: (ch.audit_warnings || []).length,
+      });
+      state.writer.totalChars += text.length;
+      added += 1;
+    }
+
+    renderWriterParagraphList();
+    refreshCompactContext();
+    closeProseStudioModal();
+    switchLeftTab('writer');
+    showToast(`📥 已将 ${added} 章生成正文导入左侧「✍️ 边写边画」写作台，点击段落即可在画布聚光定位！`, 'success', 4000);
   }
 
   // =========================================================================
   // Markdown Preview & Export Modal
   // =========================================================================
   function simpleMarkdownToHtml(md) {
-    const lines = String(md || '').split('\n');
+    // Strip hidden HTML comment checklists (e.g. <!-- 严禁剧透检查表 ... -->) so Reading View stays 100% clean prose
+    const normalizedMd = String(md || '')
+      .replace(/<!--[\s\S]*?-->/g, '')
+      .replace(/<!--[\s\S]*$/g, '')
+      .replace(/\n{3,}/g, '\n\n');
+    const lines = normalizedMd.split('\n');
     let html = '';
     let inList = false;
     let inTable = false;
@@ -3520,6 +4145,7 @@
           state.auditNorm = null;
           state.selectedNodeId = null;
           state.selectedEdgeId = null;
+          resetProseStudioState();
           syncTopbarMeta();
           renderAuditEmptyState();
           refreshAllViews(true);
@@ -3545,6 +4171,7 @@
         const fileAct = item.dataset.fileAction;
         if (fileAct === 'import') { fileInp.click(); return; }
         if (fileAct === 'blank') { startBlankStory(); return; }
+        if (fileAct === 'prose_studio') { openProseStudioModal(true); return; }
         const kind = item.dataset.export;
         if (kind === 'json') {
           const slug = (state.ledger.meta?.title || 'story_ledger').replace(/[\\/:*?"<>|\s]+/g, '_');
@@ -3679,6 +4306,7 @@
     const wMode = document.getElementById('writer-engine-mode');
     if (wMode) wMode.addEventListener('change', () => { wMode.dataset.userTouched = '1'; });
     document.getElementById('btn-writer-demo').addEventListener('click', runInteractiveWriterDemo);
+    document.getElementById('btn-writer-open-prose').addEventListener('click', () => openProseStudioModal(true));
     document.getElementById('btn-writer-submit').addEventListener('click', () => submitWriterParagraph());
     document.getElementById('btn-export-manuscript').addEventListener('click', exportManuscriptMarkdown);
     const wTa = document.getElementById('writer-textarea');
@@ -3799,6 +4427,10 @@
         if (act === 'open_batch') {
           const batch = document.getElementById('ai-batch-extract-box');
           if (batch) batch.style.display = batch.style.display === 'none' ? 'block' : 'none';
+          return;
+        }
+        if (act === 'open_prose') {
+          openProseStudioModal(true);
           return;
         }
         const prompts = {
@@ -4055,6 +4687,41 @@
       }
     });
 
+    // Flowchart -> Chapter Outline -> Prose Studio Modal Events
+    document.getElementById('btn-close-prose-modal').addEventListener('click', closeProseStudioModal);
+    document.getElementById('prose-studio-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'prose-studio-modal') closeProseStudioModal();
+    });
+    document.getElementById('prose-style').addEventListener('change', () => {
+      state.proseStudio.styleTouched = true;
+      state.proseStudio.promptBundleByScene = {};
+    });
+    ['prose-pov', 'prose-tone', 'prose-word-target'].forEach(id => {
+      document.getElementById(id)?.addEventListener('change', () => {
+        state.proseStudio.promptBundleByScene = {};
+      });
+    });
+    document.getElementById('btn-compile-chapter-plan').addEventListener('click', compileChapterPlan);
+    document.getElementById('btn-export-chapter-plan').addEventListener('click', exportChapterPlanMarkdown);
+    document.getElementById('btn-prose-gen-ai').addEventListener('click', () => generateChapterProse('ai'));
+    document.getElementById('btn-prose-gen-all').addEventListener('click', generateAllChaptersSequentially);
+    document.getElementById('btn-prose-gen-offline').addEventListener('click', () => generateChapterProse('offline'));
+    document.getElementById('btn-prose-copy-prompt').addEventListener('click', () => generateChapterProse('copy'));
+    document.getElementById('btn-prose-view-preview').addEventListener('click', () => setProseViewMode('preview'));
+    document.getElementById('btn-prose-view-edit').addEventListener('click', () => setProseViewMode('edit'));
+    document.getElementById('prose-output-editor').addEventListener('input', (e) => {
+      const ch = getActiveProseChapter();
+      if (!ch) return;
+      state.proseStudio.draftsByScene[ch.scene_id] = e.target.value;
+      const chapters = state.proseStudio.plan?.chapters || [];
+      const doneCnt = chapters.filter(c => (state.proseStudio.draftsByScene[c.scene_id] || '').trim().length > 0).length;
+      const charLen = e.target.value.replace(/\s+/g, '').length;
+      const statsEl = document.getElementById('prose-word-stats');
+      if (statsEl) statsEl.textContent = `本章 ${charLen} 字 · 已生成 ${doneCnt} / ${chapters.length} 章`;
+    });
+    document.getElementById('btn-prose-import-writer').addEventListener('click', importProseToWriter);
+    document.getElementById('btn-prose-export-all').addEventListener('click', exportProseAndPlanMarkdown);
+
     // Export Modal Events
     const closeExport = () => document.getElementById('export-modal').classList.remove('open');
     document.getElementById('btn-close-export-modal').addEventListener('click', closeExport);
@@ -4094,6 +4761,7 @@
         closeWelcomeModal();
         closeLegendModal();
         closeBlueprintModal();
+        closeProseStudioModal();
         exitSpotlight(true);
         return;
       }

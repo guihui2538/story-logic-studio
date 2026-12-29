@@ -14,7 +14,7 @@ description: >
 **Story Logic Studio** 将结构化叙事审计架构（Swanson 共性桥接 + 5 槽位场景与角色已知信息追踪 + 双极论证与 Dung 不动点 + Poole/FactorGraph 留一法与成组灵敏度 + 固定优先级最大堆焦点队列）落地为一套**三轨互通**的创作与审计工作流：
 
 - **轨道 1（跨平台 Agent Skill）**：通过本 Skill 执行从零搭建、原文反抓、三道筛逻辑审计、长篇增量省 Token 写作、拆书存模版与双智能体对抗审稿；
-- **轨道 2（零依赖标准 MCP Server）**：通过 `mcp_server/server.py`（stdio JSON-RPC 2.0，零第三方包）直接向 Antigravity、Claude Desktop/Code、Cursor、Windsurf、Codex、OpenClaw 暴露 **12 个原生 MCP Tools**、静态/动态语料与账本 **Resources** 及 **5 套工作流 Prompts**；
+- **轨道 2（零依赖标准 MCP Server）**：通过 `mcp_server/server.py`（stdio JSON-RPC 2.0，零第三方包）直接向 Antigravity、Claude Desktop/Code、Cursor、Windsurf、Codex、OpenClaw 暴露 **14 个原生 MCP Tools**、静态/动态语料与账本 **Resources** 及 **6 套工作流 Prompts**；
 - **轨道 3（ComfyUI 风格可视化画布）**：通过本地零依赖 `webui/server.py` 将同一份 `story_ledger.json` 渲染为支持明暗双主题切换（画廊明色 / 曜石暗色）的可拖拽三栏节点图工作台，支持边写边长图、常驻 AI 助手、模版库、不动点着色与一键“拍板转正”。
 
 ---
@@ -109,7 +109,13 @@ description: >
 
 当用户提供优秀参考文章/爆款剧本希望“拆架构保存，下次套进新故事”，或想直接基于成熟骨架开新书时：
 1. **实体不变性拆解与入库**：先用 Mode 2（或引擎离线 `extract_article_to_blueprint_offline`）反抓出逻辑账本，再执行 `story_audit.py blueprint-extract` 自动将具体角色、地点、核心道具脱敏抽象为 `{{ROLE_1}}`/`{{LOC_1}}`/`{{PROP_1}}` 槽位，保留 100% 因果与信息差结构存入 `assets/blueprints/<slug>.json`（与 WebUI **`📚 模版库`** 完全互通）；
-2. **填空套入启动新故事**：从 `assets/blueprints/` 选取用户保存的模版或 3 套内置精选模版骨架（`bp_mystery_alibi_reversal.json` / `bp_short_drama_10ep_hook.json` / `bp_webnovel_golden3_rules.json`），向用户确认新标题与核心槽位绑定后运行 `story_audit.py blueprint-apply`，立刻得到全新、Schema 合法的 `story_ledger.json` 并无缝切入 Mode 1 细化或 WebUI **`✍️ 边写边画`**！
+2. **填空套入启动新故事**：从 `assets/blueprints/` 选取用户保存的模版或 3 套内置精选模版骨架（`bp_mystery_alibi_reversal.json` / `bp_short_drama_10ep_hook.json` / `bp_webnovel_golden3_rules.json`），向用户确认新标题与核心槽位绑定后运行 `story_audit.py blueprint-apply`，立刻得到全新、Schema 合法的 `story_ledger.json` 并无缝切入 Mode 1 细化、**章纲/正文生成**或 WebUI **`✍️ 边写边画`**！
+
+#### 流程图编章纲与强约束正文生成（Flowchart-to-Prose Compiler）
+
+当逻辑账本（无论是从零搭建、原文反抓还是从模版库套入生成）已通过初步审计，需要按节点脚本批量出章纲并生成剧情正文时：
+1. **编译强约束章纲**：调用 `story_generate_chapter_plan`（或 CLI `story_audit.py chapter-plan`），引擎按场景时间序 `order` 自动汇总每场的必写 `Fact`/`Rule`、角色台词 `Claim`（附 `is_undermined_later` 标记提示潜台词铺垫，避免提前泄底）、本场 `learns`、**`do_not_leak` 严禁剧透锁**（自动锁定本场登场角色在后续场次才获知的秘密）、伏笔埋设/回收、章末钩子与尚未修复的审计预警；
+2. **省 Token 生成正文**：确认章纲并补充作者微调备注（`custom_beat_notes`）后，调用 `story_build_prose_prompt`（或 CLI `story_audit.py prose-prompt`），仅注入当前场景 1-hop 紧凑图谱（省 85%–98% Token）+ 本章约束锁 + 上章末尾衔接句（`previous_ending`），支持 `novel`（网文/小说）、`mystery`（公平悬疑推理）、`screenplay`（`INT./EXT.` 影视剧本）、`short_drama`（60–120 秒竖屏短剧）4 种风格，无 API Key 时亦自动产出带 `<!-- 严禁剧透检查表 -->` 的确定性结构化初稿（`draft_prose_offline`）。
 
 ### Mode 2 · 原文反抓大纲（Extract — 零脑补 Map-Reduce）
 
@@ -202,23 +208,27 @@ uv run python engine/story_audit.py bridges assets/examples/example_short_drama.
 uv run python engine/story_audit.py blueprint-extract assets/examples/example_mystery_novel.json --name "经典密室骨架" [--source "原作品"] [--out my_bp.json]
 uv run python engine/story_audit.py blueprint-apply assets/blueprints/bp_mystery_alibi_reversal.json --title "新故事" [--bind ROLE_1=林雾] [--out new_story.json]
 
-# 6. 生成标准化逆向大纲 / 完整逻辑审计报告（Markdown）
+# 6. 流程图节点编译章纲 & 强约束正文 Prompt / 离线初稿（4 种体裁风格）
+uv run python engine/story_audit.py chapter-plan assets/examples/example_mystery_novel.json --style mystery --word-target 1500 [--out plan.md] [--json]
+uv run python engine/story_audit.py prose-prompt assets/examples/example_mystery_novel.json --scene sc_01 --style mystery [--out draft.md] [--json]
+
+# 7. 生成标准化逆向大纲 / 完整逻辑审计报告（Markdown）
 uv run python engine/story_audit.py outline assets/examples/example_webnovel_arc.json --out outline.md
 uv run python engine/story_audit.py report assets/examples/example_webnovel_arc.json --top-k 10 --out report.md
 ```
 
-### 4.2 标准 MCP Server 原生调用（Track 2 — 免 Shell 直连 12 Tools）
+### 4.2 标准 MCP Server 原生调用（Track 2 — 免 Shell 直连 14 Tools）
 
 若当前 Agent 平台（Antigravity / Claude Code / Claude Desktop / Cursor / Windsurf / Codex / OpenClaw）已挂载零依赖 MCP 服务 `mcp_server/server.py`（配置见 `mcp_server/README.md`），**优先直接调用对应 MCP Tool 而无需拼装命令行**：
 
 - **账本审计与省 Token 上下文**：`story_validate_ledger`、`story_audit_ledger`、`story_get_compact_context`、`story_discover_bridges`
-- **边写边长图与大纲/报告导出**：`story_sync_paragraph`（支持离线快抽或直接合并 Agent `patch` 并自动体检）、`story_generate_outline`、`story_generate_audit_report`
+- **边写边长图、章纲/正文编译与报告导出**：`story_sync_paragraph`（支持离线快抽或直接合并 Agent `patch` 并自动体检）、`story_generate_chapter_plan`（编译含 `do_not_leak` 剧透锁的强约束章纲）、`story_build_prose_prompt`（生成 1-hop 省 Token 正文 Prompt 与 4 风格离线初稿）、`story_generate_outline`、`story_generate_audit_report`
 - **模版库与按需语料读取**：`story_list_blueprints`、`story_extract_blueprint`、`story_apply_blueprint`、`story_list_corpora`、`story_read_corpus`
-- **内置 Resources & Prompts**：直接按需读取 `story://schema/ledger-v2`、`story://corpora/*`、`story://protocols/*`、`story://blueprints/<id>`、`story://examples/<id>`，或套用 5 套工作流提示词（`story-build` / `story-extract` / `story-audit` / `story-adversarial-review` / `story-blueprint-deconstruct`）。
+- **内置 Resources & Prompts**：直接按需读取 `story://schema/ledger-v2`、`story://corpora/*`、`story://protocols/*`、`story://blueprints/<id>`、`story://examples/<id>`，或套用 6 套工作流提示词（`story-build` / `story-extract` / `story-audit` / `story-adversarial-review` / `story-blueprint-deconstruct` / `story-generate-prose`）。
 
 ### 4.3 一键切换至 ComfyUI 风格三栏剧情工作台（Track 3）
 
-当作者希望**一边写段落一边看流程图实时生长、在常驻右侧 AI 助手中以极省 Token 方式实时构思/挑刺、拆解好文章存进 `📚 模版库` 下次一键套入，或在画布直观切换多不动点分支着色与手动“拍板转正”**时，引导启动本地 WebUI（100% 离线核心，免 API Key 即可使用本地快抽、审计、离线拆书存模版、导出与提示词复制；可选配 OpenAI/DeepSeek/Ollama/OpenRouter 兼容接口，密钥仅存浏览器 `localStorage` 绝不落盘）：
+当作者希望**一边写段落一边看流程图实时生长、在常驻右侧 AI 助手中以极省 Token 方式实时构思/挑刺、拆解好文章存进 `📚 模版库` 下次一键套入并一键点「✨ 生成章纲/正文」出稿，或在画布直观切换多不动点分支着色与手动“拍板转正”**时，引导启动本地 WebUI（100% 离线核心，免 API Key 即可使用本地快抽、审计、离线拆书存模版、离线生成结构化正文初稿、导出与提示词复制；可选配 OpenAI/DeepSeek/Ollama/OpenRouter 兼容接口，密钥仅存浏览器 `localStorage` 绝不落盘）：
 
 ```powershell
 uv run python webui/server.py --port 8765 --open

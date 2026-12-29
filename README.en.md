@@ -4,28 +4,37 @@
 
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](engine/story_audit.py)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero%20(Stdlib%20Only)-059669)](docs/DESIGN.md)
-[![MCP Ready](https://img.shields.io/badge/MCP-12%20Tools%20%7C%20stdio-0071E3)](mcp_server/README.md)
+[![MCP Ready](https://img.shields.io/badge/MCP-14%20Tools%20%7C%20stdio-0071E3)](mcp_server/README.md)
 [![Agent Skill](https://img.shields.io/badge/Agent%20Skill-Antigravity%20%7C%20Claude%20%7C%20Codex-6366F1)](SKILL.md)
 [![ComfyUI-Style WebUI](https://img.shields.io/badge/WebUI-Light%20%26%20Dark%20Canvas-0F172A)](#visual-story-canvas-track-3-webui)
 [![License: MIT](https://img.shields.io/badge/License-MIT-D97706)](LICENSE)
 
-> **Engineering "no silent hallucination" into a deterministic audit engine: deconstruct great articles into reusable story blueprints and recreate new stories from them, write paragraph-by-paragraph as your flowchart grows (saving 85%–98% context tokens), connect any Agent via zero-dependency MCP, and inspect everything on a Light/Dark visual canvas.**
+> **Engineering "no silent hallucination" into a deterministic audit & authoring engine: turn an idea into a verified flowchart or deconstruct great articles into reusable templates, compile anti-spoiler chapter beat sheets (`🚫 Do-Not-Leak Locks`) and generate constrained prose in 1 click, save 85%–98% context tokens via Live Write-to-Graph, and connect any Agent over zero-dependency MCP.**
 
-**Story Logic Studio** is an open-source, full-lifecycle story construction, reverse-outlining, and logic auditing workbench. All three tracks share a single source of truth (`story_ledger.json` v2.0), a reusable blueprint library (`assets/blueprints/`), and a **100% Python 3.10+ stdlib-only engine** (`engine/story_audit.py`):
+**Story Logic Studio** is an open-source, full-lifecycle story construction, reverse-outlining, logic auditing, and constrained prose workbench. All three tracks share a single source of truth (`story_ledger.json` v2.0), a reusable blueprint library (`assets/blueprints/`), and a **100% Python 3.10+ stdlib-only engine** (`engine/story_audit.py`):
 
-- **Core Creative Loop · Deconstruct Great Articles → Save Templates → Recreate New Stories**: Paste any standout novel chapter, hit short-drama script, or reference article to strip concrete names, locations, and props into reusable `{{ROLE_1}}` / `{{LOC_1}}` / `{{PROP_1}}` slots saved to `assets/blueprints/` (via LLM or zero-API-key offline deconstruction). Next time, bind your own characters and setting to instantiate a complete structural skeleton and write from it immediately.
-- **Track 1 · Cross-Platform AI Agent Skill ([`SKILL.md`](SKILL.md))**: Works with Antigravity, Claude Code, Codex, and OpenClaw across Guided Building, Zero-Hallucination Reverse Extraction, Blueprint Extraction/Reuse, Three-Sieve Auditing, and Designer-vs-Detective Adversarial Review.
-- **Track 2 · Zero-Dependency MCP Server ([`mcp_server/server.py`](mcp_server/README.md))**: Standard JSON-RPC 2.0 over `stdio` exposing **12 logic & authoring tools**, **15+ static/dynamic resources**, and **5 workflow prompts** to any MCP-compatible Agent platform.
-- **Track 3 · ComfyUI-Style Visual Canvas (`webui/`)**: Zero Node.js and zero external CDN dependencies with **1-click Light & Dark studio themes**, **Live Write-to-Graph** (saving **85%–98% context tokens** by feeding compact graph nodes instead of full prose), a **Docked Persistent AI Sidebar**, and an integrated **Blueprints Library**.
+- **End-to-End Creative Loop · Idea / Deconstruct Great Articles → Flowchart Audit → Chapter Outline → 1-Click Prose**: Start from a raw idea to build and audit your flowchart, or paste any standout chapter/short-drama script to strip names, locations, and props into reusable `{{ROLE_1}}` / `{{LOC_1}}` / `{{PROP_1}}` slots saved to `assets/blueprints/` and bind your own setting. Then compile constrained chapter beat sheets (with automatic **`🚫 Do-Not-Leak` anti-spoiler locks**, required facts, foreshadow plants/payoffs, and chapter hooks) and generate novel, mystery, screenplay, or vertical short-drama prose in one click.
+- **Track 1 · Cross-Platform AI Agent Skill ([`SKILL.md`](SKILL.md))**: Works with Antigravity, Claude Code, Codex, and OpenClaw across Guided Building, Reverse Extraction, Blueprint Reuse, Flowchart-to-Prose Compilation, Three-Sieve Auditing, and Designer-vs-Detective Adversarial Review.
+- **Track 2 · Zero-Dependency MCP Server ([`mcp_server/server.py`](mcp_server/README.md))**: Standard JSON-RPC 2.0 over `stdio` exposing **14 logic & authoring tools**, **16+ static/dynamic resources**, and **6 workflow prompts** to any MCP-compatible Agent platform.
+- **Track 3 · ComfyUI-Style Visual Canvas (`webui/`)**: Zero Node.js and zero external CDN dependencies with **1-click Light & Dark studio themes**, a **Flowchart → Chapter Outline → Prose Studio**, **Live Write-to-Graph** (saving **85%–98% context tokens**), a **Docked Persistent AI Sidebar**, and an integrated **Blueprints Library**.
 
 ---
 
 ## Video Overview
 
-[![Story Logic Studio Video Overview](assets/showcase/keynote_poster.png)](assets/showcase/story_logic_studio_keynote.mp4)
+### 1. Feature Walkthrough: Idea / Template Extraction → Flowchart → Chapter Outline & Prose (80s)
 
-> **[▶ Watch the 86-Second Animated Overview (1920×1080 · 30fps · H.264 + Stereo Audio)](assets/showcase/story_logic_studio_keynote.mp4)**  
-> Walks through long-form writing failure modes, node provenance & bipolar argumentation fixed-point switching, epistemic leak radar, Swanson foreshadowing bridges & FactorGraph clue sensitivity, Live Write-to-Graph (saving up to **98.2%** context tokens vs. 50k-character manuscripts), **deconstructing great articles into reusable templates and recreating new stories**, 12-tool MCP connectivity, and Light/Dark theme switching. Animation source lives in `promo/`.
+[![Story Logic Studio Idea and Template to Prose Walkthrough](assets/showcase/flow_to_prose_poster.png)](assets/showcase/story_logic_studio_flow_to_prose.mp4)
+
+> **[▶ Watch the 80-Second Feature Walkthrough (1920×1080 · 30fps · H.264 + Stereo Audio)](assets/showcase/story_logic_studio_flow_to_prose.mp4)**  
+> Demonstrates both creative starting points (building and auditing a flowchart from an idea vs. deconstructing a great article into a parameterized blueprint and binding new characters) → compiling anti-spoiler chapter beat sheets (`🚫 Do-Not-Leak`) → generating novel, screenplay, and vertical short-drama prose in 1 click.
+
+### 2. Full Platform Overview (86s)
+
+[![Story Logic Studio Full Platform Overview](assets/showcase/keynote_poster.png)](assets/showcase/story_logic_studio_keynote.mp4)
+
+> **[▶ Watch the 86-Second Full Platform Overview (1920×1080 · 30fps · H.264 + Stereo Audio)](assets/showcase/story_logic_studio_keynote.mp4)**  
+> Walks through long-form writing failure modes, node provenance & bipolar argumentation fixed-point switching, epistemic leak radar, Swanson bridges & FactorGraph LOO/group clue sensitivity, Live Write-to-Graph (saving up to **98.2%** context tokens vs. 50k-character manuscripts), blueprint extraction/reuse, MCP connectivity, and Light/Dark theme switching. Animation source lives in `promo/`.
 
 ---
 
@@ -37,7 +46,7 @@ Start using the workbench immediately in **3 simple steps**:
 | :-: | :--- | :--- |
 | **1. Deconstruct & Reuse / Write Live** | Paste a great article in **`📚 Blueprints`** to save a reusable skeleton and bind your own characters, or write paragraph-by-paragraph in **`✍️ Write-to-Graph`** / pick the starter tutorial | Abstracts reference works into parameterized templates or grows typed cards cleanly to the right without fabricating causality — **compact graph nodes save 85%–98% tokens vs. full prose** |
 | **2. Wire Logic & Co-Write Side-by-Side** | Arrange cards and drag semantic wires on the canvas (**`☀️ Light` / `🌙 Dark`** toggleable) while the docked **`✦ AI Assistant`** stays open beside your graph | Externalizes plot memory into 2D space; click **`📖 Legend`** anytime for a 1-page visual reference of all colors and shortcuts |
-| **3. Audit & Fix with Plain Explanations** | Click **`▶ Run Audit`** to rank defects by severity; click any issue card to **Focus Spotlight** the affected nodes while dimming unrelated cards | Displays offline **Suggested Fix Options** right inside every card (or lets the docked AI propose pending patches), then re-audits instantly |
+| **3. Audit, Compile Beat Sheet & Generate Prose** | Click **`▶ Run Audit`** to fix leaks via Focus Spotlight, then open **`✨ Generate Outline/Prose`** to compile beat sheets and draft full chapters | Injects `🚫 Do-Not-Leak` anti-spoiler locks, required facts, and payoffs automatically — works offline with structured draft scaffolds or copies the constrained prompt |
 
 ```powershell
 # Launch the local zero-dependency studio (Python 3.10+, loads the spacious 2-scene/7-node tutorial & 6-step guided tour)
@@ -60,8 +69,8 @@ flowchart LR
 
     subgraph TRACKS["Three Interoperable Tracks"]
         T1["Track 1 · AI Agent Skill (SKILL.md + 4 Genre Corpora + Mode 4 Adversarial Review)"]
-        T2["Track 2 · Standard MCP Server (mcp_server/server.py · 12 Tools · 15+ Resources · 5 Prompts)"]
-        T3["Track 3 · ComfyUI Light/Dark WebUI (Live Write-to-Graph · Docked AI · Blueprints · Focus Spotlight)"]
+        T2["Track 2 · Standard MCP Server (mcp_server/server.py · 14 Tools · 16+ Resources · 6 Prompts)"]
+        T3["Track 3 · ComfyUI Light/Dark WebUI (Live Write-to-Graph · Docked AI · Blueprints · Prose Studio)"]
     end
 
     ENGINE <--> T1
@@ -84,7 +93,8 @@ flowchart LR
 uv run python webui/server.py --port 8765 [--host 127.0.0.1] [--open]
 ```
 
-- **Top `Blueprints` Library (`assets/blueprints/` — Deconstruct & Recreate)**: Paste any strong chapter/script (AI or **1-click offline extraction**) or abstract your current canvas into reusable parameterized slots. Ships with 3 curated starter blueprints (mystery alibi reversal, 10-episode vertical short-drama hook, web-novel golden-3-chapter rules twist); fill in your new characters/setting and click **Apply Blueprint** to start writing immediately.
+- **Flowchart → Chapter Outline → Prose Studio (`✨ Generate Outline/Prose`)**: Accessible from the left Writer pane, Blueprint apply CTA (`Apply & Generate Outline/Prose`), right AI chips, or File menu. Compiles chronological beat cards showing required facts, character claims (flagging later-undermined lies for subtle subtext), expandable **`🚫 Do-Not-Leak` anti-spoiler locks**, foreshadow plants/payoffs, and chapter hooks; generates single chapters or sequential full drafts across 4 styles (`novel`, `mystery`, `screenplay`, `short_drama`) with clean `previous_ending` continuity, plus 1-click **offline structured drafts** and **copy constrained prompt** when no API key is set.
+- **Top `Blueprints` Library (`assets/blueprints/` — Deconstruct & Recreate)**: Paste any strong chapter/script (AI or **1-click offline extraction**) or abstract your current canvas into reusable parameterized slots. Ships with 3 curated starter blueprints (mystery alibi reversal, 10-episode vertical short-drama hook, web-novel golden-3-chapter rules twist); fill in your new characters/setting and click **Apply Blueprint** or **Apply & Generate Outline/Prose** to start writing immediately.
 - **Left Dual-Tab Pane (`Node Library` ↔ `Live Write-to-Graph`)**: Write paragraph-by-paragraph and watch nodes & edges grow to the right without disturbing existing positions. Supports **LLM incremental extraction**, **zero-API-key instant offline extraction**, a 1-click 3-paragraph live demo, auto-sync on blank line, clickable synced paragraph stream with Focus Spotlight, and full manuscript export.
 - **Right Persistent 3-Tab Pane (`AI Assistant` | `Inspector` | `Audit Radar`)**: Stays docked beside the canvas without blocking it. Displays live token-savings metrics, 1-hop focus context toggle, inspectable compact prompt preview, 5 context-aware action chips, and inline **"Add to Canvas (Pending)"** buttons on AI patch bubbles. Fully usable offline without an API key; optional OpenAI/DeepSeek/Ollama/OpenRouter keys stay strictly in browser `localStorage` and proxy via `/api/llm/proxy`.
 - **Light & Dark Studio Themes + Guided Onboarding**: Instant flicker-free **Gallery Light** (`#f5f6f8`) / **Obsidian Dark** (`#0f1117`) switching (`sls_theme` in `localStorage`) with theme-aware SVG wires and `<canvas>` minimap; includes Welcome Launcher, 6-Step Interactive Spotlight Guided Tour, Visual Legend modal, Focus Spotlight dimming with `[Show All]`, and responsive layouts verified at both `1280×800` and `1440×900`.
@@ -93,7 +103,7 @@ uv run python webui/server.py --port 8765 [--host 127.0.0.1] [--open]
 
 ## MCP Server Quick Setup (Track 2 · Zero-Dependency)
 
-[`mcp_server/server.py`](mcp_server/README.md) implements standard **Model Context Protocol (JSON-RPC 2.0 over `stdio`)** using **100% Python stdlib** (supports both NDJSON and `Content-Length` input framing with strict UTF-8 binary I/O). Exposes **12 Tools** (including `story_extract_blueprint` and `story_apply_blueprint`), **15+ static/dynamic Resources**, and **5 Workflow Prompts** (see full reference in [`mcp_server/README.md`](mcp_server/README.md)).
+[`mcp_server/server.py`](mcp_server/README.md) implements standard **Model Context Protocol (JSON-RPC 2.0 over `stdio`)** using **100% Python stdlib** (supports both NDJSON and `Content-Length` input framing with strict UTF-8 binary I/O). Exposes **14 Tools** (including `story_extract_blueprint`, `story_apply_blueprint`, `story_generate_chapter_plan`, and `story_build_prose_prompt`), **16+ static/dynamic Resources**, and **6 Workflow Prompts** (see full reference in [`mcp_server/README.md`](mcp_server/README.md)).
 
 Replace `<PATH_TO_REPO>` with your local absolute path to this repository:
 
@@ -156,6 +166,10 @@ uv run python engine/story_audit.py audit assets/examples/example_mystery_novel.
 uv run python engine/story_audit.py blueprint-extract assets/examples/example_mystery_novel.json --name "Alibi Reversal Skeleton" --out my_bp.json
 uv run python engine/story_audit.py blueprint-apply assets/blueprints/bp_mystery_alibi_reversal.json --title "Fog Island Lighthouse" --bind ROLE_1=Lin --bind LOC_1=Lighthouse --out new_story.json
 
+# Compile anti-spoiler chapter beat sheets & generate constrained prose prompts / offline drafts (4 styles)
+uv run python engine/story_audit.py chapter-plan assets/examples/example_mystery_novel.json --style mystery --word-target 1500 --out chapter_plan.md
+uv run python engine/story_audit.py prose-prompt assets/examples/example_mystery_novel.json --scene sc_01 --style mystery --out ch01_draft.md
+
 # Build compact token-saving graph context (optional 1-hop --focus & savings estimate)
 uv run python engine/story_audit.py context assets/examples/example_mystery_novel.json --focus H_wpn_brass,H_wpn_ice --raw-chars 50000
 
@@ -202,11 +216,12 @@ story-logic-studio/
 │   └── story_audit.py                           # Zero-dependency Python 3.10+ audit, incremental sync, blueprint & CLI engine
 ├── mcp_server/
 │   ├── __init__.py                              # Track 2 · MCP Server package
-│   ├── server.py                                # Zero-dependency MCP JSON-RPC 2.0 stdio server (12 Tools / 15+ Resources / 5 Prompts)
+│   ├── server.py                                # Zero-dependency MCP JSON-RPC 2.0 stdio server (14 Tools / 16+ Resources / 6 Prompts)
 │   ├── README.md                                # Platform setup configs & full MCP contract reference
 │   └── test_mcp.py                              # Subprocess stdio end-to-end test suite
 ├── tests/
-│   └── test_review_fixes.py                     # Regression tests for bipolar support, group leave-out & truncation
+│   ├── test_review_fixes.py                     # Regression tests for bipolar support, group leave-out & truncation
+│   └── test_prose_patch.py                      # Regression tests for chapter plan, anti-spoiler locks & 4-style prose compiler
 ├── webui/
 │   ├── server.py                                # Track 3 · Zero-dependency local WebUI, audit, blueprint & LLM proxy server
 │   ├── index.html                               # ComfyUI-style Light/Dark visual canvas shell
@@ -230,8 +245,10 @@ story-logic-studio/
     ├── reverse_outline.template.md              # Standard Markdown reverse-outline template
     ├── audit_report.template.md                 # Standard Markdown audit report template
     ├── showcase/
-    │   ├── story_logic_studio_keynote.mp4       # 1920x1080 86s animated product overview (H.264 + AAC)
-    │   └── keynote_poster.png                   # 1920x1080 video cover poster
+    │   ├── story_logic_studio_flow_to_prose.mp4 # 1920x1080 80s idea/template-to-prose walkthrough video (H.264 + AAC)
+    │   ├── flow_to_prose_poster.png             # 1920x1080 walkthrough cover poster
+    │   ├── story_logic_studio_keynote.mp4       # 1920x1080 86s full platform overview video (H.264 + AAC)
+    │   └── keynote_poster.png                   # 1920x1080 overview cover poster
     ├── blueprints/
     │   ├── bp_mystery_alibi_reversal.json       # Built-in Blueprint 1: Mystery Alibi & Locked-Room Reversal
     │   ├── bp_short_drama_10ep_hook.json        # Built-in Blueprint 2: Vertical Short-Drama 10-Ep Hook & Reveal

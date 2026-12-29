@@ -5,10 +5,10 @@ Spawns `mcp_server/server.py` over real binary stdin/stdout pipes and verifies:
   - Zero third-party imports in `mcp_server/server.py` (AST check)
   - Both NDJSON and Content-Length framing on input
   - initialize, notifications/initialized, ping
-  - tools/list (exact 12 tools)
-  - ALL 12 tools/call end-to-end (including round-trip blueprint save + cleanup!)
+  - tools/list (exact 14 tools)
+  - ALL 14 tools/call end-to-end (including round-trip blueprint save + cleanup!)
   - resources/list & resources/read (schema, corpora, protocols, blueprints, examples)
-  - prompts/list & prompts/get (all 5 prompts)
+  - prompts/list & prompts/get (all 6 prompts)
   - Graceful error handling on invalid tool args, unknown URIs, path traversal slugs, and bad JSON
 """
 
@@ -157,6 +157,8 @@ def main() -> int:
             "story_apply_blueprint",
             "story_list_corpora",
             "story_read_corpus",
+            "story_generate_chapter_plan",
+            "story_build_prose_prompt",
         ]
         assert tool_names == expected_tools, f"Tool list mismatch: {tool_names}"
         print(f"[PASS] 2. tools/list returned all {len(tool_names)} expected MCP tools.")
@@ -301,7 +303,48 @@ def main() -> int:
             assert not r12["isError"]
             assert "story://corpora/webnovel_patterns" in r12["content"][0]["text"]
 
-        print("[PASS] 3. All 12 MCP tools/call verified end-to-end!")
+            # 15. Tool 13: story_generate_chapter_plan
+            plan_file = Path(tmpdir) / "chapter_plan.md"
+            r13 = client.call_tool(
+                "story_generate_chapter_plan",
+                {
+                    "ledger_path": "example_mystery_novel",
+                    "scene_ids": ["sc_01", "sc_02"],
+                    "style": "mystery",
+                    "word_target": 1800,
+                    "out_path": str(plan_file),
+                },
+            )
+            assert not r13["isError"], r13
+            cp_data = json.loads(r13["content"][0]["text"])
+            assert cp_data["plan"]["summary"]["chapters_count"] == 2
+            sc1_dnl_ids = {x["info_id"] for x in cp_data["plan"]["chapters"][0]["do_not_leak"]}
+            assert "F08" in sc1_dnl_ids, f"Expected F08 in sc_01 do_not_leak, got {sc1_dnl_ids}"
+            assert plan_file.is_file()
+
+            # 16. Tool 14: story_build_prose_prompt
+            prose_file = Path(tmpdir) / "prose_bundle.md"
+            r14 = client.call_tool(
+                "story_build_prose_prompt",
+                {
+                    "ledger_path": "example_mystery_novel",
+                    "scene_id": "sc_03",
+                    "style": "screenplay",
+                    "previous_ending": "暴雪越下越大，众人沉默地走出书房。",
+                    "custom_beat_notes": "强调沈砚端茶时手指极轻微的停顿。",
+                    "include_offline_draft": True,
+                    "out_path": str(prose_file),
+                },
+            )
+            assert not r14["isError"], r14
+            pb_data = json.loads(r14["content"][0]["text"])
+            bundle = pb_data["prompt_bundle"]
+            assert bundle["style"] == "screenplay"
+            assert "INT." in bundle["offline_draft_markdown"] or "EXT." in bundle["offline_draft_markdown"]
+            assert "严禁剧透检查表" in bundle["offline_draft_markdown"]
+            assert prose_file.is_file()
+
+        print("[PASS] 3. All 14 MCP tools/call verified end-to-end!")
 
         # 15. resources/list & resources/read
         rlist = client.request("resources/list")["result"]["resources"]
@@ -327,7 +370,7 @@ def main() -> int:
             assert len(contents) == 1 and len(contents[0]["text"]) > 100
         print(f"[PASS] 4. resources/list ({len(rlist)} resources) & resources/read verified.")
 
-        # 16. prompts/list & prompts/get (all 5 prompts)
+        # 16. prompts/list & prompts/get (all 6 prompts)
         plist = client.request("prompts/list")["result"]["prompts"]
         pnames = [p["name"] for p in plist]
         assert pnames == [
@@ -336,6 +379,7 @@ def main() -> int:
             "story-audit",
             "story-adversarial-review",
             "story-blueprint-deconstruct",
+            "story-generate-prose",
         ]
         for pname in pnames:
             pg = client.request("prompts/get", {"name": pname, "arguments": {"format": "mystery_script"}})

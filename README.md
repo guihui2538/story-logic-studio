@@ -4,28 +4,37 @@
 
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](engine/story_audit.py)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero%20(Stdlib%20Only)-059669)](docs/DESIGN.md)
-[![MCP Ready](https://img.shields.io/badge/MCP-12%20Tools%20%7C%20stdio-0071E3)](mcp_server/README.md)
+[![MCP Ready](https://img.shields.io/badge/MCP-14%20Tools%20%7C%20stdio-0071E3)](mcp_server/README.md)
 [![Agent Skill](https://img.shields.io/badge/Agent%20Skill-Antigravity%20%7C%20Claude%20%7C%20Codex-6366F1)](SKILL.md)
 [![ComfyUI-Style WebUI](https://img.shields.io/badge/WebUI-Light%20%26%20Dark%20Canvas-0F172A)](#可视化剧情画布track-3-webui)
 [![License: MIT](https://img.shields.io/badge/License-MIT-D97706)](LICENSE)
 
-> **把“AI 不脑补”做成确定性工程机制：支持拆解优秀文章提取可复用模版再创作、边写段落边长流程图（以图代文省 85%–98% Token）、全自动逻辑体检、标准 MCP 接入与明暗双主题可视化画布。**
+> **把“AI 不脑补”做成确定性工程机制：支持从一个想法推演逻辑图或拆解优秀文章提取可复用模版，按流程图节点自动编章纲（附 `🚫 严禁剧透锁`）一键生成剧情正文，边写边画以图代文省 85%–98% Token，并原生支持标准 MCP 与明暗双主题可视化画布。**
 
 **Story Logic Studio** 是一套面向长篇小说、影视剧本、竖屏微短剧与推理/剧本杀的全生命周期创作与逻辑审计工具，采用**三轨互通**设计，共用同一份标准逻辑账本（`story_ledger.json` v2.0）、可复用蓝图模版库（`assets/blueprints/`）与 **100% Python 标准库零依赖引擎**（`engine/story_audit.py`）：
 
-- **核心创作闭环 · 拆解好文章 → 提取模版 → 按模版再创作**：粘贴优秀小说章节、爆款短剧或经典剧本，一键脱敏剥离具体人物、地点与道具为 `{{ROLE_1}}` / `{{LOC_1}}` / `{{PROP_1}}` 槽位并保存至模版库（支持 AI 拆解与零 API Key 离线拆解）；下次开新书只需填入你的新角色与新背景，即可一键套入成熟结构骨架再创作！
-- **轨道 1 · 跨平台 AI Agent Skill（[`SKILL.md`](SKILL.md)）**：兼容 Antigravity、Claude Code、Codex、OpenClaw，覆盖从零搭建、原文反抓、拆书套模版、三道筛体检与设计者 vs 侦探对抗压测。
-- **轨道 2 · 零依赖标准 MCP Server（[`mcp_server/server.py`](mcp_server/README.md)）**：原生 JSON-RPC 2.0 over `stdio`，向主流 Agent 平台直接暴露 **12 个逻辑与创作工具**、**15+ 语料与蓝图资源**和 **5 套工作流提示词**。
-- **轨道 3 · ComfyUI 风格明暗双主题画布（`webui/`）**：无需 Node.js、无需 API Key 即可本地离线运行，支持**边写段落边长流程图（以图代文省 85%–98% Token）**、**常驻侧边 AI 助手**与**内置模版库一键拆解/套入**。
+- **端到端创作闭环 · 想法 / 扒模版 → 逻辑图推演 → 自动编章纲 → 一键生成剧情正文**：有灵感时从零推演并体检逻辑图；没灵感时粘贴优秀小说/爆款短剧一键脱敏抽成 `{{ROLE_1}}` / `{{LOC_1}}` / `{{PROP_1}}` 骨架存入模版库，填入你的新角色一键套入；随后直接基于流程图节点编译强约束章纲（自动注入**`🚫 严禁剧透锁`**、必写事实、伏笔埋收与章末钩子），一键生成小说、推理、影视剧本或竖屏短剧正文！
+- **轨道 1 · 跨平台 AI Agent Skill（[`SKILL.md`](SKILL.md)）**：兼容 Antigravity、Claude Code、Codex、OpenClaw，覆盖从零搭建、原文反抓、拆书套模版、章纲/正文编译、三道筛体检与设计者 vs 侦探对抗压测。
+- **轨道 2 · 零依赖标准 MCP Server（[`mcp_server/server.py`](mcp_server/README.md)）**：原生 JSON-RPC 2.0 over `stdio`，向主流 Agent 平台直接暴露 **14 个逻辑与创作工具**、**16+ 语料与蓝图资源**和 **6 套工作流提示词**。
+- **轨道 3 · ComfyUI 风格明暗双主题画布（`webui/`）**：无需 Node.js、无需 API Key 即可本地离线运行，支持**流程图一键生成章纲/正文**、**边写段落边长流程图（以图代文省 85%–98% Token）**、**常驻侧边 AI 助手**与**内置模版库一键拆解/套入**。
 
 ---
 
 ## 动画介绍
 
-[![Story Logic Studio 动画介绍](assets/showcase/keynote_poster.png)](assets/showcase/story_logic_studio_keynote.mp4)
+### 1. 专题演示：想法 / 扒模版 → 逻辑图推演 → 一键生成章纲与正文（80s）
 
-> **[▶ 点击观看完整功能动画介绍（86s · 1920×1080 · 30fps · H.264 + 立体声配乐）](assets/showcase/story_logic_studio_keynote.mp4)**  
-> 视频依次演示：长篇写作痛点 → 节点出身分层与双极论证不动点切换 → 信息差雷达、Swanson 伏笔桥接与因子图灵敏度检验 → 边写边长图（对比 5 万字前文最高节省 **98.2%** 上下文 Token）→ **拆解优秀文章提取模版并按模版再创作** → 12 工具 MCP 接入及明暗双主题切换。动画源码位于 `promo/`。
+[![Story Logic Studio 想法与扒模版到章纲正文专题演示](assets/showcase/flow_to_prose_poster.png)](assets/showcase/story_logic_studio_flow_to_prose.mp4)
+
+> **[▶ 点击观看专题演示动画（80s · 1920×1080 · 30fps · H.264 + 立体声配乐）](assets/showcase/story_logic_studio_flow_to_prose.mp4)**  
+> 完整展示两条创作起点（有灵感从零推演逻辑图 vs 没想法拆解优秀文章提取模版并套入新设定）→ 节点自动编译带 `🚫 严禁剧透锁` 的强约束章纲 → 按小说 / 影视剧本 / 竖屏短剧格式一键生成剧情正文。
+
+### 2. 全功能总览介绍动画（86s）
+
+[![Story Logic Studio 全功能总览介绍动画](assets/showcase/keynote_poster.png)](assets/showcase/story_logic_studio_keynote.mp4)
+
+> **[▶ 点击观看全功能总览动画（86s · 1920×1080 · 30fps · H.264 + 立体声配乐）](assets/showcase/story_logic_studio_keynote.mp4)**  
+> 依次演示：长篇写作痛点 → 节点出身分层与双极论证不动点切换 → 信息差雷达、Swanson 伏笔桥接与因子图留一法/成组检验 → 边写边长图（对比 5 万字前文最高节省 **98.2%** 上下文 Token）→ 拆书存模版再创作 → MCP 全平台接入及明暗双主题切换。动画源码位于 `promo/`。
 
 ---
 
@@ -37,7 +46,7 @@
 | :-: | :--- | :--- |
 | **① 拆好文套模版 / 边写边画** | 在顶部 **`📚 模版库`** 粘贴好文章一键拆成骨架并填入你的新角色再创作，或在左侧 **`✍️ 边写边画`** 逐段写故事 / 选入门演示 | 自动将好文抽象为可复用槽位模版，或按段向右长出场景与节点，绝不替原文脑补；**AI 只读紧凑节点而非数万字上文，实测省 85%–98% Token** |
 | **② 画布编卡片、常驻侧边协作** | 中栏画布（支持 **`☀️ 明色` / `🌙 暗色`** 一键切换）拖拽卡片与连线，右侧常驻 **`✦ AI 助手`** 协同构思与挑刺 | 用二维空间代替脑记，随时点顶部 **`📖 图例`** 一页看懂全部颜色与快捷键 |
-| **③ 一键查漏洞 + 看人话修** | 点 **`▶ 运行逻辑审计`**，右侧按严重度列出大白话**「待修复问题清单」**；点任意条目自动**放大聚光**并淡化无关节点 | 卡片内直接给出免 API 的**「💡 参考修复方案」**，或由 AI 助手生成待审补丁，修完重跑即刻闭环 |
+| **③ 一键体检 + 编章纲生成正文** | 点 **`▶ 运行逻辑审计`** 聚光修掉穿帮后，点 **`✨ 生成章纲/正文`** 选体裁与视角即可顺序出章纲与剧情正文 | 自动注入 `🚫 严禁剧透锁`、必写事实与伏笔回收，无 Key 也能一键出离线结构化初稿或复制强约束 Prompt |
 
 ```powershell
 # 一条命令启动本地可视化工作台（Python 3.10+，零第三方依赖，默认加载 2 场 7 节点入门演示与 6 步新手引导）
@@ -60,8 +69,8 @@ flowchart LR
 
     subgraph TRACKS["三轨互通接入层"]
         T1["轨道 1 · AI Agent Skill（SKILL.md + 4 套行业语料 + Mode 4 侦探对抗）"]
-        T2["轨道 2 · 标准 MCP Server（mcp_server/server.py · 12 Tools · 15+ Resources · 5 Prompts）"]
-        T3["轨道 3 · ComfyUI 明暗双主题画布（边写边画 · 常驻 AI · 拆书模版库 · 聚光审计雷达）"]
+        T2["轨道 2 · 标准 MCP Server（mcp_server/server.py · 14 Tools · 16+ Resources · 6 Prompts）"]
+        T3["轨道 3 · ComfyUI 明暗双主题画布（边写边画 · 常驻 AI · 拆书模版库 · 章纲/正文生成）"]
     end
 
     ENGINE <--> T1
@@ -84,7 +93,8 @@ flowchart LR
 uv run python webui/server.py --port 8765 [--host 127.0.0.1] [--open]
 ```
 
-- **顶部 `📚 模版库`（拆解好文章存模版 & 一键套入再创作）**：粘贴优秀小说/短剧/剧本（支持 AI 拆解或**⚡ 离线免 Key 拆解**）或脱敏当前画布即可保存骨架至 `assets/blueprints/`；预置 3 套精选模版（推理密室 / 竖屏短剧前 10 集 / 网文黄金三章规则），下次填入新角色/地点/道具点 **`✨ 套入模版生成画布`** 即刻开写。
+- **「✨ 流程图 → 章纲 → 剧情正文」双步强约束生成工作台**：从左侧写作台 **`✨ 生成章纲/正文`**、`📚 模版库` **`✨ 套入并生成章纲/正文`**、右侧 AI 快捷芯片或 `📁 文件 / 导出 ▾` 均可一键直达；左栏自动把节点脚本编排为带 `✓ 必写事实`、`💬 台词潜台词`、`🚫 严禁剧透锁`、`🎯 伏笔埋/收` 与 `🪝 章末钩子` 的可编辑章纲卡；右栏支持 `novel` / `mystery` / `screenplay` / `short_drama` 4 种风格一键生成单章或顺序生成全章（自动衔切上章末尾 200 字纯尾韵），无 Key 时提供 **`🧩 离线生成正文初稿`** 与 **`📋 复制强约束 Prompt`**，支持一键导入左侧写作台或导出 `.md`。
+- **顶部 `📚 模版库`（拆解好文章存模版 & 一键套入再创作）**：粘贴优秀小说/短剧/剧本（支持 AI 拆解或**⚡ 离线免 Key 拆解**）或脱敏当前画布即可保存骨架至 `assets/blueprints/`；预置 3 套精选模版（推理密室 / 竖屏短剧前 10 集 / 网文黄金三章规则），下次填入新角色/地点/道具点 **`✨ 套入模版生成画布`** 或 **`✨ 套入并生成章纲/正文`** 即刻出稿。
 - **左栏双模式（`📦 节点库` ↔ `✍️ 边写边画`）**：逐段写作自动向右长出新节点与连线（100% 保留已有布局），支持 **🤖 LLM 增量抽**、**⚡ 本地即时快抽（零 Key 离线可用）**、`▶ 试玩：逐段写故事看图生长`、`自动换段同步`、可点击聚光的 `已同步段落流` 与 `⬇ 导出全文`。
 - **右栏常驻三标签（`✦ AI 助手` | `⚙ 属性检查` | `🛡 逻辑体检`）**：常驻侧边永不遮挡画布；AI 助手内置实时 `⚡ 仅传 X/Y 节点` 省 Token 胶囊、1-hop 极省聚焦开关、5 个快捷动作筹码与聊天泡泡内嵌 `➕ 一键添加到画布（待审态）`；无 Key 时提供离线图谱问答与复制提示词/贴 JSON；密钥仅存浏览器 `localStorage`，经本地 `/api/llm/proxy` 转发绝不落盘。
 - **明暗双主题与零门槛引导**：顶部 **`☀️ 明色` / `🌙 暗色`** 无闪烁切换画廊明色与曜石暗色并同步重绘 SVG 连线与 `<canvas>` 小地图；内置欢迎启动器、**6 步聚光灯新手引导**（`🎓 引导`）、`📖 图例` 速查、Focus Spotlight 聚光暗淡与 `[显示全部]`，适配 `1280×800` 及 `1440×900` 屏幕。
@@ -93,7 +103,7 @@ uv run python webui/server.py --port 8765 [--host 127.0.0.1] [--open]
 
 ## MCP Server 快速接入（Track 2 · 零依赖全平台直连）
 
-[`mcp_server/server.py`](mcp_server/README.md) 实现了标准 **Model Context Protocol（JSON-RPC 2.0 over `stdio`）**，**100% Python 标准库、零第三方依赖**，兼容 NDJSON 与 `Content-Length` 双帧格式与 Windows UTF-8 中文。提供 **12 个 Tools**（含 `story_extract_blueprint` 拆书存模版与 `story_apply_blueprint` 套模版再创作）、**15+ 静态/动态 Resources** 与 **5 套工作流 Prompts**（完整契约见 [`mcp_server/README.md`](mcp_server/README.md)）。
+[`mcp_server/server.py`](mcp_server/README.md) 实现了标准 **Model Context Protocol（JSON-RPC 2.0 over `stdio`）**，**100% Python 标准库、零第三方依赖**，兼容 NDJSON 与 `Content-Length` 双帧格式与 Windows UTF-8 中文。提供 **14 个 Tools**（含 `story_extract_blueprint` 拆书存模版、`story_apply_blueprint` 套模版再创作、`story_generate_chapter_plan` 流程图编章纲与 `story_build_prose_prompt` 强约束正文生成）、**16+ 静态/动态 Resources** 与 **6 套工作流 Prompts**（完整契约见 [`mcp_server/README.md`](mcp_server/README.md)）。
 
 将 `<PATH_TO_REPO>` 替换为本地仓库绝对路径即可接入：
 
@@ -156,6 +166,10 @@ uv run python engine/story_audit.py audit assets/examples/example_mystery_novel.
 uv run python engine/story_audit.py blueprint-extract assets/examples/example_mystery_novel.json --name "经典密室骨架" --out my_bp.json
 uv run python engine/story_audit.py blueprint-apply assets/blueprints/bp_mystery_alibi_reversal.json --title "雾岛灯塔案" --bind ROLE_1=林雾 --bind LOC_1=旧灯塔 --out new_story.json
 
+# 按流程图节点自动编译带「严禁剧透锁」的章纲 & 生成 4 种风格的强约束正文 Prompt / 离线初稿
+uv run python engine/story_audit.py chapter-plan assets/examples/example_mystery_novel.json --style mystery --word-target 1500 --out chapter_plan.md
+uv run python engine/story_audit.py prose-prompt assets/examples/example_mystery_novel.json --scene sc_01 --style mystery --out ch01_draft.md
+
 # 提取极省 Token 紧凑图谱上下文（支持 --focus 1-hop 聚焦与节省率估算）
 uv run python engine/story_audit.py context assets/examples/example_mystery_novel.json --focus H_wpn_brass,H_wpn_ice --raw-chars 50000
 
@@ -202,11 +216,12 @@ story-logic-studio/
 │   └── story_audit.py                           # 零依赖 Python 3.10+ 核心审计引擎、增量合并、蓝图与 CLI
 ├── mcp_server/
 │   ├── __init__.py                              # Track 2 · MCP Server 包入口
-│   ├── server.py                                # 零依赖标准 MCP JSON-RPC 2.0 stdio 服务端（12 Tools / 15+ Resources / 5 Prompts）
+│   ├── server.py                                # 零依赖标准 MCP JSON-RPC 2.0 stdio 服务端（14 Tools / 16+ Resources / 6 Prompts）
 │   ├── README.md                                # 各 Agent 平台 MCP 接入指南与完整接口表
 │   └── test_mcp.py                              # 全协议子进程端到端测试套件
 ├── tests/
-│   └── test_review_fixes.py                     # 双极支持、成组冗余检验与枚举截断回归测试
+│   ├── test_review_fixes.py                     # 双极支持、成组冗余检验与枚举截断回归测试
+│   └── test_prose_patch.py                      # 流程图编章纲、严禁剧透锁与 4 风格正文编译回归测试
 ├── webui/
 │   ├── server.py                                # Track 3 · 零依赖本地 WebUI 与审计/蓝图/LLM 代理服务端
 │   ├── index.html                               # ComfyUI 风格明暗双主题画布壳层
@@ -230,8 +245,10 @@ story-logic-studio/
     ├── reverse_outline.template.md              # 标准化逆向大纲 Markdown 模板
     ├── audit_report.template.md                 # 标准化逻辑审计报告 Markdown 模板
     ├── showcase/
-    │   ├── story_logic_studio_keynote.mp4       # 1920×1080 86s 中文功能演示动画（H.264 + AAC）
-    │   └── keynote_poster.png                   # 1920×1080 动画封面图
+    │   ├── story_logic_studio_flow_to_prose.mp4 # 1920×1080 80s 想法/扒模版到章纲正文专题演示动画（H.264 + AAC）
+    │   ├── flow_to_prose_poster.png             # 1920×1080 专题演示动画封面图
+    │   ├── story_logic_studio_keynote.mp4       # 1920×1080 86s 全功能总览演示动画（H.264 + AAC）
+    │   └── keynote_poster.png                   # 1920×1080 总览动画封面图
     ├── blueprints/
     │   ├── bp_mystery_alibi_reversal.json       # 内置骨架 1：经典密室与不在场证明戳穿骨架
     │   ├── bp_short_drama_10ep_hook.json        # 内置骨架 2：爆款竖屏短剧前 10 集掉马反杀骨架
